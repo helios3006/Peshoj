@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:latest-php8.4
+FROM dunglas/frankenphp
 
 # 2. Set environment variables
 ENV ASSET_TYPES="js,css,png,jpg,jpeg,gif,svg,ico,woff,woff2,ttf,otf"
@@ -18,9 +18,9 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # 5. Copy the code (ensure you have Octane installed via composer first)
 COPY . .
 
-# 6. Install dependencies
+# 6. Install dependencies (including dev dependencies for local development)
 # Note: You should have run 'composer require laravel/octane' locally first
-RUN composer install --no-dev --optimize-autoloader
+RUN composer install --optimize-autoloader
 
 # 7. Set permissions for Laravel
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
