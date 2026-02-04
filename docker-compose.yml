@@ -1,0 +1,73 @@
+version: "3.8"
+
+services:
+  # Laravel Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: price-comparison-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html
+      - /var/www/html/vendor
+    environment:
+      - APP_ENV=local
+      - APP_URL=http://localhost:8000
+      - FRONTEND_URL=http://localhost:3000
+      - SANCTUM_STATEFUL_DOMAINS=localhost:3000,127.0.0.1:3000
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=price_comparison
+      - DB_USERNAME=user
+      - DB_PASSWORD=password
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+
+  # Next.js Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: price-comparison-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      # Use this for Browser-side calls (Axios/Fetch in useEffect)
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      # Use this for Server-side calls (SSR/Server Components)
+      - API_URL_INTERNAL=http://backend:8000
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: price-comparison-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=price_comparison
+      - MYSQL_USER=user
+      - MYSQL_PASSWORD=password
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
