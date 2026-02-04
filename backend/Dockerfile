@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:latest-php8.4
+FROM dunglas/frankenphp
 
 # 2. Set environment variables
 ENV ASSET_TYPES="js,css,png,jpg,jpeg,gif,svg,ico,woff,woff2,ttf,otf"
