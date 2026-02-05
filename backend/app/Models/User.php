@@ -11,6 +11,7 @@ class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
+    // use HasApiTokens;  // add if you use API tokens for mobile app
 
     /**
      * The attributes that are mass assignable.
