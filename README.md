@@ -34,6 +34,7 @@ docker-compose exec backend php artisan migrate
 ### Code Quality
 
 This project uses **Larastan (PHPStan)** for static analysis to ensure:
+
 - ✅ Type safety across the codebase
 - ✅ Early detection of bugs and potential issues
 - ✅ Better IDE autocomplete and refactoring
