@@ -1,0 +1,13 @@
+{
+  "php.validate.enable": true,
+  "php.suggest.basic": false,
+  "[php]": {
+    "editor.defaultFormatter": "open-southeners.laravel-pint"
+  },
+  "larastan.enabled": true,
+  "larastan.path": "${workspaceFolder}/backend/vendor/bin/phpstan",
+  "larastan.configPath": "${workspaceFolder}/backend/phpstan.neon",
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit"
+  }
+}
