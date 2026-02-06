@@ -1,41 +1,31 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { getUser, logout } from '@/lib/auth'
-import type { User } from '@/lib/auth'
+import { useUser, useLogout } from '@/lib/hooks/use-auth'
 
 export default function DashboardPage() {
   const router = useRouter()
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { data: user, isLoading, isError } = useUser()
+  const logoutMutation = useLogout()
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const userData = await getUser()
-        setUser(userData)
-      } catch (error) {
-        console.error('Failed to fetch user:', error)
-        router.push('/login')
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchUser()
-  }, [router])
-
-  const handleLogout = async () => {
-    try {
-      await logout()
-      router.push('/login')
-    } catch (error) {
-      console.error('Logout failed:', error)
-    }
+  // Redirect to login if not authenticated
+  if (isError) {
+    router.push('/login')
+    return null
   }
 
-  if (loading) {
+  const handleLogout = () => {
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => {
+        router.push('/login')
+      },
+      onError: (error) => {
+        console.error('Logout failed:', error)
+      },
+    })
+  }
+
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-lg text-gray-600">Loading...</div>
@@ -83,7 +73,9 @@ export default function DashboardPage() {
                     Created At
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">
-                    {new Date(user.created_at).toLocaleDateString()}
+                    {user.created_at
+                      ? new Date(user.created_at).toLocaleDateString()
+                      : 'N/A'}
                   </dd>
                 </div>
               </dl>
