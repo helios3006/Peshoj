@@ -1,7 +1,7 @@
 FROM node:20-alpine
 
-# Install libc6-compat for Next.js (often needed for Alpine)
-RUN apk add --no-cache libc6-compat
+# Install libc6-compat for Next.js and OpenJDK for openapi-generator-cli
+RUN apk add --no-cache libc6-compat openjdk17-jre
 
 WORKDIR /app
 

@@ -17,6 +17,11 @@
 /.next/
 /out/
 
+# generated files
+/generated/
+/openapi/api.json
+/.openapi-temp/
+
 # production
 /build
 
