@@ -63,7 +63,7 @@ export function useLogout() {
     },
     onSuccess: () => {
       queryClient.setQueryData(authKeys.user, null)
-      queryClient.invalidateQueries({ queryKey: authKeys.user })
+      //   queryClient.invalidateQueries({ queryKey: authKeys.user })
     },
   })
 }
