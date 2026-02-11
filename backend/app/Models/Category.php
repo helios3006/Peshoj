@@ -2,10 +2,44 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $slug
+ * @property string|null $description
+ * @property string|null $icon
+ * @property int|null $parent_id
+ * @property int $order
+ * @property bool $is_active
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Category> $children
+ * @property-read int|null $children_count
+ * @property-read Category|null $parent
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $products
+ * @property-read int|null $products_count
+ * @method static Builder<static>|Category active()
+ * @method static Builder<static>|Category newModelQuery()
+ * @method static Builder<static>|Category newQuery()
+ * @method static Builder<static>|Category parents()
+ * @method static Builder<static>|Category query()
+ * @method static Builder<static>|Category whereCreatedAt($value)
+ * @method static Builder<static>|Category whereDescription($value)
+ * @method static Builder<static>|Category whereIcon($value)
+ * @method static Builder<static>|Category whereId($value)
+ * @method static Builder<static>|Category whereIsActive($value)
+ * @method static Builder<static>|Category whereName($value)
+ * @method static Builder<static>|Category whereOrder($value)
+ * @method static Builder<static>|Category whereParentId($value)
+ * @method static Builder<static>|Category whereSlug($value)
+ * @method static Builder<static>|Category whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class Category extends Model
 {
     protected $fillable = [
@@ -24,6 +58,7 @@ class Category extends Model
 
     /**
      * Get the parent category
+     * @return BelongsTo<Category, $this>
      */
     public function parent(): BelongsTo
     {
@@ -32,6 +67,7 @@ class Category extends Model
 
     /**
      * Get child categories
+     * @return HasMany<Category, $this>
      */
     public function children(): HasMany
     {
@@ -40,6 +76,7 @@ class Category extends Model
 
     /**
      * Get products in this category
+     * @return HasMany<Product, $this>
      */
     public function products(): HasMany
     {
@@ -48,16 +85,20 @@ class Category extends Model
 
     /**
      * Scope to only get active categories
+     * @param  Builder<Category>  $query
+     * @return Builder<Category>
      */
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
     /**
      * Scope to get parent categories
+     * @param Builder<Category> $query
+     * @return Builder<Category>
      */
-    public function scopeParents($query)
+    public function scopeParents(Builder $query): Builder
     {
         return $query->whereNull('parent_id');
     }

@@ -6,7 +6,50 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * @property int $id
+ * @property int $product_variant_id
+ * @property int $store_id
+ * @property int $currency_id
+ * @property numeric $price
+ * @property numeric|null $original_price
+ * @property string $product_url
+ * @property string $stock_status
+ * @property string $condition
+ * @property bool $is_available
+ * @property \Illuminate\Support\Carbon|null $last_checked_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Currency $currency
+ * @property-read float|null $discount_percentage
+ * @property-read bool $is_on_sale
+ * @property-read bool $is_stale
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PriceHistory> $histories
+ * @property-read int|null $histories_count
+ * @property-read \App\Models\ProductVariant $productVariant
+ * @property-read \App\Models\Store $store
+ * @method static Builder<static>|ProductPrice available()
+ * @method static Builder<static>|ProductPrice inStock()
+ * @method static Builder<static>|ProductPrice newModelQuery()
+ * @method static Builder<static>|ProductPrice newQuery()
+ * @method static Builder<static>|ProductPrice query()
+ * @method static Builder<static>|ProductPrice whereCondition($value)
+ * @method static Builder<static>|ProductPrice whereCreatedAt($value)
+ * @method static Builder<static>|ProductPrice whereCurrencyId($value)
+ * @method static Builder<static>|ProductPrice whereId($value)
+ * @method static Builder<static>|ProductPrice whereIsAvailable($value)
+ * @method static Builder<static>|ProductPrice whereLastCheckedAt($value)
+ * @method static Builder<static>|ProductPrice whereOriginalPrice($value)
+ * @method static Builder<static>|ProductPrice wherePrice($value)
+ * @method static Builder<static>|ProductPrice whereProductUrl($value)
+ * @method static Builder<static>|ProductPrice whereProductVariantId($value)
+ * @method static Builder<static>|ProductPrice whereStockStatus($value)
+ * @method static Builder<static>|ProductPrice whereStoreId($value)
+ * @method static Builder<static>|ProductPrice whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class ProductPrice extends Model
 {
     protected $fillable = [
@@ -31,6 +74,7 @@ class ProductPrice extends Model
 
     /**
      * Get the product variant
+     * @return BelongsTo<ProductVariant, $this>
      */
     public function productVariant(): BelongsTo
     {
@@ -39,6 +83,7 @@ class ProductPrice extends Model
 
     /**
      * Get the store
+     * @return BelongsTo<Store, $this>
      */
     public function store(): BelongsTo
     {
@@ -47,6 +92,7 @@ class ProductPrice extends Model
 
     /**
      * Get the currency
+     * @return BelongsTo<Currency, $this>
      */
     public function currency(): BelongsTo
     {
@@ -55,6 +101,7 @@ class ProductPrice extends Model
 
     /**
      * Get price history
+     * @return HasMany<PriceHistory, $this>
      */
     public function histories(): HasMany
     {
@@ -63,47 +110,63 @@ class ProductPrice extends Model
 
     /**
      * Scope for available products
+     * @param Builder<ProductPrice> $query
+     * @return Builder<ProductPrice>
      */
-    public function scopeAvailable($query)
+    public function scopeAvailable(Builder $query): Builder
     {
         return $query->where('is_available', true);
     }
 
     /**
      * Scope for in stock products
+     * @param Builder<ProductPrice> $query
+     * @return Builder<ProductPrice>
      */
-    public function scopeInStock($query)
+    public function scopeInStock(Builder $query): Builder
     {
         return $query->where('stock_status', 'in_stock');
     }
 
     /**
      * Check if price is on sale
+     * @return bool
      */
     public function getIsOnSaleAttribute(): bool
     {
-        return $this->original_price && $this->original_price > $this->price;
+        // FIX: Explicitly check is_null for the string/decimal field
+        return !is_null($this->original_price) && $this->original_price > $this->price;
     }
 
     /**
      * Get discount percentage
+     * @return float|null
      */
     public function getDiscountPercentageAttribute(): ?float
     {
         if (!$this->is_on_sale) {
             return null;
         }
+        // avoid division by zero just in case
+        if ($this->original_price <= 0) {
+            return null;
+        }
+        
         return round((($this->original_price - $this->price) / $this->original_price) * 100, 2);
     }
 
     /**
      * Check if data is stale (older than 24 hours)
+     * @return bool
      */
     public function getIsStaleAttribute(): bool
     {
-        if (!$this->last_checked_at) {
+        // FIX: Strict boolean check. Larastan doesn't like !$this->last_checked_at 
+        // if the value is a Carbon object or null.
+        if (is_null($this->last_checked_at)) {
             return true;
         }
+        
         return $this->last_checked_at->lt(Carbon::now()->subHours(24));
     }
 }
