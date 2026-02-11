@@ -19,11 +19,8 @@ console.log('🚀 Generating API client from OpenAPI spec...\n')
 async function generate() {
   try {
     // Step 1: Fetch OpenAPI spec
-    console.log(
-      '📥 Fetching OpenAPI specification from',
-      `${API_URL}/docs/api.json`,
-    )
-    const response = await axios.get(`${API_URL}/docs/api.json`)
+    console.log('📥 Fetching OpenAPI specification from', `${API_URL}/api.json`)
+    const response = await axios.get(`${API_URL}/api.json`)
 
     // Ensure temp directory exists
     const tempDir = path.dirname(OPENAPI_TEMP)

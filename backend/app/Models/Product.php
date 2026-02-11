@@ -82,4 +82,14 @@ class Product extends Model
     {
         $this->increment('view_count');
     }
+
+    /**
+     * Get the thumbnail URL
+     */
+    public function getThumbnailUrlAttribute(): string
+    {
+        $primaryImage = $this->images->firstWhere('is_primary', true);
+        
+        return $primaryImage?->url ?? 'no image found';
+    }
 }

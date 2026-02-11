@@ -1,54 +1,85 @@
-import Link from 'next/link'
-import { ArrowRight, TrendingDown, Clock } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+'use client'
 
-// Mock data - in production this would come from API
-const priceDrops = [
-  {
-    id: 5,
-    name: 'PlayStation 5 Digital Edition',
-    oldPrice: 449,
-    newPrice: 379,
-    discount: 16,
-    image: '🎮',
-    timeAgo: '2 hours ago',
-    category: 'IT',
-  },
-  {
-    id: 6,
-    name: 'Dyson V15 Detect Vacuum',
-    oldPrice: 699,
-    newPrice: 549,
-    discount: 21,
-    image: '🧹',
-    timeAgo: '5 hours ago',
-    category: 'Electrodomestics',
-  },
-  {
-    id: 7,
-    name: "Levi's 501 Original Jeans",
-    oldPrice: 110,
-    newPrice: 69,
-    discount: 37,
-    image: '👖',
-    timeAgo: '8 hours ago',
-    category: 'Clothes',
-  },
-  {
-    id: 8,
-    name: 'CeraVe Moisturizing Cream',
-    oldPrice: 18,
-    newPrice: 12,
-    discount: 33,
-    image: '🧴',
-    timeAgo: '12 hours ago',
-    category: 'Skincare',
-  },
-]
+import Link from 'next/link'
+import {
+  ArrowRight,
+  TrendingDown,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { ProductCard } from '@/components/product-card'
+import { usePriceDrops } from '@/lib/hooks/use-products'
+import { useRef, useState, useEffect } from 'react'
+import { Card, CardContent } from '../ui/card'
 
 export function PriceDropsSection() {
+  const { data: productsData, isLoading: loading } = usePriceDrops()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [showLeftButton, setShowLeftButton] = useState(false)
+  const [showRightButton, setShowRightButton] = useState(true)
+  const [isHovered, setIsHovered] = useState(false)
+
+  const checkScroll = () => {
+    if (scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current
+      setShowLeftButton(scrollLeft > 10)
+      setShowRightButton(scrollLeft < scrollWidth - clientWidth - 10)
+    }
+  }
+
+  useEffect(() => {
+    const scrollContainer = scrollRef.current
+    if (scrollContainer) {
+      scrollContainer.addEventListener('scroll', checkScroll)
+      checkScroll()
+      return () => scrollContainer.removeEventListener('scroll', checkScroll)
+    }
+  }, [productsData])
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 400
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth',
+      })
+    }
+  }
+
+  if (loading) {
+    return (
+      <section className="py-10 md:py-14 bg-muted/20">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <div className="flex items-center gap-2 text-green-600 mb-2">
+                <TrendingDown className="h-5 w-5" />
+                <span className="text-sm font-medium">Price Drops</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-bold">
+                Recent Price Drops
+              </h2>
+            </div>
+          </div>
+          <div className="flex gap-4 overflow-x-auto scrollbar-hide pb-4">
+            {[...Array(4)].map((_, i) => (
+              <Card key={i} className="shrink-0 w-72">
+                <CardContent className="p-4">
+                  <div className="aspect-square rounded-xl bg-muted animate-pulse mb-4" />
+                  <div className="h-4 bg-muted animate-pulse rounded mb-2" />
+                  <div className="h-3 bg-muted animate-pulse rounded w-2/3" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  const products = productsData?.data || []
+
   return (
     <section className="py-10 md:py-14 bg-muted/20">
       <div className="container mx-auto px-4">
@@ -70,47 +101,48 @@ export function PriceDropsSection() {
           </Button>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {priceDrops.map((product) => (
-            <Link key={product.id} href={`/product/${product.id}`}>
-              <Card className="group h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden">
-                <CardContent className="p-4 relative">
-                  {/* Discount badge */}
-                  <div className="absolute top-2 right-2 z-10">
-                    <Badge className="bg-green-600 hover:bg-green-600 text-white">
-                      -{product.discount}%
-                    </Badge>
-                  </div>
+        <div
+          className="relative"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          {/* Left Navigation Button */}
+          {showLeftButton && isHovered && (
+            <Button
+              variant="outline"
+              size="icon"
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-background/95 shadow-lg backdrop-blur-sm transition-opacity"
+              onClick={() => scroll('left')}
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+          )}
 
-                  <div className="aspect-square rounded-xl bg-muted/50 flex items-center justify-center mb-4 text-6xl">
-                    {product.image}
-                  </div>
+          {/* Right Navigation Button */}
+          {showRightButton && isHovered && (
+            <Button
+              variant="outline"
+              size="icon"
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-background/95 shadow-lg backdrop-blur-sm transition-opacity"
+              onClick={() => scroll('right')}
+            >
+              <ChevronRight className="h-5 w-5" />
+            </Button>
+          )}
 
-                  <Badge variant="secondary" className="text-xs mb-2">
-                    {product.category}
-                  </Badge>
-
-                  <h3 className="font-medium line-clamp-2 mb-2 group-hover:text-primary transition-colors">
-                    {product.name}
-                  </h3>
-
-                  <div className="flex items-baseline gap-2 mb-2">
-                    <span className="text-xl font-bold text-green-600">
-                      €{product.newPrice}
-                    </span>
-                    <span className="text-sm text-muted-foreground line-through">
-                      €{product.oldPrice}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="h-3 w-3" />
-                    <span>{product.timeAgo}</span>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+          <div
+            ref={scrollRef}
+            className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 scroll-smooth"
+          >
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                {...product}
+                showDiscount={true}
+                showDate={true}
+              />
+            ))}
+          </div>
         </div>
 
         <div className="mt-6 sm:hidden">

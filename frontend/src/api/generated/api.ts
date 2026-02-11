@@ -55,13 +55,24 @@ export const AuthRegister201ResponseMessageEnum = {
 
 export type AuthRegister201ResponseMessageEnum = typeof AuthRegister201ResponseMessageEnum[keyof typeof AuthRegister201ResponseMessageEnum];
 
-export interface InlineObject {
-    /**
-     * Error overview.
-     */
-    'message': string;
+export interface CategoryIndex200Response {
+    'data': Array<CategoryResource>;
 }
-export interface InlineObject1 {
+export interface CategoryResource {
+    'id': number;
+    'name': string;
+    'slug': string;
+    'description': string | null;
+    'icon': string | null;
+    'parent_id': number | null;
+    'children'?: Array<CategoryResource>;
+    'created_at': string | null;
+    'updated_at': string | null;
+}
+export interface CategoryShow200Response {
+    'data': CategoryResource;
+}
+export interface InlineObject {
     /**
      * Errors overview.
      */
@@ -71,16 +82,154 @@ export interface InlineObject1 {
      */
     'errors': { [key: string]: Array<string>; };
 }
+export interface InlineObject1 {
+    /**
+     * Error overview.
+     */
+    'message': string;
+}
 export interface LoginRequest {
     'email': string;
     'password': string;
     'remember'?: boolean;
+}
+export interface PriceAlertDestroy200Response {
+    'message': PriceAlertDestroy200ResponseMessageEnum;
+}
+
+export const PriceAlertDestroy200ResponseMessageEnum = {
+    PriceAlertDeleted: 'Price alert deleted'
+} as const;
+
+export type PriceAlertDestroy200ResponseMessageEnum = typeof PriceAlertDestroy200ResponseMessageEnum[keyof typeof PriceAlertDestroy200ResponseMessageEnum];
+
+export interface PriceAlertIndex200Response {
+    'data': Array<PriceAlertResource>;
+}
+export interface PriceAlertResource {
+    'id': number;
+    'product_variant': PriceAlertResourceProductVariant;
+    'target_price': string;
+    'is_active': boolean;
+    'is_triggered': number;
+    'triggered_at': string | null;
+    'created_at': string | null;
+    'updated_at': string | null;
+}
+export interface PriceAlertResourceProductVariant {
+    'id': number;
+    'name': string;
+    'product': PriceAlertResourceProductVariantProduct;
+}
+export interface PriceAlertResourceProductVariantProduct {
+    'id': number;
+    'name': string;
+    'slug': string;
+}
+export interface PriceAlertStore201Response {
+    'data': PriceAlertResource;
+}
+export interface PriceAlertStoreRequest {
+    'product_variant_id': number;
+    'target_price': number;
+}
+export interface ProductDetailResource {
+    'id': string;
+    'name': string;
+    'slug': string;
+    'description': string;
+    'brand': string;
+    'model': string;
+    'sku': string;
+    'specifications': string;
+    'category': ProductDetailResourceCategory;
+    'images': string;
+    'variants': string;
+    'view_count': string;
+}
+export interface ProductDetailResourceCategory {
+    'id': string;
+    'name': string;
+    'slug': string;
+}
+export interface ProductIndex200Response {
+    'data': Array<ProductResource>;
+    'links': ProductIndex200ResponseLinks;
+    'meta': ProductIndex200ResponseMeta;
+}
+export interface ProductIndex200ResponseLinks {
+    'first': string | null;
+    'last': string | null;
+    'prev': string | null;
+    'next': string | null;
+}
+export interface ProductIndex200ResponseMeta {
+    'current_page': number;
+    'from': number | null;
+    'last_page': number;
+    /**
+     * Generated paginator links.
+     */
+    'links': Array<ProductIndex200ResponseMetaLinksInner>;
+    /**
+     * Base path for paginator generated URLs.
+     */
+    'path': string | null;
+    /**
+     * Number of items shown per page.
+     */
+    'per_page': number;
+    /**
+     * Number of the last item in the slice.
+     */
+    'to': number | null;
+    /**
+     * Total number of items being paginated.
+     */
+    'total': number;
+}
+export interface ProductIndex200ResponseMetaLinksInner {
+    'url': string | null;
+    'label': string;
+    'active': boolean;
+}
+export interface ProductResource {
+    'id': number;
+    'name': string;
+    'slug': string;
+    'brand': string | null;
+    'category': ProductResourceCategory;
+    'image': string;
+    'lowest_price': number;
+    'highest_price': number;
+    'store_count': number;
+    'view_count': number;
+    'created_at': string | null;
+}
+export interface ProductResourceCategory {
+    'name': string;
+    'slug': string;
+}
+export interface ProductShow200Response {
+    'data': ProductDetailResource;
+}
+export interface ProductTrending200Response {
+    'data': Array<ProductResource>;
 }
 export interface RegisterRequest {
     'name': string;
     'email': string;
     'password': string;
     'password_confirmation': string;
+}
+export interface StatisticsIndex200Response {
+    'data': StatisticsResource;
+}
+export interface StatisticsResource {
+    'products_count': string;
+    'stores_count': string;
+    'prices_compared': string;
+    'users_count': string;
 }
 export interface User {
     'id': number;
@@ -89,6 +238,33 @@ export interface User {
     'email_verified_at': string | null;
     'created_at': string | null;
     'updated_at': string | null;
+}
+export interface WatchlistDestroy200Response {
+    'message': WatchlistDestroy200ResponseMessageEnum;
+}
+
+export const WatchlistDestroy200ResponseMessageEnum = {
+    ProductRemovedFromWatchlist: 'Product removed from watchlist'
+} as const;
+
+export type WatchlistDestroy200ResponseMessageEnum = typeof WatchlistDestroy200ResponseMessageEnum[keyof typeof WatchlistDestroy200ResponseMessageEnum];
+
+export interface WatchlistIndex200Response {
+    'data': Array<WatchlistResource>;
+}
+export interface WatchlistResource {
+    'id': string;
+    'product'?: ProductResource;
+    'notes': string;
+    'created_at': string;
+    'updated_at': string;
+}
+export interface WatchlistStore201Response {
+    'data': WatchlistResource;
+}
+export interface WatchlistStoreRequest {
+    'product_id': number;
+    'notes'?: string | null;
 }
 
 /**
@@ -377,6 +553,1050 @@ export class AuthApi extends BaseAPI {
      */
     public authUser(options?: RawAxiosRequestConfig) {
         return AuthApiFp(this.configuration).authUser(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * CategoryApi - axios parameter creator
+ */
+export const CategoryApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Get all parent categories
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        categoryIndex: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/categories`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get category with subcategories
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        categoryShow: async (slug: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'slug' is not null or undefined
+            assertParamExists('categoryShow', 'slug', slug)
+            const localVarPath = `/categories/{slug}`
+                .replace(`{${"slug"}}`, encodeURIComponent(String(slug)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * CategoryApi - functional programming interface
+ */
+export const CategoryApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = CategoryApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Get all parent categories
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async categoryIndex(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CategoryIndex200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.categoryIndex(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['CategoryApi.categoryIndex']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Get category with subcategories
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async categoryShow(slug: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CategoryShow200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.categoryShow(slug, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['CategoryApi.categoryShow']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * CategoryApi - factory interface
+ */
+export const CategoryApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = CategoryApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Get all parent categories
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        categoryIndex(options?: RawAxiosRequestConfig): AxiosPromise<CategoryIndex200Response> {
+            return localVarFp.categoryIndex(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get category with subcategories
+         * @param {CategoryApiCategoryShowRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        categoryShow(requestParameters: CategoryApiCategoryShowRequest, options?: RawAxiosRequestConfig): AxiosPromise<CategoryShow200Response> {
+            return localVarFp.categoryShow(requestParameters.slug, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for categoryShow operation in CategoryApi.
+ */
+export interface CategoryApiCategoryShowRequest {
+    readonly slug: string
+}
+
+/**
+ * CategoryApi - object-oriented interface
+ */
+export class CategoryApi extends BaseAPI {
+    /**
+     * 
+     * @summary Get all parent categories
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public categoryIndex(options?: RawAxiosRequestConfig) {
+        return CategoryApiFp(this.configuration).categoryIndex(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get category with subcategories
+     * @param {CategoryApiCategoryShowRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public categoryShow(requestParameters: CategoryApiCategoryShowRequest, options?: RawAxiosRequestConfig) {
+        return CategoryApiFp(this.configuration).categoryShow(requestParameters.slug, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * PriceAlertApi - axios parameter creator
+ */
+export const PriceAlertApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Delete price alert
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        priceAlertDestroy: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('priceAlertDestroy', 'id', id)
+            const localVarPath = `/price-alerts/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get user\'s price alerts
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        priceAlertIndex: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/price-alerts`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Create price alert
+         * @param {PriceAlertStoreRequest} price_alert_store_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        priceAlertStore: async (price_alert_store_request: PriceAlertStoreRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'price_alert_store_request' is not null or undefined
+            assertParamExists('priceAlertStore', 'price_alert_store_request', price_alert_store_request)
+            const localVarPath = `/price-alerts`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(price_alert_store_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * PriceAlertApi - functional programming interface
+ */
+export const PriceAlertApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = PriceAlertApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Delete price alert
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async priceAlertDestroy(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PriceAlertDestroy200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.priceAlertDestroy(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PriceAlertApi.priceAlertDestroy']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Get user\'s price alerts
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async priceAlertIndex(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PriceAlertIndex200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.priceAlertIndex(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PriceAlertApi.priceAlertIndex']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Create price alert
+         * @param {PriceAlertStoreRequest} price_alert_store_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async priceAlertStore(price_alert_store_request: PriceAlertStoreRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PriceAlertStore201Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.priceAlertStore(price_alert_store_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PriceAlertApi.priceAlertStore']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * PriceAlertApi - factory interface
+ */
+export const PriceAlertApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = PriceAlertApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Delete price alert
+         * @param {PriceAlertApiPriceAlertDestroyRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        priceAlertDestroy(requestParameters: PriceAlertApiPriceAlertDestroyRequest, options?: RawAxiosRequestConfig): AxiosPromise<PriceAlertDestroy200Response> {
+            return localVarFp.priceAlertDestroy(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get user\'s price alerts
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        priceAlertIndex(options?: RawAxiosRequestConfig): AxiosPromise<PriceAlertIndex200Response> {
+            return localVarFp.priceAlertIndex(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Create price alert
+         * @param {PriceAlertApiPriceAlertStoreRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        priceAlertStore(requestParameters: PriceAlertApiPriceAlertStoreRequest, options?: RawAxiosRequestConfig): AxiosPromise<PriceAlertStore201Response> {
+            return localVarFp.priceAlertStore(requestParameters.price_alert_store_request, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for priceAlertDestroy operation in PriceAlertApi.
+ */
+export interface PriceAlertApiPriceAlertDestroyRequest {
+    readonly id: number
+}
+
+/**
+ * Request parameters for priceAlertStore operation in PriceAlertApi.
+ */
+export interface PriceAlertApiPriceAlertStoreRequest {
+    readonly price_alert_store_request: PriceAlertStoreRequest
+}
+
+/**
+ * PriceAlertApi - object-oriented interface
+ */
+export class PriceAlertApi extends BaseAPI {
+    /**
+     * 
+     * @summary Delete price alert
+     * @param {PriceAlertApiPriceAlertDestroyRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public priceAlertDestroy(requestParameters: PriceAlertApiPriceAlertDestroyRequest, options?: RawAxiosRequestConfig) {
+        return PriceAlertApiFp(this.configuration).priceAlertDestroy(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get user\'s price alerts
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public priceAlertIndex(options?: RawAxiosRequestConfig) {
+        return PriceAlertApiFp(this.configuration).priceAlertIndex(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Create price alert
+     * @param {PriceAlertApiPriceAlertStoreRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public priceAlertStore(requestParameters: PriceAlertApiPriceAlertStoreRequest, options?: RawAxiosRequestConfig) {
+        return PriceAlertApiFp(this.configuration).priceAlertStore(requestParameters.price_alert_store_request, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * ProductApi - axios parameter creator
+ */
+export const ProductApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Get all products with filters
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productIndex: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/products`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get products with recent price drops
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productPriceDrops: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/products/price-drops`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get single product with all details
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productShow: async (slug: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'slug' is not null or undefined
+            assertParamExists('productShow', 'slug', slug)
+            const localVarPath = `/products/{slug}`
+                .replace(`{${"slug"}}`, encodeURIComponent(String(slug)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get trending products (most viewed)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productTrending: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/products/trending`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * ProductApi - functional programming interface
+ */
+export const ProductApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = ProductApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Get all products with filters
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productIndex(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductIndex200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productIndex(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductApi.productIndex']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Get products with recent price drops
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productPriceDrops(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductTrending200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productPriceDrops(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductApi.productPriceDrops']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Get single product with all details
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productShow(slug: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductShow200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productShow(slug, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductApi.productShow']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Get trending products (most viewed)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productTrending(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductTrending200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productTrending(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductApi.productTrending']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * ProductApi - factory interface
+ */
+export const ProductApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = ProductApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Get all products with filters
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productIndex(options?: RawAxiosRequestConfig): AxiosPromise<ProductIndex200Response> {
+            return localVarFp.productIndex(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get products with recent price drops
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productPriceDrops(options?: RawAxiosRequestConfig): AxiosPromise<ProductTrending200Response> {
+            return localVarFp.productPriceDrops(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get single product with all details
+         * @param {ProductApiProductShowRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productShow(requestParameters: ProductApiProductShowRequest, options?: RawAxiosRequestConfig): AxiosPromise<ProductShow200Response> {
+            return localVarFp.productShow(requestParameters.slug, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get trending products (most viewed)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productTrending(options?: RawAxiosRequestConfig): AxiosPromise<ProductTrending200Response> {
+            return localVarFp.productTrending(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for productShow operation in ProductApi.
+ */
+export interface ProductApiProductShowRequest {
+    readonly slug: string
+}
+
+/**
+ * ProductApi - object-oriented interface
+ */
+export class ProductApi extends BaseAPI {
+    /**
+     * 
+     * @summary Get all products with filters
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productIndex(options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productIndex(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get products with recent price drops
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productPriceDrops(options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productPriceDrops(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get single product with all details
+     * @param {ProductApiProductShowRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productShow(requestParameters: ProductApiProductShowRequest, options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productShow(requestParameters.slug, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get trending products (most viewed)
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productTrending(options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productTrending(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * StatisticsApi - axios parameter creator
+ */
+export const StatisticsApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Get platform statistics
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        statisticsIndex: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/statistics`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * StatisticsApi - functional programming interface
+ */
+export const StatisticsApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = StatisticsApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Get platform statistics
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async statisticsIndex(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StatisticsIndex200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.statisticsIndex(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['StatisticsApi.statisticsIndex']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * StatisticsApi - factory interface
+ */
+export const StatisticsApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = StatisticsApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Get platform statistics
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        statisticsIndex(options?: RawAxiosRequestConfig): AxiosPromise<StatisticsIndex200Response> {
+            return localVarFp.statisticsIndex(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * StatisticsApi - object-oriented interface
+ */
+export class StatisticsApi extends BaseAPI {
+    /**
+     * 
+     * @summary Get platform statistics
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public statisticsIndex(options?: RawAxiosRequestConfig) {
+        return StatisticsApiFp(this.configuration).statisticsIndex(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * WatchlistApi - axios parameter creator
+ */
+export const WatchlistApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Remove from watchlist
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        watchlistDestroy: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('watchlistDestroy', 'id', id)
+            const localVarPath = `/watchlist/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get user\'s watchlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        watchlistIndex: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/watchlist`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Add product to watchlist
+         * @param {WatchlistStoreRequest} watchlist_store_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        watchlistStore: async (watchlist_store_request: WatchlistStoreRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'watchlist_store_request' is not null or undefined
+            assertParamExists('watchlistStore', 'watchlist_store_request', watchlist_store_request)
+            const localVarPath = `/watchlist`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(watchlist_store_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * WatchlistApi - functional programming interface
+ */
+export const WatchlistApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = WatchlistApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Remove from watchlist
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async watchlistDestroy(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<WatchlistDestroy200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.watchlistDestroy(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WatchlistApi.watchlistDestroy']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Get user\'s watchlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async watchlistIndex(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<WatchlistIndex200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.watchlistIndex(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WatchlistApi.watchlistIndex']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Add product to watchlist
+         * @param {WatchlistStoreRequest} watchlist_store_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async watchlistStore(watchlist_store_request: WatchlistStoreRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<WatchlistStore201Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.watchlistStore(watchlist_store_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WatchlistApi.watchlistStore']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * WatchlistApi - factory interface
+ */
+export const WatchlistApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = WatchlistApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Remove from watchlist
+         * @param {WatchlistApiWatchlistDestroyRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        watchlistDestroy(requestParameters: WatchlistApiWatchlistDestroyRequest, options?: RawAxiosRequestConfig): AxiosPromise<WatchlistDestroy200Response> {
+            return localVarFp.watchlistDestroy(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get user\'s watchlist
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        watchlistIndex(options?: RawAxiosRequestConfig): AxiosPromise<WatchlistIndex200Response> {
+            return localVarFp.watchlistIndex(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Add product to watchlist
+         * @param {WatchlistApiWatchlistStoreRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        watchlistStore(requestParameters: WatchlistApiWatchlistStoreRequest, options?: RawAxiosRequestConfig): AxiosPromise<WatchlistStore201Response> {
+            return localVarFp.watchlistStore(requestParameters.watchlist_store_request, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for watchlistDestroy operation in WatchlistApi.
+ */
+export interface WatchlistApiWatchlistDestroyRequest {
+    readonly id: number
+}
+
+/**
+ * Request parameters for watchlistStore operation in WatchlistApi.
+ */
+export interface WatchlistApiWatchlistStoreRequest {
+    readonly watchlist_store_request: WatchlistStoreRequest
+}
+
+/**
+ * WatchlistApi - object-oriented interface
+ */
+export class WatchlistApi extends BaseAPI {
+    /**
+     * 
+     * @summary Remove from watchlist
+     * @param {WatchlistApiWatchlistDestroyRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public watchlistDestroy(requestParameters: WatchlistApiWatchlistDestroyRequest, options?: RawAxiosRequestConfig) {
+        return WatchlistApiFp(this.configuration).watchlistDestroy(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get user\'s watchlist
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public watchlistIndex(options?: RawAxiosRequestConfig) {
+        return WatchlistApiFp(this.configuration).watchlistIndex(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Add product to watchlist
+     * @param {WatchlistApiWatchlistStoreRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public watchlistStore(requestParameters: WatchlistApiWatchlistStoreRequest, options?: RawAxiosRequestConfig) {
+        return WatchlistApiFp(this.configuration).watchlistStore(requestParameters.watchlist_store_request, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

@@ -9,10 +9,10 @@ class ProductImage extends Model
 {
     protected $fillable = [
         'product_id',
-        'image_url',
+        'url',
         'alt_text',
         'sort_order',
-        'is_primary',
+        'is_primary',   
     ];
 
     protected $casts = [

@@ -1,5 +1,13 @@
-import { AuthApi, Configuration } from './generated'
-import axios from 'axios'
+import {
+  AuthApi,
+  CategoryApi,
+  Configuration,
+  PriceAlertApi,
+  ProductApi,
+  StatisticsApi,
+  WatchlistApi,
+} from './generated'
+import axios, { type AxiosInstance } from 'axios'
 
 // Create axios instance with credentials and CSRF token handling
 const axiosInstance = axios.create({
@@ -43,3 +51,33 @@ const configuration = new Configuration({
 
 // Export configured API instances
 export const authApi = new AuthApi(configuration, undefined, axiosInstance)
+
+export const categoriesApi = new CategoryApi(
+  configuration,
+  undefined,
+  axiosInstance,
+)
+
+export const productsApi = new ProductApi(
+  configuration,
+  undefined,
+  axiosInstance,
+)
+
+export const statisticsApi = new StatisticsApi(
+  configuration,
+  undefined,
+  axiosInstance,
+)
+
+export const watchlistApi = new WatchlistApi(
+  configuration,
+  undefined,
+  axiosInstance,
+)
+
+export const priceAlertsApi = new PriceAlertApi(
+  configuration,
+  undefined,
+  axiosInstance,
+)

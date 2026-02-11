@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             ProductVariantSeeder::class,
             ProductPriceSeeder::class,
             PriceHistorySeeder::class,
+            ProductImageSeeder::class,
         ]);
     }
 }
