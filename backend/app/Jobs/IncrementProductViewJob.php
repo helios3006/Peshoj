@@ -14,11 +14,11 @@ class IncrementProductViewJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public function __construct(
-        public int $productId
+        public string $slug
     ) {}
 
     public function handle(): void
     {
-        Product::where('id', $this->productId)->increment('view_count');
+        Product::where('slug', $this->slug)->increment('view_count');
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Resources\ProductDetailResource;
 use App\Http\Resources\ProductResource;
 use App\Jobs\IncrementProductViewJob;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -49,11 +50,13 @@ class ProductController extends Controller
      */
     public function trending(): AnonymousResourceCollection
     {
-        $products = Product::with(['category', 'variants.prices.store', 'images'])
-            ->active()
-            ->orderBy('view_count', 'desc')
-            ->limit(8)
-            ->get();
+        $products = Cache::remember('products.trending', 300, function () {
+            return Product::with(['category', 'variants.prices.store', 'images'])
+                ->active()
+                ->orderBy('view_count', 'desc')
+                ->limit(8)
+                ->get();
+        });
 
         return ProductResource::collection($products);
     }
@@ -63,55 +66,43 @@ class ProductController extends Controller
      */
     public function priceDrops(): AnonymousResourceCollection
     {
-        // Get products with price drops in last 24 hours
-        $products = Product::with(['category', 'variants.prices.store', 'images'])
-            ->active()
-            ->whereHas('variants.prices', function ($query) {
-                $query->whereNotNull('original_price')
-                    ->whereColumn('price', '<', 'original_price')
-                    ->where('last_checked_at', '>=', now()->subMonth()); //change to subday in prod
-            })
-            ->limit(8)
-            ->get();
-
-        \Log::info('Price drops query executed', ['count' => $products->count()]);
+        $products = Cache::remember('products.price-drops', 300, function () {
+            return Product::with(['category', 'variants.prices.store', 'images'])
+                ->active()
+                ->whereHas('variants.prices', function ($query) {
+                    $query->whereNotNull('original_price')
+                        ->whereColumn('price', '<', 'original_price')
+                        ->where('last_checked_at', '>=', now()->subMonth()); //change to subday in prod
+                })
+                ->limit(8)
+                ->get();
+        });
 
         return ProductResource::collection($products);
     }
 
     /**
      * Get single product with all details
+     * @response ProductDetailResource
      */
-    // app/Http/Controllers/Api/ProductController.php
     public function show(string $slug): ProductDetailResource
     {
         $product = Cache::remember("product.detail.{$slug}", 600, function () use ($slug) {
             return Product::with([
                 'category:id,name,slug',
-                'variants' => function ($query) {
-                    $query->select(['id', 'product_id', 'name', 'sku', 'attributes']);
-                },
-                'variants.prices' => function ($query) {
-                    $query->with(['store:id,name,logo_url', 'currency:id,code,symbol'])
-                        ->where('is_available', true)
-                        ->orderBy('price', 'asc')
-                        ->select(['id', 'product_variant_id', 'store_id', 'currency_id', 'price', 'original_price', 'stock_status', 'condition', 'product_url', 'last_checked_at']);
-                },
-                'images' => function ($query) {
-                    $query->select(['id', 'product_id', 'url', 'alt_text', 'is_primary', 'sort_order'])
-                        ->orderBy('sort_order');
-                },
-            ])
-                ->where('slug', $slug)
-                ->active()
-                ->firstOrFail();
+                'variants' => fn($q) => $q->select(['id', 'product_id', 'name', 'sku', 'attributes']),
+                'variants.prices' => fn($q) => $q->with(['store:id,name,logo_url', 'currency:id,code,symbol'])
+                    ->where('is_available', true)
+                    ->orderBy('price', 'asc'),
+                'images' => fn($q) => $q->orderBy('sort_order'),
+                ])
+            ->where('slug', $slug)
+            ->active()
+            ->firstOrFail();
         });
 
-        // Increment view count asynchronously (non-blocking)
-        dispatch(new IncrementProductViewJob($product->id));
+        dispatch(new IncrementProductViewJob($slug)); 
 
         return new ProductDetailResource($product);
     }
-
-
 }

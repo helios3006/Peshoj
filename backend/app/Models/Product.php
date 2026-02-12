@@ -2,10 +2,54 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $slug
+ * @property string|null $description
+ * @property int $category_id
+ * @property string|null $brand
+ * @property string|null $model
+ * @property string|null $sku
+ * @property array<array-key, mixed>|null $specifications
+ * @property bool $is_active
+ * @property int $view_count
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Category $category
+ * @property-read string $thumbnail_url
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductImage> $images
+ * @property-read int|null $images_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductVariant> $variants
+ * @property-read int|null $variants_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UserWatchlist> $watchlists
+ * @property-read int|null $watchlists_count
+ * @method static Builder<static>|Product active()
+ * @method static Builder<static>|Product byBrand(string $brand)
+ * @method static Builder<static>|Product newModelQuery()
+ * @method static Builder<static>|Product newQuery()
+ * @method static Builder<static>|Product query()
+ * @method static Builder<static>|Product whereBrand($value)
+ * @method static Builder<static>|Product whereCategoryId($value)
+ * @method static Builder<static>|Product whereCreatedAt($value)
+ * @method static Builder<static>|Product whereDescription($value)
+ * @method static Builder<static>|Product whereId($value)
+ * @method static Builder<static>|Product whereIsActive($value)
+ * @method static Builder<static>|Product whereModel($value)
+ * @method static Builder<static>|Product whereName($value)
+ * @method static Builder<static>|Product whereSku($value)
+ * @method static Builder<static>|Product whereSlug($value)
+ * @method static Builder<static>|Product whereSpecifications($value)
+ * @method static Builder<static>|Product whereUpdatedAt($value)
+ * @method static Builder<static>|Product whereViewCount($value)
+ * @mixin \Eloquent
+ */
 class Product extends Model
 {
     protected $fillable = [
@@ -28,7 +72,26 @@ class Product extends Model
     ];
 
     /**
+     * Boot the model and register event listeners
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (Product $product) {
+            Cache::forget("product.detail.{$product->slug}");
+            Cache::forget('products.trending');
+            Cache::forget('products.price-drops');
+        });
+
+        static::deleted(function (Product $product) {
+            Cache::forget("product.detail.{$product->slug}");
+            Cache::forget('products.trending');
+            Cache::forget('products.price-drops');
+        });
+    }
+
+    /**
      * Get the category this product belongs to
+     * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo
     {
@@ -37,6 +100,7 @@ class Product extends Model
 
     /**
      * Get product variants
+     * @return HasMany<ProductVariant, $this>
      */
     public function variants(): HasMany
     {
@@ -45,6 +109,7 @@ class Product extends Model
 
     /**
      * Get product images
+     * @return HasMany<ProductImage, $this>
      */
     public function images(): HasMany
     {
@@ -53,6 +118,7 @@ class Product extends Model
 
     /**
      * Get user watchlists
+     * @return HasMany<UserWatchlist, $this>
      */
     public function watchlists(): HasMany
     {
@@ -61,35 +127,42 @@ class Product extends Model
 
     /**
      * Scope to only get active products
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
      */
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
     /**
      * Scope to filter by brand
+     * @param Builder<Product> $query
+     * @param string $brand
+     * @return Builder<Product>
      */
-    public function scopeByBrand($query, $brand)
+    public function scopeByBrand(Builder $query, string $brand): Builder
     {
         return $query->where('brand', $brand);
     }
 
     /**
      * Increment view count
+     * @return void
      */
-    public function incrementViews()
+    public function incrementViews(): void
     {
         $this->increment('view_count');
     }
 
     /**
      * Get the thumbnail URL
+     * @return string
      */
     public function getThumbnailUrlAttribute(): string
     {
         $primaryImage = $this->images->firstWhere('is_primary', true);
         
-        return $primaryImage?->url ?? 'no image found';
+        return $primaryImage->url ?? 'no image found';
     }
 }
