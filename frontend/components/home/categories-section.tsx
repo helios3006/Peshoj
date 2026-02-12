@@ -23,7 +23,7 @@ const iconMap: Record<string, LucideIcon> = {
 }
 
 export function CategoriesSection() {
-  const { data: categoriesData, isLoading: loading } = useCategories()
+  const { data: categories, isLoading: loading } = useCategories()
 
   if (loading) {
     return (
@@ -44,8 +44,6 @@ export function CategoriesSection() {
       </section>
     )
   }
-
-  const categories = categoriesData?.data || []
 
   return (
     <section className="py-10 md:py-14">
