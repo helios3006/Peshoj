@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
@@ -55,6 +56,29 @@ class Category extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    /**
+     * Boot the model and register event listeners
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (Category $category) {
+            Cache::forget('categories.parents');
+            Cache::forget("category.detail.{$category->slug}");
+            // Also clear parent category cache if it has one
+            if ($category->parent_id) {
+                $parent = $category->parent;
+                if ($parent) {
+                    Cache::forget("category.detail.{$parent->slug}");
+                }
+            }
+        });
+
+        static::deleted(function (Category $category) {
+            Cache::forget('categories.parents');
+            Cache::forget("category.detail.{$category->slug}");
+        });
+    }
 
     /**
      * Get the parent category

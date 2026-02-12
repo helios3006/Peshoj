@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
@@ -71,6 +72,29 @@ class ProductPrice extends Model
         'is_available' => 'boolean',
         'last_checked_at' => 'datetime',
     ];
+
+    /**
+     * Boot the model and register event listeners
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (ProductPrice $price) {
+            $variant = $price->productVariant;
+            $product = $variant->product;
+            Cache::forget("product.detail.{$product->slug}");
+            Cache::forget('products.trending');
+            Cache::forget('products.price-drops');
+            
+        });
+
+        static::deleted(function (ProductPrice $price) {
+            $variant = $price->productVariant;
+            $product = $variant->product;
+            Cache::forget("product.detail.{$product->slug}");
+            Cache::forget('products.trending');
+            Cache::forget('products.price-drops');
+        });
+    }
 
     /**
      * Get the product variant

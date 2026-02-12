@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
@@ -69,6 +70,24 @@ class Product extends Model
         'is_active' => 'boolean',
         'view_count' => 'integer',
     ];
+
+    /**
+     * Boot the model and register event listeners
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (Product $product) {
+            Cache::forget("product.detail.{$product->slug}");
+            Cache::forget('products.trending');
+            Cache::forget('products.price-drops');
+        });
+
+        static::deleted(function (Product $product) {
+            Cache::forget("product.detail.{$product->slug}");
+            Cache::forget('products.trending');
+            Cache::forget('products.price-drops');
+        });
+    }
 
     /**
      * Get the category this product belongs to

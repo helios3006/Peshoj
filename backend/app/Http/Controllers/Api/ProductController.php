@@ -50,11 +50,13 @@ class ProductController extends Controller
      */
     public function trending(): AnonymousResourceCollection
     {
-        $products = Product::with(['category', 'variants.prices.store', 'images'])
-            ->active()
-            ->orderBy('view_count', 'desc')
-            ->limit(8)
-            ->get();
+        $products = Cache::remember('products.trending', 300, function () {
+            return Product::with(['category', 'variants.prices.store', 'images'])
+                ->active()
+                ->orderBy('view_count', 'desc')
+                ->limit(8)
+                ->get();
+        });
 
         return ProductResource::collection($products);
     }
@@ -64,16 +66,17 @@ class ProductController extends Controller
      */
     public function priceDrops(): AnonymousResourceCollection
     {
-        // Get products with price drops in last 24 hours
-        $products = Product::with(['category', 'variants.prices.store', 'images'])
-            ->active()
-            ->whereHas('variants.prices', function ($query) {
-                $query->whereNotNull('original_price')
-                    ->whereColumn('price', '<', 'original_price')
-                    ->where('last_checked_at', '>=', now()->subMonth()); //change to subday in prod
-            })
-            ->limit(8)
-            ->get();
+        $products = Cache::remember('products.price-drops', 300, function () {
+            return Product::with(['category', 'variants.prices.store', 'images'])
+                ->active()
+                ->whereHas('variants.prices', function ($query) {
+                    $query->whereNotNull('original_price')
+                        ->whereColumn('price', '<', 'original_price')
+                        ->where('last_checked_at', '>=', now()->subMonth()); //change to subday in prod
+                })
+                ->limit(8)
+                ->get();
+        });
 
         return ProductResource::collection($products);
     }
@@ -84,8 +87,8 @@ class ProductController extends Controller
      */
     public function show(string $slug): ProductDetailResource
     {
-        $data = Cache::remember("product.detail.{$slug}.json", 600, function () use ($slug) {
-            $product = Product::with([
+        $product = Cache::remember("product.detail.{$slug}", 600, function () use ($slug) {
+            return Product::with([
                 'category:id,name,slug',
                 'variants' => fn($q) => $q->select(['id', 'product_id', 'name', 'sku', 'attributes']),
                 'variants.prices' => fn($q) => $q->with(['store:id,name,logo_url', 'currency:id,code,symbol'])
@@ -96,12 +99,10 @@ class ProductController extends Controller
             ->where('slug', $slug)
             ->active()
             ->firstOrFail();
-
-            return (new ProductDetailResource($product))->resolve();
         });
 
         dispatch(new IncrementProductViewJob($slug)); 
 
-        return new ProductDetailResource($data);
+        return new ProductDetailResource($product);
     }
 }
