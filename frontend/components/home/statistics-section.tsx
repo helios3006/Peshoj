@@ -4,8 +4,7 @@ import { Package, Store, Users, TrendingDown } from 'lucide-react'
 import { useStatistics } from '@/lib/hooks/use-statistics'
 
 export function StatisticsSection() {
-  const { data: statsData, isLoading: loading } = useStatistics()
-  const stats = statsData?.data
+  const { data: stats } = useStatistics()
 
   const displayStats = [
     {
@@ -43,7 +42,7 @@ export function StatisticsSection() {
                     <Icon className="h-6 w-6 text-white" />
                   </div>
                   <p className="text-3xl md:text-4xl font-bold text-white mb-1">
-                    {loading ? '...' : stat.value}
+                    {stat.value}
                   </p>
                   <p className="text-sm text-white/80">{stat.label}</p>
                 </div>
