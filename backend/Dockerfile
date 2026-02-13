@@ -10,7 +10,8 @@ RUN apt-get update && apt-get install -y \
     unzip \
     libzip-dev \
     libpng-dev \
-    && docker-php-ext-install pdo_mysql gd zip pcntl
+    libicu-dev \
+    && docker-php-ext-install pdo_mysql gd zip pcntl intl
 
 # 3.5. Install Xdebug for development
 # RUN pecl install xdebug \
