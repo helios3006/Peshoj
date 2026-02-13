@@ -1,54 +1,46 @@
-import Link from 'next/link'
-import { ArrowRight, TrendingUp } from 'lucide-react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+'use client'
 
-// Mock data - in production this would come from API
-const trendingProducts = [
-  {
-    id: 1,
-    name: 'iPhone 15 Pro Max 256GB',
-    category: 'IT',
-    lowestPrice: 1099,
-    highestPrice: 1299,
-    image: '📱',
-    stores: 12,
-    trend: '+15%',
-  },
-  {
-    id: 2,
-    name: 'Samsung 65" OLED TV',
-    category: 'Electrodomestics',
-    lowestPrice: 1499,
-    highestPrice: 1899,
-    image: '📺',
-    stores: 8,
-    trend: '+23%',
-  },
-  {
-    id: 3,
-    name: 'Nike Air Force 1 White',
-    category: 'Clothes',
-    lowestPrice: 89,
-    highestPrice: 120,
-    image: '👟',
-    stores: 15,
-    trend: '+8%',
-  },
-  {
-    id: 4,
-    name: 'The Ordinary Niacinamide Serum',
-    category: 'Skincare',
-    lowestPrice: 6,
-    highestPrice: 12,
-    image: '🧴',
-    stores: 20,
-    trend: '+45%',
-  },
-]
+import Link from 'next/link'
+import { ArrowRight, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { ProductCard } from '@/components/product-card'
+import { useTrendingProducts } from '@/lib/hooks/use-products'
+import { useRef, useState, useEffect } from 'react'
 
 export function TrendingProductsSection() {
+  const { data: products } = useTrendingProducts()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [showLeftButton, setShowLeftButton] = useState(false)
+  const [showRightButton, setShowRightButton] = useState(true)
+  const [isHovered, setIsHovered] = useState(false)
+
+  const checkScroll = () => {
+    if (scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current
+      setShowLeftButton(scrollLeft > 10)
+      setShowRightButton(scrollLeft < scrollWidth - clientWidth - 10)
+    }
+  }
+
+  useEffect(() => {
+    const scrollContainer = scrollRef.current
+    if (scrollContainer) {
+      scrollContainer.addEventListener('scroll', checkScroll)
+      checkScroll()
+      return () => scrollContainer.removeEventListener('scroll', checkScroll)
+    }
+  }, [products])
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 400
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth',
+      })
+    }
+  }
+
   return (
     <section className="py-10 md:py-14">
       <div className="container mx-auto px-4">
@@ -70,45 +62,43 @@ export function TrendingProductsSection() {
           </Button>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {trendingProducts.map((product) => (
-            <Link key={product.id} href={`/product/${product.id}`}>
-              <Card className="group h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                <CardContent className="p-4">
-                  <div className="aspect-square rounded-xl bg-muted/50 flex items-center justify-center mb-4 text-6xl">
-                    {product.image}
-                  </div>
+        <div
+          className="relative"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
+          {/* Left Navigation Button */}
+          {showLeftButton && isHovered && (
+            <Button
+              variant="outline"
+              size="icon"
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-background/95 shadow-lg backdrop-blur-sm transition-opacity"
+              onClick={() => scroll('left')}
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Button>
+          )}
 
-                  <div className="flex items-center justify-between mb-2">
-                    <Badge variant="secondary" className="text-xs">
-                      {product.category}
-                    </Badge>
-                    <span className="text-xs text-green-600 font-medium flex items-center gap-1">
-                      <TrendingUp className="h-3 w-3" />
-                      {product.trend}
-                    </span>
-                  </div>
+          {/* Right Navigation Button */}
+          {showRightButton && isHovered && (
+            <Button
+              variant="outline"
+              size="icon"
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-background/95 shadow-lg backdrop-blur-sm transition-opacity"
+              onClick={() => scroll('right')}
+            >
+              <ChevronRight className="h-5 w-5" />
+            </Button>
+          )}
 
-                  <h3 className="font-medium line-clamp-2 mb-2 group-hover:text-primary transition-colors">
-                    {product.name}
-                  </h3>
-
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-xl font-bold text-primary">
-                      €{product.lowestPrice}
-                    </span>
-                    <span className="text-sm text-muted-foreground line-through">
-                      €{product.highestPrice}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Compare {product.stores} stores
-                  </p>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+          <div
+            ref={scrollRef}
+            className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 scroll-smooth"
+          >
+            {products.map((product) => (
+              <ProductCard key={product.id} {...product} showViewCount={true} />
+            ))}
+          </div>
         </div>
 
         <div className="mt-6 sm:hidden">

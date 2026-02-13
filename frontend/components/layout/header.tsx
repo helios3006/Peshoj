@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Menu, X, User, ChevronDown, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -29,6 +29,11 @@ export function Header() {
   const { data: user, isLoading } = useUser()
   const logoutMutation = useLogout()
   const router = useRouter()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -43,38 +48,41 @@ export function Header() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-              <span className="text-lg font-bold text-primary-foreground">P</span>
+              <span className="text-lg font-bold text-primary-foreground">
+                P
+              </span>
             </div>
             <span className="hidden text-xl font-bold sm:inline-block">
               PriceFind
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="gap-1">
-                  Categories
-                  <ChevronDown className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
-                {categories.map((category) => (
-                  <DropdownMenuItem key={category.href} asChild>
-                    <Link href={category.href}>{category.name}</Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </nav>
+          {mounted && (
+            <nav className="hidden md:flex items-center gap-1">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="gap-1">
+                    Categories
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  {categories.map((category) => (
+                    <DropdownMenuItem key={category.href} asChild>
+                      <Link href={category.href}>{category.name}</Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </nav>
+          )}
 
           {/* Auth Buttons / User Menu */}
           <div className="flex items-center gap-2">
             <ThemeToggle />
             {isLoading ? (
               <div className="h-9 w-20 animate-pulse rounded-md bg-muted" />
-            ) : user ? (
+            ) : user && mounted ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="gap-2">
@@ -88,7 +96,10 @@ export function Header() {
                     <Link href="/dashboard">Dashboard</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="text-destructive">
+                  <DropdownMenuItem
+                    onClick={handleLogout}
+                    className="text-destructive"
+                  >
                     <LogOut className="mr-2 h-4 w-4" />
                     Logout
                   </DropdownMenuItem>
@@ -96,7 +107,11 @@ export function Header() {
               </DropdownMenu>
             ) : (
               <>
-                <Button variant="ghost" asChild className="hidden sm:inline-flex">
+                <Button
+                  variant="ghost"
+                  asChild
+                  className="hidden sm:inline-flex"
+                >
                   <Link href="/login">Log in</Link>
                 </Button>
                 <Button asChild>
@@ -106,43 +121,45 @@ export function Header() {
             )}
 
             {/* Mobile Menu */}
-            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-              <SheetTrigger asChild className="md:hidden">
-                <Button variant="ghost" size="icon">
-                  <Menu className="h-5 w-5" />
-                  <span className="sr-only">Toggle menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-80">
-                <nav className="flex flex-col gap-4 mt-8">
-                  <h3 className="text-sm font-medium text-muted-foreground">
-                    Categories
-                  </h3>
-                  {categories.map((category) => (
-                    <Link
-                      key={category.href}
-                      href={category.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="text-lg font-medium hover:text-primary transition-colors"
-                    >
-                      {category.name}
-                    </Link>
-                  ))}
-                  {!user && (
-                    <>
-                      <div className="my-4 border-t" />
+            {mounted && (
+              <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                <SheetTrigger asChild className="md:hidden">
+                  <Button variant="ghost" size="icon">
+                    <Menu className="h-5 w-5" />
+                    <span className="sr-only">Toggle menu</span>
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-80">
+                  <nav className="flex flex-col gap-4 mt-8">
+                    <h3 className="text-sm font-medium text-muted-foreground">
+                      Categories
+                    </h3>
+                    {categories.map((category) => (
                       <Link
-                        href="/login"
+                        key={category.href}
+                        href={category.href}
                         onClick={() => setMobileMenuOpen(false)}
                         className="text-lg font-medium hover:text-primary transition-colors"
                       >
-                        Log in
+                        {category.name}
                       </Link>
-                    </>
-                  )}
-                </nav>
-              </SheetContent>
-            </Sheet>
+                    ))}
+                    {!user && (
+                      <>
+                        <div className="my-4 border-t" />
+                        <Link
+                          href="/login"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="text-lg font-medium hover:text-primary transition-colors"
+                        >
+                          Log in
+                        </Link>
+                      </>
+                    )}
+                  </nav>
+                </SheetContent>
+              </Sheet>
+            )}
           </div>
         </div>
       </div>
