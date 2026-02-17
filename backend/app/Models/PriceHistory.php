@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StockStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $stock_status
  * @property \Illuminate\Support\Carbon $recorded_at
  * @property-read \App\Models\ProductPrice $productPrice
+ *
  * @method static Builder<static>|PriceHistory dateRange(string $startDate, string $endDate)
  * @method static Builder<static>|PriceHistory newModelQuery()
  * @method static Builder<static>|PriceHistory newQuery()
@@ -25,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static Builder<static>|PriceHistory whereProductPriceId($value)
  * @method static Builder<static>|PriceHistory whereRecordedAt($value)
  * @method static Builder<static>|PriceHistory whereStockStatus($value)
+ *
  * @mixin \Eloquent
  */
 class PriceHistory extends Model
@@ -43,10 +46,12 @@ class PriceHistory extends Model
         'price' => 'decimal:2',
         'original_price' => 'decimal:2',
         'recorded_at' => 'datetime',
+        'stock_status' => StockStatus::class,
     ];
 
     /**
      * Get the product price
+     *
      * @return BelongsTo<ProductPrice, $this>
      */
     public function productPrice(): BelongsTo
@@ -56,7 +61,8 @@ class PriceHistory extends Model
 
     /**
      * Scope to order by most recent
-     * @param Builder<PriceHistory> $query
+     *
+     * @param  Builder<PriceHistory>  $query
      * @return Builder<PriceHistory>
      */
     public function scopeRecent(Builder $query): Builder
@@ -66,9 +72,8 @@ class PriceHistory extends Model
 
     /**
      * Scope to filter by date range
-     * @param Builder<PriceHistory> $query
-     * @param string $startDate
-     * @param string $endDate
+     *
+     * @param  Builder<PriceHistory>  $query
      * @return Builder<PriceHistory>
      */
     public function scopeDateRange(Builder $query, string $startDate, string $endDate): Builder

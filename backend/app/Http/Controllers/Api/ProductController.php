@@ -7,10 +7,8 @@ use App\Http\Resources\ProductDetailResource;
 use App\Http\Resources\ProductResource;
 use App\Jobs\IncrementProductViewJob;
 use App\Models\Product;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 
 class ProductController extends Controller
@@ -37,7 +35,7 @@ class ProductController extends Controller
 
         // Search by name
         if ($request->has('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->where('name', 'like', '%'.$request->search.'%');
         }
 
         $products = $query->paginate(20);
@@ -72,7 +70,7 @@ class ProductController extends Controller
                 ->whereHas('variants.prices', function ($query) {
                     $query->whereNotNull('original_price')
                         ->whereColumn('price', '<', 'original_price')
-                        ->where('last_checked_at', '>=', now()->subMonth()); //change to subday in prod
+                        ->where('last_checked_at', '>=', now()->subMonth()); // change to subday in prod
                 })
                 ->limit(8)
                 ->get();
@@ -83,6 +81,7 @@ class ProductController extends Controller
 
     /**
      * Get single product with all details
+     *
      * @response ProductDetailResource
      */
     public function show(string $slug): ProductDetailResource
@@ -90,18 +89,18 @@ class ProductController extends Controller
         $product = Cache::remember("product.detail.{$slug}", 600, function () use ($slug) {
             return Product::with([
                 'category:id,name,slug',
-                'variants' => fn($q) => $q->select(['id', 'product_id', 'name', 'sku', 'attributes']),
-                'variants.prices' => fn($q) => $q->with(['store:id,name,logo_url', 'currency:id,code,symbol'])
+                'variants' => fn ($q) => $q->select(['id', 'product_id', 'name', 'sku', 'attributes']),
+                'variants.prices' => fn ($q) => $q->with(['store:id,name,logo_url', 'currency:id,code,symbol'])
                     ->where('is_available', true)
                     ->orderBy('price', 'asc'),
-                'images' => fn($q) => $q->orderBy('sort_order'),
-                ])
-            ->where('slug', $slug)
-            ->active()
-            ->firstOrFail();
+                'images' => fn ($q) => $q->orderBy('sort_order'),
+            ])
+                ->where('slug', $slug)
+                ->active()
+                ->firstOrFail();
         });
 
-        dispatch(new IncrementProductViewJob($slug)); 
+        dispatch(new IncrementProductViewJob($product->id));
 
         return new ProductDetailResource($product);
     }

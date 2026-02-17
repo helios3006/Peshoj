@@ -1,16 +1,9 @@
 {
   "servers": {
     "laravel-boost": {
-      "command": "docker",
-      "args": [
-        "compose",
-        "exec",
-        "-T",
-        "backend",
-        "php",
-        "artisan",
-        "boost:mcp"
-      ]
+      "type": "stdio",
+      "command": "sh",
+      "args": ["-c", "cd /workspace/backend && php artisan boost:mcp"]
     }
   }
 }

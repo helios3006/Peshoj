@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\Currencies\Schemas;
 
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class CurrencyForm
@@ -18,7 +18,7 @@ class CurrencyForm
                         TextInput::make('code')
                             ->required()
                             ->maxLength(3)
-                            ->uppercase()
+                            ->extraInputAttributes(['style' => 'text-transform: uppercase'])
                             ->placeholder('USD')
                             ->unique(ignoreRecord: true),
                         TextInput::make('name')
