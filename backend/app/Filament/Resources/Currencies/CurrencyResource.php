@@ -8,6 +8,7 @@ use App\Filament\Resources\Currencies\Pages\ListCurrencies;
 use App\Filament\Resources\Currencies\Schemas\CurrencyForm;
 use App\Filament\Resources\Currencies\Tables\CurrenciesTable;
 use App\Models\Currency;
+use App\Policies\CurrencyPolicy;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -18,6 +19,8 @@ use UnitEnum;
 class CurrencyResource extends Resource
 {
     protected static ?string $model = Currency::class;
+
+    protected static ?string $policy = CurrencyPolicy::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::CurrencyDollar;
 

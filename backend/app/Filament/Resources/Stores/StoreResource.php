@@ -8,6 +8,7 @@ use App\Filament\Resources\Stores\Pages\ListStores;
 use App\Filament\Resources\Stores\Schemas\StoreForm;
 use App\Filament\Resources\Stores\Tables\StoresTable;
 use App\Models\Store;
+use App\Policies\StorePolicy;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -18,6 +19,8 @@ use UnitEnum;
 class StoreResource extends Resource
 {
     protected static ?string $model = Store::class;
+
+    protected static ?string $policy = StorePolicy::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::ShoppingBag;
 
