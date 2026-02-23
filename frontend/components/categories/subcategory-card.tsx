@@ -1,59 +1,32 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-  Monitor,
-  Shirt,
-  Sparkles,
-  Heart,
-  Home,
-  Refrigerator,
-  Smartphone,
-  Headphones,
-  Camera,
-  Watch,
-  Gamepad2,
-  Book,
-  LucideIcon,
-  Computer,
-  HardDrive,
-  Wifi,
-} from 'lucide-react'
 import { CategoryResource } from '@/src/api/generated'
-
-// Map icon names to Lucide icons
-const iconMap: Record<string, LucideIcon> = {
-  home: Home,
-  monitor: Monitor,
-  computer: Computer,
-  refrigerator: Refrigerator,
-  shirt: Shirt,
-  heart: Heart,
-  sparkles: Sparkles,
-  smartphone: Smartphone,
-  headphones: Headphones,
-  camera: Camera,
-  watch: Watch,
-  gamepad2: Gamepad2,
-  book: Book,
-  harddrive: HardDrive,
-  wifi: Wifi,
-}
 
 interface SubcategoryCardProps {
   subcategory: CategoryResource
 }
 
 export function SubcategoryCard({ subcategory }: SubcategoryCardProps) {
-  const Icon = iconMap[subcategory.icon?.toLowerCase() || 'monitor'] || Monitor
   const childrenCount = subcategory.children?.length || 0
 
   return (
     <Card className="overflow-hidden hover:shadow-md transition-shadow border-border/50 dark:border-border bg-card dark:bg-card">
       <CardContent className="p-0">
-        {/* Category Image/Icon */}
+        {/* Category Image */}
         <Link href={`/categories/${subcategory.slug}`}>
-          <div className="aspect-video bg-gray-50 dark:bg-gray-900/50 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors">
-            <Icon className="h-16 w-16 text-muted-foreground" />
+          <div className="aspect-video bg-gray-50 dark:bg-gray-900/50 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors overflow-hidden relative">
+            {subcategory.image ? (
+              <Image
+                src={subcategory.image}
+                alt={subcategory.name}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              />
+            ) : (
+              <span className="text-4xl text-muted-foreground">📦</span>
+            )}
           </div>
         </Link>
 

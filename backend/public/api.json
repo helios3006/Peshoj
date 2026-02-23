@@ -817,6 +817,12 @@
                             "null"
                         ]
                     },
+                    "image": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "parent_id": {
                         "type": [
                             "integer",
@@ -850,6 +856,7 @@
                     "slug",
                     "description",
                     "icon",
+                    "image",
                     "parent_id",
                     "created_at",
                     "updated_at"

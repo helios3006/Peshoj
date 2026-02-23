@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Cache;
  * @property string $slug
  * @property string|null $description
  * @property string|null $icon
+ * @property string|null $image
  * @property int|null $parent_id
  * @property int $order
  * @property bool $is_active
@@ -49,7 +50,7 @@ class Category extends Model
         'description',
         'parent_id',
         'icon',
-        'image_url',
+        'image',
         'is_active',
     ];
 

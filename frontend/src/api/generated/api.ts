@@ -64,6 +64,7 @@ export interface CategoryResource {
     'slug': string;
     'description': string | null;
     'icon': string | null;
+    'image': string | null;
     'parent_id': number | null;
     'children'?: Array<CategoryResource>;
     'created_at': string | null;
