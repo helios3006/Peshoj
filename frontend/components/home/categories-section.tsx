@@ -25,52 +25,46 @@ const iconMap: Record<string, LucideIcon> = {
 export function CategoriesSection() {
   const { data: categories, isLoading: loading } = useCategories()
 
-  if (loading) {
-    return (
-      <section className="py-10 md:py-14">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl font-bold mb-8">
-            Browse by Category
-          </h2>
-          <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide pb-4">
-            {[...Array(6)].map((_, i) => (
-              <div
-                key={i}
-                className="flex-shrink-0 w-28 h-28 rounded-2xl bg-muted animate-pulse"
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-    )
-  }
-
   return (
     <section className="py-10 md:py-14">
       <div className="container mx-auto px-4">
-        <h2 className="text-3xl md:text-4xl font-bold mb-8">
-          Browse by Category
-        </h2>
+        <div className="flex items-center justify-between mb-8">
+          <h2 className="text-3xl md:text-4xl font-bold">Browse by Category</h2>
+          <Link
+            href="/categories"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            View all →
+          </Link>
+        </div>
         <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide pb-4 justify-center">
-          {categories.map((category) => {
-            const Icon = iconMap[category.icon?.toLowerCase() || 'home'] || Home
-            return (
-              <Link
-                key={category.id}
-                href={`/category/${category.slug}`}
-                className="group flex-shrink-0 w-28"
-              >
-                <div className="flex flex-col items-center gap-3 p-4 rounded-2xl transition-all duration-300 hover:scale-110">
-                  <div className="w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 bg-muted/50 text-slate-700 dark:text-slate-300 group-hover:text-primary group-hover:bg-primary/10">
-                    <Icon className="h-8 w-8" />
-                  </div>
-                  <span className="text-sm font-medium text-center">
-                    {category.name}
-                  </span>
-                </div>
-              </Link>
-            )
-          })}
+          {loading
+            ? [...Array(6)].map((_, i) => (
+                <div
+                  key={i}
+                  className="flex-shrink-0 w-28 h-28 rounded-2xl bg-muted animate-pulse"
+                />
+              ))
+            : categories?.map((category) => {
+                const Icon =
+                  iconMap[category.icon?.toLowerCase() || 'home'] || Home
+                return (
+                  <Link
+                    key={category.id}
+                    href={`/categories/${category.slug}`}
+                    className="group flex-shrink-0 w-28"
+                  >
+                    <div className="flex flex-col items-center gap-3 p-4 rounded-2xl transition-all duration-300 hover:scale-110">
+                      <div className="w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 bg-muted/50 text-slate-700 dark:text-slate-300 group-hover:text-primary group-hover:bg-primary/10">
+                        <Icon className="h-8 w-8" />
+                      </div>
+                      <span className="text-sm font-medium text-center">
+                        {category.name}
+                      </span>
+                    </div>
+                  </Link>
+                )
+              })}
         </div>
       </div>
     </section>

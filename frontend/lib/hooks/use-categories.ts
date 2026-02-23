@@ -10,12 +10,13 @@ const categoryKeys = {
 // Query options for reuse in SSR
 export const categoriesQueryOptions = () =>
   queryOptions({
-    queryKey: categoryKeys.all,
+    queryKey: ['categories'],
     queryFn: async () => {
       const response = await categoriesApi.categoryIndex()
       return response.data.data
     },
-    staleTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 10 * 60 * 1000,
+    retry: 1,
   })
 
 export const categoryQueryOptions = (slug: string) =>
@@ -30,7 +31,7 @@ export const categoryQueryOptions = (slug: string) =>
 
 // Hook to get all categories
 export function useCategories() {
-  return useSuspenseQuery(categoriesQueryOptions())
+  return useQuery(categoriesQueryOptions())
 }
 
 // Hook to get single category

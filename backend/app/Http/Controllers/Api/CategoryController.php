@@ -11,27 +11,36 @@ use Illuminate\Support\Facades\Cache;
 class CategoryController extends Controller
 {
     /**
-     * Get all parent categories
+     * Get all parent categories with nested children
      */
     public function index(): AnonymousResourceCollection
     {
         $categories = Cache::remember('categories.parents', 3600, function () {
             return Category::active()
                 ->parents()
-                ->get(['id', 'name', 'slug', 'icon']);
+                ->with(['children' => function ($query) {
+                    $query->active()->with(['children' => function ($subQuery) {
+                        $subQuery->active()->orderBy('order')->orderBy('name');
+                    }])->orderBy('order')->orderBy('name');
+                }])
+                ->orderBy('order')
+                ->orderBy('name')
+                ->get();
         });
 
         return CategoryResource::collection($categories);
     }
 
     /**
-     * Get category with subcategories
+     * Get category with nested subcategories
      */
     public function show(string $slug): CategoryResource
     {
         $category = Cache::remember("category.detail.{$slug}", 3600, function () use ($slug) {
             return Category::with(['children' => function ($query) {
-                $query->active();
+                $query->active()->with(['children' => function ($subQuery) {
+                    $subQuery->active()->orderBy('order')->orderBy('name');
+                }])->orderBy('order')->orderBy('name');
             }])
                 ->where('slug', $slug)
                 ->active()

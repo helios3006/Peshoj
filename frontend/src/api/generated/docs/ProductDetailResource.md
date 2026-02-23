@@ -5,18 +5,18 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **string** |  | [default to undefined]
+**id** | **number** |  | [default to undefined]
 **name** | **string** |  | [default to undefined]
 **slug** | **string** |  | [default to undefined]
 **description** | **string** |  | [default to undefined]
 **brand** | **string** |  | [default to undefined]
 **model** | **string** |  | [default to undefined]
 **sku** | **string** |  | [default to undefined]
-**specifications** | **string** |  | [default to undefined]
-**category** | [**ProductDetailResourceCategory**](ProductDetailResourceCategory.md) |  | [default to undefined]
-**images** | **string** |  | [default to undefined]
-**variants** | **string** |  | [default to undefined]
-**view_count** | **string** |  | [default to undefined]
+**specifications** | **Array&lt;any&gt;** |  | [default to undefined]
+**category** | [**CategoryResource**](CategoryResource.md) |  | [optional] [default to undefined]
+**images** | [**Array&lt;ProductImageResource&gt;**](ProductImageResource.md) |  | [optional] [default to undefined]
+**variants** | [**Array&lt;ProductVariantResource&gt;**](ProductVariantResource.md) |  | [optional] [default to undefined]
+**view_count** | **number** |  | [default to undefined]
 
 ## Example
 

@@ -5,8 +5,13 @@
     "guidelines": true,
     "herd_mcp": false,
     "mcp": true,
+    "nightwatch_mcp": false,
     "packages": [
-        "filament/filament"
+        "filament/filament",
+        "spatie/laravel-permission"
     ],
-    "sail": false
+    "sail": false,
+    "skills": [
+        "laravel-permission-development"
+    ]
 }

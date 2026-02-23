@@ -72,6 +72,12 @@ export interface CategoryResource {
 export interface CategoryShow200Response {
     'data': CategoryResource;
 }
+export interface CurrencyResource {
+    'id': number;
+    'code': string;
+    'name': string;
+    'symbol': string;
+}
 export interface InlineObject {
     /**
      * Errors overview.
@@ -133,24 +139,38 @@ export interface PriceAlertStoreRequest {
     'product_variant_id': number;
     'target_price': number;
 }
+
+export const ProductCondition = {
+    New: 'new',
+    Used: 'used',
+    Refurbished: 'refurbished'
+} as const;
+
+export type ProductCondition = typeof ProductCondition[keyof typeof ProductCondition];
+
+
 export interface ProductDetailResource {
-    'id': string;
+    'id': number;
     'name': string;
     'slug': string;
-    'description': string;
-    'brand': string;
-    'model': string;
-    'sku': string;
-    'specifications': string;
-    'category': ProductDetailResourceCategory;
-    'images': string;
-    'variants': string;
-    'view_count': string;
+    'description': string | null;
+    'brand': string | null;
+    'model': string | null;
+    'sku': string | null;
+    'specifications': Array<any> | null;
+    'category'?: CategoryResource;
+    'images'?: Array<ProductImageResource>;
+    'variants'?: Array<ProductVariantResource>;
+    'view_count': number;
 }
-export interface ProductDetailResourceCategory {
-    'id': string;
-    'name': string;
-    'slug': string;
+export interface ProductImageResource {
+    'id': number;
+    'url': ProductImageResourceUrl;
+    'alt_text': string | null;
+    'is_primary': boolean;
+    'sort_order': number;
+}
+export interface ProductImageResourceUrl {
 }
 export interface ProductIndex200Response {
     'data': Array<ProductResource>;
@@ -193,6 +213,23 @@ export interface ProductIndex200ResponseMetaLinksInner {
     'label': string;
     'active': boolean;
 }
+export interface ProductPriceResource {
+    'id': number;
+    'store'?: StoreResource;
+    'currency'?: CurrencyResource;
+    'price': string;
+    'original_price': string | null;
+    'is_on_sale': string;
+    'discount_percentage': string;
+    'stock_status': StockStatus;
+    'condition': ProductCondition;
+    'product_url': string;
+    'is_available': boolean;
+    'last_checked_at': string | null;
+    'is_stale': string;
+}
+
+
 export interface ProductResource {
     'id': number;
     'name': string;
@@ -216,6 +253,13 @@ export interface ProductShow200Response {
 export interface ProductTrending200Response {
     'data': Array<ProductResource>;
 }
+export interface ProductVariantResource {
+    'id': number;
+    'name': string;
+    'sku': string;
+    'attributes': Array<any> | null;
+    'prices'?: Array<ProductPriceResource>;
+}
 export interface RegisterRequest {
     'name': string;
     'email': string;
@@ -230,6 +274,24 @@ export interface StatisticsResource {
     'stores_count': string;
     'prices_compared': string;
     'users_count': string;
+}
+
+export const StockStatus = {
+    InStock: 'in_stock',
+    OutOfStock: 'out_of_stock',
+    LimitedStock: 'limited_stock',
+    Unknown: 'unknown'
+} as const;
+
+export type StockStatus = typeof StockStatus[keyof typeof StockStatus];
+
+
+export interface StoreResource {
+    'id': number;
+    'name': string;
+    'slug': string;
+    'logo_url': string | null;
+    'website_url': string;
 }
 export interface User {
     'id': number;
@@ -253,11 +315,10 @@ export interface WatchlistIndex200Response {
     'data': Array<WatchlistResource>;
 }
 export interface WatchlistResource {
-    'id': string;
+    'id': number;
     'product'?: ProductResource;
-    'notes': string;
-    'created_at': string;
-    'updated_at': string;
+    'created_at': string | null;
+    'updated_at': string | null;
 }
 export interface WatchlistStore201Response {
     'data': WatchlistResource;
@@ -565,7 +626,7 @@ export const CategoryApiAxiosParamCreator = function (configuration?: Configurat
     return {
         /**
          * 
-         * @summary Get all parent categories
+         * @summary Get all parent categories with nested children
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -595,7 +656,7 @@ export const CategoryApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary Get category with subcategories
+         * @summary Get category with nested subcategories
          * @param {string} slug 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -638,7 +699,7 @@ export const CategoryApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary Get all parent categories
+         * @summary Get all parent categories with nested children
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -650,7 +711,7 @@ export const CategoryApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Get category with subcategories
+         * @summary Get category with nested subcategories
          * @param {string} slug 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -672,7 +733,7 @@ export const CategoryApiFactory = function (configuration?: Configuration, baseP
     return {
         /**
          * 
-         * @summary Get all parent categories
+         * @summary Get all parent categories with nested children
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -681,7 +742,7 @@ export const CategoryApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary Get category with subcategories
+         * @summary Get category with nested subcategories
          * @param {CategoryApiCategoryShowRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -705,7 +766,7 @@ export interface CategoryApiCategoryShowRequest {
 export class CategoryApi extends BaseAPI {
     /**
      * 
-     * @summary Get all parent categories
+     * @summary Get all parent categories with nested children
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -715,7 +776,7 @@ export class CategoryApi extends BaseAPI {
 
     /**
      * 
-     * @summary Get category with subcategories
+     * @summary Get category with nested subcategories
      * @param {CategoryApiCategoryShowRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

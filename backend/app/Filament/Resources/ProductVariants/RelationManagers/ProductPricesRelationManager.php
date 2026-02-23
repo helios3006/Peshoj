@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ProductVariants\RelationManagers;
 
 use App\Filament\Resources\ProductPrices\Schemas\ProductPriceForm;
 use App\Filament\Resources\ProductPrices\Tables\ProductPricesTable;
+use Filament\Actions\AssociateAction;
 use Filament\Actions\EditAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
@@ -29,7 +30,7 @@ class ProductPricesRelationManager extends RelationManager
                 SelectFilter::make('store')
                     ->relationship('store', 'name')
                     ->searchable()
-                    ->preload()
+                    ->preload(),
             ]);
     }
 }
