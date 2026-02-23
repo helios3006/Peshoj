@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **slug** | **string** |  | [default to undefined]
 **description** | **string** |  | [default to undefined]
 **icon** | **string** |  | [default to undefined]
+**image** | **string** |  | [default to undefined]
 **parent_id** | **number** |  | [default to undefined]
 **children** | [**Array&lt;CategoryResource&gt;**](CategoryResource.md) |  | [optional] [default to undefined]
 **created_at** | **string** |  | [default to undefined]
@@ -26,6 +27,7 @@ const instance: CategoryResource = {
     slug,
     description,
     icon,
+    image,
     parent_id,
     children,
     created_at,

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 // Public Routes
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{slug}', [CategoryController::class, 'show']);
+Route::get('/categories/{slug}/products/popular', [ProductController::class, 'popularByCategory']);
 
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/trending', [ProductController::class, 'trending']);
@@ -28,12 +29,12 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
-    
+
     // Watchlist
     Route::get('/watchlist', [WatchlistController::class, 'index']);
     Route::post('/watchlist', [WatchlistController::class, 'store']);
     Route::delete('/watchlist/{id}', [WatchlistController::class, 'destroy']);
-    
+
     // Price Alerts
     Route::get('/price-alerts', [PriceAlertController::class, 'index']);
     Route::post('/price-alerts', [PriceAlertController::class, 'store']);

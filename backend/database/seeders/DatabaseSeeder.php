@@ -31,6 +31,15 @@ class DatabaseSeeder extends Seeder
             ProductPriceSeeder::class,
             PriceHistorySeeder::class,
             ProductImageSeeder::class,
+            RolesAndPermissionsSeeder::class,
         ]);
+
+        $admin = User::factory()->create([
+            'name' => 'Admin User',
+            'email' => 'admin@example.com',
+            'password' => bcrypt('password'),
+        ]);
+
+        $admin->assignRole('admin');
     }
 }

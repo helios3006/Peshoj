@@ -14,19 +14,13 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { useUser, useLogout } from '@/lib/hooks/use-auth'
+import { useCategories } from '@/lib/hooks/use-categories'
 import { useRouter } from 'next/navigation'
-
-const categories = [
-  { name: 'IT', href: '/category/it' },
-  { name: 'Electrodomestics', href: '/category/electrodomestics' },
-  { name: 'Clothes', href: '/category/clothes' },
-  { name: 'Skincare', href: '/category/skincare' },
-  { name: 'Wellbeing', href: '/category/wellbeing' },
-]
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { data: user, isLoading } = useUser()
+  const { data: categories, isLoading: categoriesLoading } = useCategories()
   const logoutMutation = useLogout()
   const router = useRouter()
   const [mounted, setMounted] = useState(false)
@@ -40,6 +34,10 @@ export function Header() {
       onSuccess: () => router.push('/'),
     })
   }
+
+  // Filter only top-level categories (where parent_id is null)
+  const topLevelCategories =
+    categories?.filter((cat) => cat.parent_id === null) || []
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -57,8 +55,8 @@ export function Header() {
             </span>
           </Link>
 
-          {mounted && (
-            <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1">
+            {mounted && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="gap-1">
@@ -67,15 +65,27 @@ export function Header() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-48">
-                  {categories.map((category) => (
-                    <DropdownMenuItem key={category.href} asChild>
-                      <Link href={category.href}>{category.name}</Link>
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuItem asChild>
+                    <Link href="/categories" className="font-medium">
+                      All Categories
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {categoriesLoading ? (
+                    <DropdownMenuItem disabled>Loading...</DropdownMenuItem>
+                  ) : (
+                    topLevelCategories.map((category) => (
+                      <DropdownMenuItem key={category.id} asChild>
+                        <Link href={`/categories/${category.slug}`}>
+                          {category.name}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
-            </nav>
-          )}
+            )}
+          </nav>
 
           {/* Auth Buttons / User Menu */}
           <div className="flex items-center gap-2">
@@ -134,16 +144,29 @@ export function Header() {
                     <h3 className="text-sm font-medium text-muted-foreground">
                       Categories
                     </h3>
-                    {categories.map((category) => (
-                      <Link
-                        key={category.href}
-                        href={category.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="text-lg font-medium hover:text-primary transition-colors"
-                      >
-                        {category.name}
-                      </Link>
-                    ))}
+                    <Link
+                      href="/categories"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="text-lg font-bold hover:text-primary transition-colors"
+                    >
+                      All Categories
+                    </Link>
+                    {categoriesLoading ? (
+                      <div className="text-sm text-muted-foreground">
+                        Loading...
+                      </div>
+                    ) : (
+                      topLevelCategories.map((category) => (
+                        <Link
+                          key={category.id}
+                          href={`/categories/${category.slug}`}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="text-lg font-medium hover:text-primary transition-colors"
+                        >
+                          {category.name}
+                        </Link>
+                      ))
+                    )}
                     {!user && (
                       <>
                         <div className="my-4 border-t" />

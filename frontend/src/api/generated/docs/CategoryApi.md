@@ -4,8 +4,8 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**categoryIndex**](#categoryindex) | **GET** /categories | Get all parent categories|
-|[**categoryShow**](#categoryshow) | **GET** /categories/{slug} | Get category with subcategories|
+|[**categoryIndex**](#categoryindex) | **GET** /categories | Get all parent categories with nested children|
+|[**categoryShow**](#categoryshow) | **GET** /categories/{slug} | Get category with nested subcategories|
 
 # **categoryIndex**
 > CategoryIndex200Response categoryIndex()

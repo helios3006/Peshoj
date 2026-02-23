@@ -1,4 +1,3 @@
-import { Header, Footer } from '@/components/layout'
 import {
   HeroSection,
   HowItWorksSection,
@@ -26,7 +25,16 @@ import TrendingProductsSkeleton from '@/components/suspense/TrendingProductsSkel
 import PriceDropsSkeleton from '@/components/suspense/PriceDropsSkeleton'
 
 export default async function HomePage() {
-  const queryClient = new QueryClient()
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60 * 1000, // 1 minute
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+      },
+    },
+  })
 
   // Prefetch all queries in parallel on the server using exported query options
   await Promise.all([
@@ -38,27 +46,21 @@ export default async function HomePage() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <div className="flex min-h-screen flex-col">
-        <Header />
-        <main className="flex-1">
-          <HeroSection />
-          <SafeSection fallback={<CategoriesSkeleton />}>
-            <CategoriesSection />
-          </SafeSection>
-          <SafeSection fallback={<StatisticsSkeleton />}>
-            <StatisticsSection />
-          </SafeSection>
-          <SafeSection fallback={<TrendingProductsSkeleton />}>
-            <TrendingProductsSection />
-          </SafeSection>
-          <SafeSection fallback={<PriceDropsSkeleton />}>
-            <PriceDropsSection />
-          </SafeSection>
-          <HowItWorksSection />
-          <PopularSearchesSection />
-        </main>
-        <Footer />
-      </div>
+      <HeroSection />
+      <SafeSection fallback={<CategoriesSkeleton />}>
+        <CategoriesSection />
+      </SafeSection>
+      <SafeSection fallback={<StatisticsSkeleton />}>
+        <StatisticsSection />
+      </SafeSection>
+      <SafeSection fallback={<TrendingProductsSkeleton />}>
+        <TrendingProductsSection />
+      </SafeSection>
+      <SafeSection fallback={<PriceDropsSkeleton />}>
+        <PriceDropsSection />
+      </SafeSection>
+      <HowItWorksSection />
+      <PopularSearchesSection />
     </HydrationBoundary>
   )
 }

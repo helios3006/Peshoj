@@ -64,6 +64,7 @@ export interface CategoryResource {
     'slug': string;
     'description': string | null;
     'icon': string | null;
+    'image': string | null;
     'parent_id': number | null;
     'children'?: Array<CategoryResource>;
     'created_at': string | null;
@@ -71,6 +72,12 @@ export interface CategoryResource {
 }
 export interface CategoryShow200Response {
     'data': CategoryResource;
+}
+export interface CurrencyResource {
+    'id': number;
+    'code': string;
+    'name': string;
+    'symbol': string;
 }
 export interface InlineObject {
     /**
@@ -133,24 +140,38 @@ export interface PriceAlertStoreRequest {
     'product_variant_id': number;
     'target_price': number;
 }
+
+export const ProductCondition = {
+    New: 'new',
+    Used: 'used',
+    Refurbished: 'refurbished'
+} as const;
+
+export type ProductCondition = typeof ProductCondition[keyof typeof ProductCondition];
+
+
 export interface ProductDetailResource {
-    'id': string;
+    'id': number;
     'name': string;
     'slug': string;
-    'description': string;
-    'brand': string;
-    'model': string;
-    'sku': string;
-    'specifications': string;
-    'category': ProductDetailResourceCategory;
-    'images': string;
-    'variants': string;
-    'view_count': string;
+    'description': string | null;
+    'brand': string | null;
+    'model': string | null;
+    'sku': string | null;
+    'specifications': Array<any> | null;
+    'category'?: CategoryResource;
+    'images'?: Array<ProductImageResource>;
+    'variants'?: Array<ProductVariantResource>;
+    'view_count': number;
 }
-export interface ProductDetailResourceCategory {
-    'id': string;
-    'name': string;
-    'slug': string;
+export interface ProductImageResource {
+    'id': number;
+    'url': ProductImageResourceUrl;
+    'alt_text': string | null;
+    'is_primary': boolean;
+    'sort_order': number;
+}
+export interface ProductImageResourceUrl {
 }
 export interface ProductIndex200Response {
     'data': Array<ProductResource>;
@@ -193,6 +214,26 @@ export interface ProductIndex200ResponseMetaLinksInner {
     'label': string;
     'active': boolean;
 }
+export interface ProductPopularByCategory200Response {
+    'data': Array<ProductResource>;
+}
+export interface ProductPriceResource {
+    'id': number;
+    'store'?: StoreResource;
+    'currency'?: CurrencyResource;
+    'price': string;
+    'original_price': string | null;
+    'is_on_sale': string;
+    'discount_percentage': string;
+    'stock_status': StockStatus;
+    'condition': ProductCondition;
+    'product_url': string;
+    'is_available': boolean;
+    'last_checked_at': string | null;
+    'is_stale': string;
+}
+
+
 export interface ProductResource {
     'id': number;
     'name': string;
@@ -213,8 +254,12 @@ export interface ProductResourceCategory {
 export interface ProductShow200Response {
     'data': ProductDetailResource;
 }
-export interface ProductTrending200Response {
-    'data': Array<ProductResource>;
+export interface ProductVariantResource {
+    'id': number;
+    'name': string;
+    'sku': string;
+    'attributes': Array<any> | null;
+    'prices'?: Array<ProductPriceResource>;
 }
 export interface RegisterRequest {
     'name': string;
@@ -230,6 +275,24 @@ export interface StatisticsResource {
     'stores_count': string;
     'prices_compared': string;
     'users_count': string;
+}
+
+export const StockStatus = {
+    InStock: 'in_stock',
+    OutOfStock: 'out_of_stock',
+    LimitedStock: 'limited_stock',
+    Unknown: 'unknown'
+} as const;
+
+export type StockStatus = typeof StockStatus[keyof typeof StockStatus];
+
+
+export interface StoreResource {
+    'id': number;
+    'name': string;
+    'slug': string;
+    'logo_url': string | null;
+    'website_url': string;
 }
 export interface User {
     'id': number;
@@ -253,11 +316,10 @@ export interface WatchlistIndex200Response {
     'data': Array<WatchlistResource>;
 }
 export interface WatchlistResource {
-    'id': string;
+    'id': number;
     'product'?: ProductResource;
-    'notes': string;
-    'created_at': string;
-    'updated_at': string;
+    'created_at': string | null;
+    'updated_at': string | null;
 }
 export interface WatchlistStore201Response {
     'data': WatchlistResource;
@@ -565,7 +627,7 @@ export const CategoryApiAxiosParamCreator = function (configuration?: Configurat
     return {
         /**
          * 
-         * @summary Get all parent categories
+         * @summary Get all parent categories with nested children
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -595,7 +657,7 @@ export const CategoryApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary Get category with subcategories
+         * @summary Get category with nested subcategories
          * @param {string} slug 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -638,7 +700,7 @@ export const CategoryApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary Get all parent categories
+         * @summary Get all parent categories with nested children
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -650,7 +712,7 @@ export const CategoryApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Get category with subcategories
+         * @summary Get category with nested subcategories
          * @param {string} slug 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -672,7 +734,7 @@ export const CategoryApiFactory = function (configuration?: Configuration, baseP
     return {
         /**
          * 
-         * @summary Get all parent categories
+         * @summary Get all parent categories with nested children
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -681,7 +743,7 @@ export const CategoryApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary Get category with subcategories
+         * @summary Get category with nested subcategories
          * @param {CategoryApiCategoryShowRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -705,7 +767,7 @@ export interface CategoryApiCategoryShowRequest {
 export class CategoryApi extends BaseAPI {
     /**
      * 
-     * @summary Get all parent categories
+     * @summary Get all parent categories with nested children
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -715,7 +777,7 @@ export class CategoryApi extends BaseAPI {
 
     /**
      * 
-     * @summary Get category with subcategories
+     * @summary Get category with nested subcategories
      * @param {CategoryApiCategoryShowRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1009,6 +1071,40 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Get popular products by category slug
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productPopularByCategory: async (slug: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'slug' is not null or undefined
+            assertParamExists('productPopularByCategory', 'slug', slug)
+            const localVarPath = `/categories/{slug}/products/popular`
+                .replace(`{${"slug"}}`, encodeURIComponent(String(slug)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Get products with recent price drops
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1124,11 +1220,24 @@ export const ProductApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Get popular products by category slug
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productPopularByCategory(slug: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPopularByCategory200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productPopularByCategory(slug, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductApi.productPopularByCategory']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Get products with recent price drops
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async productPriceDrops(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductTrending200Response>> {
+        async productPriceDrops(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPopularByCategory200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.productPriceDrops(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProductApi.productPriceDrops']?.[localVarOperationServerIndex]?.url;
@@ -1153,7 +1262,7 @@ export const ProductApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async productTrending(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductTrending200Response>> {
+        async productTrending(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPopularByCategory200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.productTrending(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProductApi.productTrending']?.[localVarOperationServerIndex]?.url;
@@ -1179,11 +1288,21 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
+         * @summary Get popular products by category slug
+         * @param {ProductApiProductPopularByCategoryRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productPopularByCategory(requestParameters: ProductApiProductPopularByCategoryRequest, options?: RawAxiosRequestConfig): AxiosPromise<ProductPopularByCategory200Response> {
+            return localVarFp.productPopularByCategory(requestParameters.slug, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Get products with recent price drops
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productPriceDrops(options?: RawAxiosRequestConfig): AxiosPromise<ProductTrending200Response> {
+        productPriceDrops(options?: RawAxiosRequestConfig): AxiosPromise<ProductPopularByCategory200Response> {
             return localVarFp.productPriceDrops(options).then((request) => request(axios, basePath));
         },
         /**
@@ -1202,11 +1321,18 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productTrending(options?: RawAxiosRequestConfig): AxiosPromise<ProductTrending200Response> {
+        productTrending(options?: RawAxiosRequestConfig): AxiosPromise<ProductPopularByCategory200Response> {
             return localVarFp.productTrending(options).then((request) => request(axios, basePath));
         },
     };
 };
+
+/**
+ * Request parameters for productPopularByCategory operation in ProductApi.
+ */
+export interface ProductApiProductPopularByCategoryRequest {
+    readonly slug: string
+}
 
 /**
  * Request parameters for productShow operation in ProductApi.
@@ -1227,6 +1353,17 @@ export class ProductApi extends BaseAPI {
      */
     public productIndex(options?: RawAxiosRequestConfig) {
         return ProductApiFp(this.configuration).productIndex(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get popular products by category slug
+     * @param {ProductApiProductPopularByCategoryRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productPopularByCategory(requestParameters: ProductApiProductPopularByCategoryRequest, options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productPopularByCategory(requestParameters.slug, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -8,7 +8,7 @@ const { execSync } = require('child_process')
 // Configuration
 const API_URL =
   process.env.API_URL_INTERNAL ||
-  process.env.NEXT_PUBLIC_API_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
   'http://backend:8000'
 const OPENAPI_TEMP = './.openapi-temp/api.json'
 const OPENAPI_PROCESSED = './.openapi-temp/api-processed.json'

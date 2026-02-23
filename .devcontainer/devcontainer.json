@@ -1,10 +1,12 @@
 {
-  "name": "Price Comparison App",
+  "name": "Full Stack Dev Shell",
   "dockerComposeFile": "../docker-compose.yml",
-  "service": "backend",
+  "service": "dev-env",
   "workspaceFolder": "/workspace",
   "features": {
-    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/git:1": {
+      "userEmulation": true
+    },
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/common-utils:1": {
       "installZsh": true,
@@ -73,6 +75,6 @@
       "onAutoForward": "silent"
     }
   },
-  "postCreateCommand": "cd /var/www/html && composer install && php artisan key:generate",
+  "postCreateCommand": "composer install --working-dir=backend && php backend/artisan key:generate && npm install --prefix frontend",
   "remoteUser": "root"
 }
