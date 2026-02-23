@@ -214,6 +214,9 @@ export interface ProductIndex200ResponseMetaLinksInner {
     'label': string;
     'active': boolean;
 }
+export interface ProductPopularByCategory200Response {
+    'data': Array<ProductResource>;
+}
 export interface ProductPriceResource {
     'id': number;
     'store'?: StoreResource;
@@ -250,9 +253,6 @@ export interface ProductResourceCategory {
 }
 export interface ProductShow200Response {
     'data': ProductDetailResource;
-}
-export interface ProductTrending200Response {
-    'data': Array<ProductResource>;
 }
 export interface ProductVariantResource {
     'id': number;
@@ -1071,6 +1071,40 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Get popular products by category slug
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productPopularByCategory: async (slug: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'slug' is not null or undefined
+            assertParamExists('productPopularByCategory', 'slug', slug)
+            const localVarPath = `/categories/{slug}/products/popular`
+                .replace(`{${"slug"}}`, encodeURIComponent(String(slug)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Get products with recent price drops
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1186,11 +1220,24 @@ export const ProductApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Get popular products by category slug
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productPopularByCategory(slug: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPopularByCategory200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productPopularByCategory(slug, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductApi.productPopularByCategory']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Get products with recent price drops
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async productPriceDrops(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductTrending200Response>> {
+        async productPriceDrops(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPopularByCategory200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.productPriceDrops(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProductApi.productPriceDrops']?.[localVarOperationServerIndex]?.url;
@@ -1215,7 +1262,7 @@ export const ProductApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async productTrending(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductTrending200Response>> {
+        async productTrending(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPopularByCategory200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.productTrending(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProductApi.productTrending']?.[localVarOperationServerIndex]?.url;
@@ -1241,11 +1288,21 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
+         * @summary Get popular products by category slug
+         * @param {ProductApiProductPopularByCategoryRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productPopularByCategory(requestParameters: ProductApiProductPopularByCategoryRequest, options?: RawAxiosRequestConfig): AxiosPromise<ProductPopularByCategory200Response> {
+            return localVarFp.productPopularByCategory(requestParameters.slug, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary Get products with recent price drops
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productPriceDrops(options?: RawAxiosRequestConfig): AxiosPromise<ProductTrending200Response> {
+        productPriceDrops(options?: RawAxiosRequestConfig): AxiosPromise<ProductPopularByCategory200Response> {
             return localVarFp.productPriceDrops(options).then((request) => request(axios, basePath));
         },
         /**
@@ -1264,11 +1321,18 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productTrending(options?: RawAxiosRequestConfig): AxiosPromise<ProductTrending200Response> {
+        productTrending(options?: RawAxiosRequestConfig): AxiosPromise<ProductPopularByCategory200Response> {
             return localVarFp.productTrending(options).then((request) => request(axios, basePath));
         },
     };
 };
+
+/**
+ * Request parameters for productPopularByCategory operation in ProductApi.
+ */
+export interface ProductApiProductPopularByCategoryRequest {
+    readonly slug: string
+}
 
 /**
  * Request parameters for productShow operation in ProductApi.
@@ -1289,6 +1353,17 @@ export class ProductApi extends BaseAPI {
      */
     public productIndex(options?: RawAxiosRequestConfig) {
         return ProductApiFp(this.configuration).productIndex(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get popular products by category slug
+     * @param {ProductApiProductPopularByCategoryRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productPopularByCategory(requestParameters: ProductApiProductPopularByCategoryRequest, options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productPopularByCategory(requestParameters.slug, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

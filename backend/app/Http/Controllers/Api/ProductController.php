@@ -80,6 +80,29 @@ class ProductController extends Controller
     }
 
     /**
+     * Get popular products by category slug
+     */
+    public function popularByCategory(string $slug): AnonymousResourceCollection
+    {
+        $products = Cache::remember("products.popular.category.{$slug}", 300, function () use ($slug) {
+            return Product::with(['category', 'variants.prices.store', 'images'])
+                ->active()
+                ->whereHas('category', function ($query) use ($slug) {
+                    // Get products from this category or its subcategories
+                    $query->where('slug', $slug)
+                        ->orWhereHas('parent', function ($q) use ($slug) {
+                            $q->where('slug', $slug);
+                        });
+                })
+                ->orderBy('view_count', 'desc')
+                ->limit(20)
+                ->get();
+        });
+
+        return ProductResource::collection($products);
+    }
+
+    /**
      * Get single product with all details
      *
      * @response ProductDetailResource

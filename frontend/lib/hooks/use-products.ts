@@ -5,10 +5,12 @@ import { productsApi } from '@/src/api/client'
 const productKeys = {
   all: ['products'] as const,
   lists: () => [...productKeys.all, 'list'] as const,
-  list: (filters?: Record<string, any>) =>
+  list: (filters?: Record<string, unknown>) =>
     [...productKeys.lists(), { filters }] as const,
   trending: () => [...productKeys.all, 'trending'] as const,
   priceDrops: () => [...productKeys.all, 'price-drops'] as const,
+  byCategory: (categorySlug: string) =>
+    [...productKeys.all, 'category', categorySlug] as const,
   detail: (slug: string) => [...productKeys.all, slug] as const,
 }
 
@@ -28,6 +30,18 @@ export const priceDropsQueryOptions = () =>
     queryKey: productKeys.priceDrops(),
     queryFn: async () => {
       const response = await productsApi.productPriceDrops()
+      return response.data.data
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  })
+
+export const categoryProductsQueryOptions = (categorySlug: string) =>
+  queryOptions({
+    queryKey: productKeys.byCategory(categorySlug),
+    queryFn: async () => {
+      const response = await productsApi.productPopularByCategory({
+        slug: categorySlug,
+      })
       return response.data.data
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
@@ -69,6 +83,11 @@ export function useTrendingProducts() {
 // Hook to get price drops
 export function usePriceDrops() {
   return useSuspenseQuery(priceDropsQueryOptions())
+}
+
+// Hook to get popular products by category
+export function useCategoryProducts(categorySlug: string) {
+  return useQuery(categoryProductsQueryOptions(categorySlug))
 }
 
 // Hook to get single product

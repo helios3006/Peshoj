@@ -11,11 +11,11 @@ export function SubcategoryCard({ subcategory }: SubcategoryCardProps) {
   const childrenCount = subcategory.children?.length || 0
 
   return (
-    <Card className="overflow-hidden hover:shadow-md transition-shadow border-border/50 dark:border-border bg-card dark:bg-card">
+    <Card className="w-full max-w-full overflow-hidden hover:shadow-md transition-shadow border-border/50 dark:border-border bg-card dark:bg-card">
       <CardContent className="p-0">
         {/* Category Image */}
         <Link href={`/categories/${subcategory.slug}`}>
-          <div className="aspect-video bg-gray-50 dark:bg-gray-900/50 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors overflow-hidden relative">
+          <div className="relative w-full aspect-video bg-gray-50 dark:bg-gray-900/50 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors overflow-hidden">
             {subcategory.image ? (
               <Image
                 src={subcategory.image}

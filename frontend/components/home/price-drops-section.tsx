@@ -1,50 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import {
-  ArrowRight,
-  TrendingDown,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react'
+import { ArrowRight, TrendingDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ProductCard } from '@/components/product-card'
 import { usePriceDrops } from '@/lib/hooks/use-products'
-import { useRef, useState, useEffect } from 'react'
+import { HorizontalProductScroll } from '@/components/products/horizontal-product-scroll'
 
 export function PriceDropsSection() {
   const { data: products } = usePriceDrops()
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const [showLeftButton, setShowLeftButton] = useState(false)
-  const [showRightButton, setShowRightButton] = useState(true)
-  const [isHovered, setIsHovered] = useState(false)
-
-  const checkScroll = () => {
-    if (scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current
-      setShowLeftButton(scrollLeft > 10)
-      setShowRightButton(scrollLeft < scrollWidth - clientWidth - 10)
-    }
-  }
-
-  useEffect(() => {
-    const scrollContainer = scrollRef.current
-    if (scrollContainer) {
-      scrollContainer.addEventListener('scroll', checkScroll)
-      checkScroll()
-      return () => scrollContainer.removeEventListener('scroll', checkScroll)
-    }
-  }, [products])
-
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const scrollAmount = 400
-      scrollRef.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth',
-      })
-    }
-  }
 
   return (
     <section className="py-10 md:py-14 bg-muted/20">
@@ -67,49 +30,11 @@ export function PriceDropsSection() {
           </Button>
         </div>
 
-        <div
-          className="relative"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        >
-          {/* Left Navigation Button */}
-          {showLeftButton && isHovered && (
-            <Button
-              variant="outline"
-              size="icon"
-              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-background/95 shadow-lg backdrop-blur-sm transition-opacity"
-              onClick={() => scroll('left')}
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </Button>
-          )}
-
-          {/* Right Navigation Button */}
-          {showRightButton && isHovered && (
-            <Button
-              variant="outline"
-              size="icon"
-              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 rounded-full bg-background/95 shadow-lg backdrop-blur-sm transition-opacity"
-              onClick={() => scroll('right')}
-            >
-              <ChevronRight className="h-5 w-5" />
-            </Button>
-          )}
-
-          <div
-            ref={scrollRef}
-            className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 scroll-smooth"
-          >
-            {products.map((product) => (
-              <ProductCard
-                key={product.id}
-                {...product}
-                showDiscount={true}
-                showDate={true}
-              />
-            ))}
-          </div>
-        </div>
+        <HorizontalProductScroll
+          products={products}
+          showDiscount={true}
+          showViewCount={false}
+        />
 
         <div className="mt-6 sm:hidden">
           <Button variant="outline" className="w-full gap-2" asChild>

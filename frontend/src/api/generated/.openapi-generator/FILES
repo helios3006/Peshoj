@@ -33,11 +33,11 @@ docs/ProductIndex200Response.md
 docs/ProductIndex200ResponseLinks.md
 docs/ProductIndex200ResponseMeta.md
 docs/ProductIndex200ResponseMetaLinksInner.md
+docs/ProductPopularByCategory200Response.md
 docs/ProductPriceResource.md
 docs/ProductResource.md
 docs/ProductResourceCategory.md
 docs/ProductShow200Response.md
-docs/ProductTrending200Response.md
 docs/ProductVariantResource.md
 docs/RegisterRequest.md
 docs/StatisticsApi.md

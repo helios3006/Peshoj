@@ -52,7 +52,10 @@ export function ProductCard({
   }
 
   return (
-    <Link href={`/product/${slug}`} className={cn('shrink-0 w-72', className)}>
+    <Link
+      href={`/product/${slug}`}
+      className={cn('shrink-0 w-40 sm:w-72', className)}
+    >
       <Card className="group h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden border-border/50 dark:border-border bg-card dark:bg-card">
         <CardContent className="relative">
           {/* Discount badge */}
