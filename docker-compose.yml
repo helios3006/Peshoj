@@ -82,6 +82,22 @@ services:
       - app-network
     command: redis-server --appendonly yes
 
+  dev-env:
+    build:
+      context: .
+      dockerfile: dev.Dockerfile # A special Dockerfile for full-stack dev
+    container_name: price-comparison-dev-shell
+    volumes:
+      - .:/workspace:cached
+      # Share docker socket so Copilot/Dev container can manage other containers
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - app-network
+    environment:
+      - APP_ENV=local
+    # Keep it running
+    command: sleep infinity
+
 networks:
   app-network:
     driver: bridge

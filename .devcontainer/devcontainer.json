@@ -1,7 +1,7 @@
 {
-  "name": "Price Comparison App",
+  "name": "Full Stack Dev Shell",
   "dockerComposeFile": "../docker-compose.yml",
-  "service": "backend",
+  "service": "dev-env",
   "workspaceFolder": "/workspace",
   "features": {
     "ghcr.io/devcontainers/features/git:1": {},
