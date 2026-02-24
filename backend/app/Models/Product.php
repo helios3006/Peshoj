@@ -20,16 +20,23 @@ use Illuminate\Support\Facades\Cache;
  * @property array<array-key, mixed>|null $specifications
  * @property bool $is_active
  * @property int $view_count
+ * @property-read float|null $highest_price
+ * @property-read float|null $lowest_price
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PriceAlert> $priceAlerts
+ * @property-read int|null $price_alerts_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductPrice> $prices
+ * @property-read int|null $prices_count
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Category $category
  * @property-read string $thumbnail_url
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductImage> $images
  * @property-read int|null $images_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductVariant> $variants
- * @property-read int|null $variants_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductPrice> $prices
+ * @property-read int|null $prices_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UserWatchlist> $watchlists
  * @property-read int|null $watchlists_count
+ *
  * @method static Builder<static>|Product active()
  * @method static Builder<static>|Product byBrand(string $brand)
  * @method static Builder<static>|Product newModelQuery()
@@ -48,6 +55,7 @@ use Illuminate\Support\Facades\Cache;
  * @method static Builder<static>|Product whereSpecifications($value)
  * @method static Builder<static>|Product whereUpdatedAt($value)
  * @method static Builder<static>|Product whereViewCount($value)
+ *
  * @mixin \Eloquent
  */
 class Product extends Model
@@ -91,6 +99,7 @@ class Product extends Model
 
     /**
      * Get the category this product belongs to
+     *
      * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo
@@ -99,16 +108,8 @@ class Product extends Model
     }
 
     /**
-     * Get product variants
-     * @return HasMany<ProductVariant, $this>
-     */
-    public function variants(): HasMany
-    {
-        return $this->hasMany(ProductVariant::class);
-    }
-
-    /**
      * Get product images
+     *
      * @return HasMany<ProductImage, $this>
      */
     public function images(): HasMany
@@ -117,7 +118,28 @@ class Product extends Model
     }
 
     /**
+     * Get product prices
+     *
+     * @return HasMany<ProductPrice, $this>
+     */
+    public function prices(): HasMany
+    {
+        return $this->hasMany(ProductPrice::class);
+    }
+
+    /**
+     * Get price alerts for this product
+     *
+     * @return HasMany<PriceAlert, $this>
+     */
+    public function priceAlerts(): HasMany
+    {
+        return $this->hasMany(PriceAlert::class);
+    }
+
+    /**
      * Get user watchlists
+     *
      * @return HasMany<UserWatchlist, $this>
      */
     public function watchlists(): HasMany
@@ -127,6 +149,7 @@ class Product extends Model
 
     /**
      * Scope to only get active products
+     *
      * @param  Builder<Product>  $query
      * @return Builder<Product>
      */
@@ -137,8 +160,8 @@ class Product extends Model
 
     /**
      * Scope to filter by brand
-     * @param Builder<Product> $query
-     * @param string $brand
+     *
+     * @param  Builder<Product>  $query
      * @return Builder<Product>
      */
     public function scopeByBrand(Builder $query, string $brand): Builder
@@ -148,7 +171,6 @@ class Product extends Model
 
     /**
      * Increment view count
-     * @return void
      */
     public function incrementViews(): void
     {
@@ -157,12 +179,27 @@ class Product extends Model
 
     /**
      * Get the thumbnail URL
-     * @return string
      */
     public function getThumbnailUrlAttribute(): string
     {
         $primaryImage = $this->images->firstWhere('is_primary', true);
-        
+
         return $primaryImage->url ?? 'no image found';
+    }
+
+    /**
+     * Get the lowest price for this product
+     */
+    public function getLowestPriceAttribute(): ?float
+    {
+        return $this->prices()->where('is_available', true)->min('price');
+    }
+
+    /**
+     * Get the highest price for this product
+     */
+    public function getHighestPriceAttribute(): ?float
+    {
+        return $this->prices()->where('is_available', true)->max('price');
     }
 }

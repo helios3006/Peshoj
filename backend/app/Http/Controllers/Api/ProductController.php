@@ -18,7 +18,7 @@ class ProductController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Product::with(['category', 'variants.prices.store', 'images'])
+        $query = Product::with(['category', 'prices.store', 'images'])
             ->active();
 
         // Filter by category
@@ -49,7 +49,7 @@ class ProductController extends Controller
     public function trending(): AnonymousResourceCollection
     {
         $products = Cache::remember('products.trending', 300, function () {
-            return Product::with(['category', 'variants.prices.store', 'images'])
+            return Product::with(['category', 'prices.store', 'images'])
                 ->active()
                 ->orderBy('view_count', 'desc')
                 ->limit(8)
@@ -65,9 +65,9 @@ class ProductController extends Controller
     public function priceDrops(): AnonymousResourceCollection
     {
         $products = Cache::remember('products.price-drops', 300, function () {
-            return Product::with(['category', 'variants.prices.store', 'images'])
+            return Product::with(['category', 'prices.store', 'images'])
                 ->active()
-                ->whereHas('variants.prices', function ($query) {
+                ->whereHas('prices', function ($query) {
                     $query->whereNotNull('original_price')
                         ->whereColumn('price', '<', 'original_price')
                         ->where('last_checked_at', '>=', now()->subMonth()); // change to subday in prod
@@ -85,7 +85,7 @@ class ProductController extends Controller
     public function popularByCategory(string $slug): AnonymousResourceCollection
     {
         $products = Cache::remember("products.popular.category.{$slug}", 300, function () use ($slug) {
-            return Product::with(['category', 'variants.prices.store', 'images'])
+            return Product::with(['category', 'prices.store', 'images'])
                 ->active()
                 ->whereHas('category', function ($query) use ($slug) {
                     // Get products from this category or its subcategories
@@ -112,8 +112,7 @@ class ProductController extends Controller
         $product = Cache::remember("product.detail.{$slug}", 600, function () use ($slug) {
             return Product::with([
                 'category:id,name,slug',
-                'variants' => fn ($q) => $q->select(['id', 'product_id', 'name', 'sku', 'attributes']),
-                'variants.prices' => fn ($q) => $q->with(['store:id,name,logo_url', 'currency:id,code,symbol'])
+                'prices' => fn ($q) => $q->with(['store:id,name,logo_url', 'currency:id,code,symbol'])
                     ->where('is_available', true)
                     ->orderBy('price', 'asc'),
                 'images' => fn ($q) => $q->orderBy('sort_order'),

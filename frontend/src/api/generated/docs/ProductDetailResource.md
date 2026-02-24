@@ -15,7 +15,6 @@ Name | Type | Description | Notes
 **specifications** | **Array&lt;any&gt;** |  | [default to undefined]
 **category** | [**CategoryResource**](CategoryResource.md) |  | [optional] [default to undefined]
 **images** | [**Array&lt;ProductImageResource&gt;**](ProductImageResource.md) |  | [optional] [default to undefined]
-**variants** | [**Array&lt;ProductVariantResource&gt;**](ProductVariantResource.md) |  | [optional] [default to undefined]
 **view_count** | **number** |  | [default to undefined]
 
 ## Example
@@ -34,7 +33,6 @@ const instance: ProductDetailResource = {
     specifications,
     category,
     images,
-    variants,
     view_count,
 };
 ```

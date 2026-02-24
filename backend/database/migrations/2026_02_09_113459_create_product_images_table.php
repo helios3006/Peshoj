@@ -14,13 +14,12 @@ return new class extends Migration
         Schema::create('product_images', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_id')->constrained()->onDelete('cascade');
-            $table->foreignId('product_variant_id')->nullable()->constrained()->onDelete('cascade');
             $table->string('url');
             $table->string('alt_text')->nullable();
             $table->integer('sort_order')->default(0);
             $table->boolean('is_primary')->default(false);
             $table->timestamps();
-            
+
             $table->index('product_id');
             $table->index(['product_id', 'is_primary']);
         });

@@ -2,10 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Models\PriceHistory;
-use App\Models\ProductImage;
-use App\Models\ProductPrice;
-use App\Models\ProductVariant;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -32,7 +28,6 @@ class ProductDetailResource extends JsonResource
             'specifications' => $this->specifications,
             'category' => new CategoryResource($this->whenLoaded('category')),
             'images' => ProductImageResource::collection($this->whenLoaded('images')),
-            'variants' => ProductVariantResource::collection($this->whenLoaded('variants')),
             'view_count' => $this->view_count,
         ];
     }

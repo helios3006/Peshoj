@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
- * @property int $product_variant_id
+ * @property int $product_id
  * @property int $store_id
  * @property int $currency_id
  * @property numeric $price
@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Cache;
  * @property-read bool $is_stale
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PriceHistory> $histories
  * @property-read int|null $histories_count
- * @property-read \App\Models\ProductVariant $productVariant
+ * @property-read \App\Models\Product $product
  * @property-read \App\Models\Store $store
  *
  * @method static Builder<static>|ProductPrice available()
@@ -48,7 +48,7 @@ use Illuminate\Support\Facades\Cache;
  * @method static Builder<static>|ProductPrice whereOriginalPrice($value)
  * @method static Builder<static>|ProductPrice wherePrice($value)
  * @method static Builder<static>|ProductPrice whereProductUrl($value)
- * @method static Builder<static>|ProductPrice whereProductVariantId($value)
+ * @method static Builder<static>|ProductPrice whereProductId($value)
  * @method static Builder<static>|ProductPrice whereStockStatus($value)
  * @method static Builder<static>|ProductPrice whereStoreId($value)
  * @method static Builder<static>|ProductPrice whereUpdatedAt($value)
@@ -58,7 +58,7 @@ use Illuminate\Support\Facades\Cache;
 class ProductPrice extends Model
 {
     protected $fillable = [
-        'product_variant_id',
+        'product_id',
         'store_id',
         'currency_id',
         'price',
@@ -85,8 +85,7 @@ class ProductPrice extends Model
     protected static function booted(): void
     {
         static::saved(function (ProductPrice $price) {
-            $variant = $price->productVariant;
-            $product = $variant->product;
+            $product = $price->product;
             Cache::forget("product.detail.{$product->slug}");
             Cache::forget('products.trending');
             Cache::forget('products.price-drops');
@@ -94,8 +93,7 @@ class ProductPrice extends Model
         });
 
         static::deleted(function (ProductPrice $price) {
-            $variant = $price->productVariant;
-            $product = $variant->product;
+            $product = $price->product;
             Cache::forget("product.detail.{$product->slug}");
             Cache::forget('products.trending');
             Cache::forget('products.price-drops');
@@ -103,13 +101,13 @@ class ProductPrice extends Model
     }
 
     /**
-     * Get the product variant
+     * Get the product
      *
-     * @return BelongsTo<ProductVariant, $this>
+     * @return BelongsTo<Product, $this>
      */
-    public function productVariant(): BelongsTo
+    public function product(): BelongsTo
     {
-        return $this->belongsTo(ProductVariant::class);
+        return $this->belongsTo(Product::class);
     }
 
     /**

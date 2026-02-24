@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $user_id
  * @property int $product_id
- * @property int|null $product_variant_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Product $product
@@ -22,7 +21,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static Builder<static>|UserWatchlist whereCreatedAt($value)
  * @method static Builder<static>|UserWatchlist whereId($value)
  * @method static Builder<static>|UserWatchlist whereProductId($value)
- * @method static Builder<static>|UserWatchlist whereProductVariantId($value)
  * @method static Builder<static>|UserWatchlist whereUpdatedAt($value)
  * @method static Builder<static>|UserWatchlist whereUserId($value)
  * @mixin \Eloquent

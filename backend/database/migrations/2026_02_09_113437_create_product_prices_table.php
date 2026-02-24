@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('product_prices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('product_variant_id')->constrained()->onDelete('cascade');
+            $table->foreignId('product_id')->constrained()->onDelete('cascade');
             $table->foreignId('store_id')->constrained()->onDelete('cascade');
             $table->foreignId('currency_id')->constrained();
             $table->decimal('price', 10, 2);
@@ -27,9 +27,9 @@ return new class extends Migration
             $table->timestamp('last_checked_at')->nullable();
             $table->timestamps();
 
-            // Unique constraint: one price per variant per store
-            $table->unique(['product_variant_id', 'store_id']);
-            $table->index(['product_variant_id', 'price']);
+            // Unique constraint: one price per product per store
+            $table->unique(['product_id', 'store_id']);
+            $table->index(['product_id', 'price']);
             $table->index('store_id');
         });
     }

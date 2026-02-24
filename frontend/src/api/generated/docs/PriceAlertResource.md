@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **number** |  | [default to undefined]
-**product_variant** | [**PriceAlertResourceProductVariant**](PriceAlertResourceProductVariant.md) |  | [default to undefined]
+**product** | [**ProductDetailResource**](ProductDetailResource.md) |  | [optional] [default to undefined]
 **target_price** | **string** |  | [default to undefined]
 **is_active** | **boolean** |  | [default to undefined]
 **is_triggered** | **number** |  | [default to undefined]
@@ -21,7 +21,7 @@ import { PriceAlertResource } from './api';
 
 const instance: PriceAlertResource = {
     id,
-    product_variant,
+    product,
     target_price,
     is_active,
     is_triggered,

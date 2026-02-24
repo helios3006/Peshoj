@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Resources\ProductVariants\RelationManagers;
+namespace App\Filament\Resources\Products\RelationManagers;
 
 use App\Filament\Resources\ProductPrices\Schemas\ProductPriceForm;
 use App\Filament\Resources\ProductPrices\Tables\ProductPricesTable;

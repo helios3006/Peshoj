@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property int $id
  * @property int $product_id
- * @property int|null $product_variant_id
  * @property string $url
  * @property string|null $alt_text
  * @property int $sort_order
@@ -27,7 +26,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static Builder<static>|ProductImage whereId($value)
  * @method static Builder<static>|ProductImage whereIsPrimary($value)
  * @method static Builder<static>|ProductImage whereProductId($value)
- * @method static Builder<static>|ProductImage whereProductVariantId($value)
  * @method static Builder<static>|ProductImage whereSortOrder($value)
  * @method static Builder<static>|ProductImage whereUpdatedAt($value)
  * @method static Builder<static>|ProductImage whereUrl($value)
@@ -40,7 +38,7 @@ class ProductImage extends Model
         'url',
         'alt_text',
         'sort_order',
-        'is_primary',   
+        'is_primary',
     ];
 
     protected $casts = [
@@ -71,7 +69,7 @@ class ProductImage extends Model
      * Scope to order by sort order
      * @param Builder<ProductImage> $query
      * @return Builder<ProductImage>
-     * 
+     *
      */
     public function scopeOrdered($query): Builder
     {

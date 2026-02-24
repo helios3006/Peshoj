@@ -27,7 +27,6 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             StoreSeeder::class,
             ProductSeeder::class,
-            ProductVariantSeeder::class,
             ProductPriceSeeder::class,
             PriceHistorySeeder::class,
             ProductImageSeeder::class,

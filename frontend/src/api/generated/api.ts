@@ -73,12 +73,6 @@ export interface CategoryResource {
 export interface CategoryShow200Response {
     'data': CategoryResource;
 }
-export interface CurrencyResource {
-    'id': number;
-    'code': string;
-    'name': string;
-    'symbol': string;
-}
 export interface InlineObject {
     /**
      * Errors overview.
@@ -115,7 +109,7 @@ export interface PriceAlertIndex200Response {
 }
 export interface PriceAlertResource {
     'id': number;
-    'product_variant': PriceAlertResourceProductVariant;
+    'product'?: ProductDetailResource;
     'target_price': string;
     'is_active': boolean;
     'is_triggered': number;
@@ -123,33 +117,13 @@ export interface PriceAlertResource {
     'created_at': string | null;
     'updated_at': string | null;
 }
-export interface PriceAlertResourceProductVariant {
-    'id': number;
-    'name': string;
-    'product': PriceAlertResourceProductVariantProduct;
-}
-export interface PriceAlertResourceProductVariantProduct {
-    'id': number;
-    'name': string;
-    'slug': string;
-}
 export interface PriceAlertStore201Response {
     'data': PriceAlertResource;
 }
 export interface PriceAlertStoreRequest {
-    'product_variant_id': number;
+    'product_id': number;
     'target_price': number;
 }
-
-export const ProductCondition = {
-    New: 'new',
-    Used: 'used',
-    Refurbished: 'refurbished'
-} as const;
-
-export type ProductCondition = typeof ProductCondition[keyof typeof ProductCondition];
-
-
 export interface ProductDetailResource {
     'id': number;
     'name': string;
@@ -161,7 +135,6 @@ export interface ProductDetailResource {
     'specifications': Array<any> | null;
     'category'?: CategoryResource;
     'images'?: Array<ProductImageResource>;
-    'variants'?: Array<ProductVariantResource>;
     'view_count': number;
 }
 export interface ProductImageResource {
@@ -217,23 +190,6 @@ export interface ProductIndex200ResponseMetaLinksInner {
 export interface ProductPopularByCategory200Response {
     'data': Array<ProductResource>;
 }
-export interface ProductPriceResource {
-    'id': number;
-    'store'?: StoreResource;
-    'currency'?: CurrencyResource;
-    'price': string;
-    'original_price': string | null;
-    'is_on_sale': string;
-    'discount_percentage': string;
-    'stock_status': StockStatus;
-    'condition': ProductCondition;
-    'product_url': string;
-    'is_available': boolean;
-    'last_checked_at': string | null;
-    'is_stale': string;
-}
-
-
 export interface ProductResource {
     'id': number;
     'name': string;
@@ -254,13 +210,6 @@ export interface ProductResourceCategory {
 export interface ProductShow200Response {
     'data': ProductDetailResource;
 }
-export interface ProductVariantResource {
-    'id': number;
-    'name': string;
-    'sku': string;
-    'attributes': Array<any> | null;
-    'prices'?: Array<ProductPriceResource>;
-}
 export interface RegisterRequest {
     'name': string;
     'email': string;
@@ -275,24 +224,6 @@ export interface StatisticsResource {
     'stores_count': string;
     'prices_compared': string;
     'users_count': string;
-}
-
-export const StockStatus = {
-    InStock: 'in_stock',
-    OutOfStock: 'out_of_stock',
-    LimitedStock: 'limited_stock',
-    Unknown: 'unknown'
-} as const;
-
-export type StockStatus = typeof StockStatus[keyof typeof StockStatus];
-
-
-export interface StoreResource {
-    'id': number;
-    'name': string;
-    'slug': string;
-    'logo_url': string | null;
-    'website_url': string;
 }
 export interface User {
     'id': number;
