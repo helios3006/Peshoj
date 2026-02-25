@@ -1,5 +1,6 @@
 import { useQuery, queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { productsApi } from '@/src/api/client'
+import { ProductApiProductSearchRequest } from '@/src/api/generated'
 
 // Query keys
 const productKeys = {
@@ -96,4 +97,40 @@ export function useProduct(slug: string) {
     ...productQueryOptions(slug),
     enabled: !!slug,
   })
+}
+
+export const productSearchQueryOptions = (
+  params: ProductApiProductSearchRequest,
+) =>
+  queryOptions({
+    queryKey: [...productKeys.all, 'search', params] as const,
+    queryFn: async () => {
+      // Build Meilisearch filter string from params
+      const filters: string[] = []
+
+      // Price range filter
+      if (params.price_min !== undefined) {
+        filters.push(`lowest_price >= ${params.price_min}`)
+      }
+      if (params.price_max !== undefined) {
+        filters.push(`lowest_price <= ${params.price_max}`)
+      }
+
+      // Build query params
+      const queryParams = new URLSearchParams()
+      if (params.query) queryParams.append('query', params.query)
+      console.log({ queryParams })
+
+      const response = await productsApi.productSearch({
+        ...params,
+        // sort: params.sort,
+        // per_page: params.per_page,
+      })
+      return response.data
+    },
+    staleTime: 1 * 60 * 1000, // 1 minute
+  })
+
+export function useProductSearch(params: ProductApiProductSearchRequest) {
+  return useSuspenseQuery(productSearchQueryOptions(params))
 }

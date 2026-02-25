@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Laravel\Scout\Searchable;
 
 /**
  * @property int $id
@@ -60,6 +61,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class Product extends Model
 {
+    use Searchable;
+
     protected $fillable = [
         'category_id',
         'name',
@@ -201,5 +204,41 @@ class Product extends Model
     public function getHighestPriceAttribute(): ?float
     {
         return $this->prices()->where('is_available', true)->max('price');
+    }
+
+    /**
+     * Get the indexable data array for the model.
+     *
+     * @return array<string, mixed>
+     */
+   public function toSearchableArray(): array
+{
+    $array = [
+        'id' => (int) $this->id,
+        'name' => $this->name,
+        'category_id' => (int) $this->category_id,
+        'brand' => $this->brand,
+        'lowest_price' => (float) $this->lowest_price,
+        'is_active' => (bool) $this->is_active,
+        'view_count' => (int) $this->view_count,
+        'created_at' => $this->created_at->timestamp,
+    ];
+
+    // Flatten all specs: "ram" => "16GB" becomes its own field in the index
+    if ($this->specifications) {
+        foreach ($this->specifications as $key => $value) {
+            $array[$key] = $value;
+        }
+    }
+
+    return $array;
+}
+
+    /**
+     * Get the Scout index name for the model.
+     */
+    public function searchableAs(): string
+    {
+        return 'products';
     }
 }

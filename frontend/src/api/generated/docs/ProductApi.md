@@ -7,6 +7,7 @@ All URIs are relative to *http://localhost*
 |[**productIndex**](#productindex) | **GET** /products | Get all products with filters|
 |[**productPopularByCategory**](#productpopularbycategory) | **GET** /categories/{slug}/products/popular | Get popular products by category slug|
 |[**productPriceDrops**](#productpricedrops) | **GET** /products/price-drops | Get products with recent price drops|
+|[**productSearch**](#productsearch) | **GET** /products/search | Search and filter products with Meilisearch|
 |[**productShow**](#productshow) | **GET** /products/{slug} | Get single product with all details|
 |[**productTrending**](#producttrending) | **GET** /products/trending | Get trending products (most viewed)|
 
@@ -143,6 +144,95 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** | Array of &#x60;ProductResource&#x60; |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **productSearch**
+> ProductSearch200Response productSearch()
+
+
+### Example
+
+```typescript
+import {
+    ProductApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ProductApi(configuration);
+
+let query: string; // (optional) (default to '')
+let brand: Array<string>; //Filter results by brand (optional) (default to undefined)
+let storage: Array<string>; //Filter results by storage (optional) (default to undefined)
+let color: Array<string>; //Filter results by color (optional) (default to undefined)
+let ram: Array<string>; //Filter results by ram (optional) (default to undefined)
+let screen_size: Array<string>; //Filter results by screen_size (optional) (default to undefined)
+let material: Array<string>; //Filter results by material (optional) (default to undefined)
+let processor: Array<string>; //Filter results by processor (optional) (default to undefined)
+let size: Array<string>; //Filter results by size (optional) (default to undefined)
+let is_active: Array<string>; //Filter results by is_active (optional) (default to undefined)
+let lowest_price: Array<string>; //Filter results by lowest_price (optional) (default to undefined)
+let highest_price: Array<string>; //Filter results by highest_price (optional) (default to undefined)
+let price_min: number; //Minimum price filter (optional) (default to undefined)
+let price_max: number; //Maximum price filter (optional) (default to undefined)
+
+const { status, data } = await apiInstance.productSearch(
+    query,
+    brand,
+    storage,
+    color,
+    ram,
+    screen_size,
+    material,
+    processor,
+    size,
+    is_active,
+    lowest_price,
+    highest_price,
+    price_min,
+    price_max
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **query** | [**string**] |  | (optional) defaults to ''|
+| **brand** | **Array&lt;string&gt;** | Filter results by brand | (optional) defaults to undefined|
+| **storage** | **Array&lt;string&gt;** | Filter results by storage | (optional) defaults to undefined|
+| **color** | **Array&lt;string&gt;** | Filter results by color | (optional) defaults to undefined|
+| **ram** | **Array&lt;string&gt;** | Filter results by ram | (optional) defaults to undefined|
+| **screen_size** | **Array&lt;string&gt;** | Filter results by screen_size | (optional) defaults to undefined|
+| **material** | **Array&lt;string&gt;** | Filter results by material | (optional) defaults to undefined|
+| **processor** | **Array&lt;string&gt;** | Filter results by processor | (optional) defaults to undefined|
+| **size** | **Array&lt;string&gt;** | Filter results by size | (optional) defaults to undefined|
+| **is_active** | **Array&lt;string&gt;** | Filter results by is_active | (optional) defaults to undefined|
+| **lowest_price** | **Array&lt;string&gt;** | Filter results by lowest_price | (optional) defaults to undefined|
+| **highest_price** | **Array&lt;string&gt;** | Filter results by highest_price | (optional) defaults to undefined|
+| **price_min** | [**number**] | Minimum price filter | (optional) defaults to undefined|
+| **price_max** | [**number**] | Maximum price filter | (optional) defaults to undefined|
+
+
+### Return type
+
+**ProductSearch200Response**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

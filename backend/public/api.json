@@ -562,6 +562,210 @@
                 }
             }
         },
+        "/products/search": {
+            "get": {
+                "operationId": "product.search",
+                "summary": "Search and filter products with Meilisearch",
+                "tags": [
+                    "Product"
+                ],
+                "parameters": [
+                    {
+                        "name": "query",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "default": ""
+                        }
+                    },
+                    {
+                        "name": "brand",
+                        "in": "query",
+                        "description": "Filter results by brand",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "storage",
+                        "in": "query",
+                        "description": "Filter results by storage",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "color",
+                        "in": "query",
+                        "description": "Filter results by color",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "ram",
+                        "in": "query",
+                        "description": "Filter results by ram",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "screen_size",
+                        "in": "query",
+                        "description": "Filter results by screen_size",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "material",
+                        "in": "query",
+                        "description": "Filter results by material",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "processor",
+                        "in": "query",
+                        "description": "Filter results by processor",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "description": "Filter results by size",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "is_active",
+                        "in": "query",
+                        "description": "Filter results by is_active",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "lowest_price",
+                        "in": "query",
+                        "description": "Filter results by lowest_price",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "highest_price",
+                        "in": "query",
+                        "description": "Filter results by highest_price",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "price_min",
+                        "in": "query",
+                        "description": "Minimum price filter",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "price_max",
+                        "in": "query",
+                        "description": "Maximum price filter",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "products": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ProductResource"
+                                            }
+                                        },
+                                        "filters": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "products",
+                                        "filters",
+                                        "total"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/products/trending": {
             "get": {
                 "operationId": "product.trending",
@@ -1134,6 +1338,13 @@
                     "highest_price": {
                         "type": "number"
                     },
+                    "specifications": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
                     "store_count": {
                         "type": "number"
                     },
@@ -1157,6 +1368,7 @@
                     "image",
                     "lowest_price",
                     "highest_price",
+                    "specifications",
                     "store_count",
                     "view_count",
                     "created_at"

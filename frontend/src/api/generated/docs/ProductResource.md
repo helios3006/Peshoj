@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **image** | **string** |  | [default to undefined]
 **lowest_price** | **number** |  | [default to undefined]
 **highest_price** | **number** |  | [default to undefined]
+**specifications** | **Array&lt;any&gt;** |  | [default to undefined]
 **store_count** | **number** |  | [default to undefined]
 **view_count** | **number** |  | [default to undefined]
 **created_at** | **string** |  | [default to undefined]
@@ -31,6 +32,7 @@ const instance: ProductResource = {
     image,
     lowest_price,
     highest_price,
+    specifications,
     store_count,
     view_count,
     created_at,

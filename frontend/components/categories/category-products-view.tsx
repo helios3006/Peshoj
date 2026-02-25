@@ -1,0 +1,248 @@
+'use client'
+
+import { Suspense, useState } from 'react'
+import { useRouter, useSearchParams, usePathname } from 'next/navigation'
+import { ProductFilterPanel } from '@/components/products/product-filter-panel'
+import { ProductCard } from '@/components/product-card'
+import { useProductSearch } from '@/lib/hooks/use-products'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Search } from 'lucide-react'
+import { SafeSection } from '@/app/safe-section'
+import { ProductApiProductSearchRequest } from '@/src/api/generated'
+
+interface CategoryProductsViewProps {
+  categorySlug: string
+  categoryName: string
+}
+
+function ProductsGrid({ categorySlug }: { categorySlug: string }) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  // Build search params from URL
+  const buildSearchParams = (): ProductApiProductSearchRequest => {
+    const params: ProductApiProductSearchRequest = {
+      query: searchParams.get('q') || undefined,
+      // sort: (searchParams.get('sort') as ProductApiProductSearchRequest['sort']) || 'popular',
+      brand: searchParams.getAll('brand'),
+      storage: searchParams.getAll('storage'),
+      color: searchParams.getAll('color'),
+      ram: searchParams.getAll('ram'),
+      screen_size: searchParams.getAll('screen_size'),
+      size: searchParams.getAll('size'),
+      price_min: searchParams.get('price_min')
+        ? Number(searchParams.get('price_min'))
+        : undefined,
+      price_max: searchParams.get('price_max')
+        ? Number(searchParams.get('price_max'))
+        : undefined,
+      // per_page: 24,
+    }
+
+    return params
+  }
+
+  const { data: searchResults } = useProductSearch(buildSearchParams())
+
+  const [localSearchQuery, setLocalSearchQuery] = useState(
+    searchParams.get('q') || '',
+  )
+
+  const updateURL = (key: string, value: unknown) => {
+    const params = new URLSearchParams(searchParams.toString())
+
+    if (value === undefined || value === null || value === '') {
+      params.delete(key)
+    } else if (Array.isArray(value)) {
+      params.delete(key)
+      value.forEach((v) => params.append(key, String(v)))
+    } else {
+      params.set(key, String(value))
+    }
+
+    router.push(`${pathname}?${params.toString()}`, { scroll: false })
+  }
+
+  const handleSearchSubmit = () => {
+    updateURL('q', localSearchQuery)
+  }
+
+  const selectedFilters = {
+    brand: searchParams.getAll('brand'),
+    storage: searchParams.getAll('storage'),
+    color: searchParams.getAll('color'),
+    ram: searchParams.getAll('ram'),
+    screen_size: searchParams.getAll('screen_size'),
+    size: searchParams.getAll('size'),
+    price_min: searchParams.get('price_min')
+      ? Number(searchParams.get('price_min'))
+      : undefined,
+    price_max: searchParams.get('price_max')
+      ? Number(searchParams.get('price_max'))
+      : undefined,
+  }
+
+  // Get facets from search results meta
+  const facets = searchResults?.filters
+
+  // Convert facets to filter options format
+  const filterOptions = {
+    brands: facets?.brand ? Object.keys(facets.brand) : [],
+    storage: facets?.storage ? Object.keys(facets.storage) : [],
+    colors: facets?.color ? Object.keys(facets.color) : [],
+    ram: facets?.ram ? Object.keys(facets.ram) : [],
+    screen_sizes: facets?.screen_size ? Object.keys(facets.screen_size) : [],
+    sizes: facets?.size ? Object.keys(facets.size) : [],
+    price_range: {
+      min: 0,
+      max: 10000,
+    },
+  }
+
+  const currentSort = searchParams.get('sort') || 'popular'
+
+  return (
+    <div className="flex gap-8">
+      {/* Filter Sidebar */}
+      <div className="hidden w-80 flex-shrink-0 lg:block">
+        <ProductFilterPanel
+          filters={filterOptions}
+          facets={facets}
+          selectedFilters={selectedFilters}
+          onFilterChange={updateURL}
+          searchQuery={localSearchQuery}
+          onSearchChange={setLocalSearchQuery}
+        />
+      </div>
+
+      {/* Products Grid */}
+      <div className="flex-1">
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            <Input
+              type="text"
+              placeholder="Search products..."
+              value={localSearchQuery}
+              onChange={(e) => setLocalSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleSearchSubmit()
+                }
+              }}
+              className="pl-10 pr-4"
+            />
+          </div>
+        </div>
+
+        {/* Header with count and sort */}
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-semibold text-gray-900">
+              {searchResults.products?.length > 0
+                ? `${searchResults.products.length}+ products`
+                : 'No products'}
+            </h2>
+            {searchParams.toString() && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => router.push(pathname)}
+                className="text-blue-600"
+              >
+                Clear filters
+              </Button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-gray-600">Sort by</span>
+            <Select
+              value={currentSort}
+              onValueChange={(v) => updateURL('sort', v)}
+            >
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="popular">Popularity</SelectItem>
+                <SelectItem value="price_asc">Price: Low to High</SelectItem>
+                <SelectItem value="price_desc">Price: High to Low</SelectItem>
+                <SelectItem value="newest">Newest</SelectItem>
+                <SelectItem value="name">Name</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        {/* Product Grid */}
+        {searchResults.products && searchResults.products.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {searchResults.products.map((product) => (
+              <ProductCard key={product.id} {...product} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex min-h-[400px] items-center justify-center rounded-lg border-2 border-dashed border-gray-300">
+            <div className="text-center">
+              <h3 className="text-lg font-medium text-gray-900">
+                No products found
+              </h3>
+              <p className="mt-2 text-sm text-gray-500">
+                Try adjusting your filters or search query
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Pagination info (removed since meta not available yet) */}
+      </div>
+    </div>
+  )
+}
+
+export function CategoryProductsView({
+  categorySlug,
+  categoryName,
+}: CategoryProductsViewProps) {
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {/* Breadcrumb */}
+      <nav className="mb-6 flex items-center space-x-2 text-sm text-gray-600">
+        <a href="/" className="hover:text-gray-900">
+          Home
+        </a>
+        <span>/</span>
+        <a href="/categories" className="hover:text-gray-900">
+          Categories
+        </a>
+        <span>/</span>
+        <span className="font-medium text-gray-900">{categoryName}</span>
+      </nav>
+
+      {/* Title */}
+      <h1 className="mb-8 text-3xl font-bold text-gray-900">{categoryName}</h1>
+
+      {/* Products with filters */}
+      <SafeSection
+        fallback={
+          <div className="flex min-h-[600px] items-center justify-center">
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
+          </div>
+        }
+      >
+        <ProductsGrid categorySlug={categorySlug} />
+      </SafeSection>
+    </div>
+  )
+}

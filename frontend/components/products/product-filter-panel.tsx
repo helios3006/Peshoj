@@ -1,0 +1,229 @@
+'use client'
+
+import { Search, ChevronDown, ChevronUp } from 'lucide-react'
+import { useState } from 'react'
+import { Input } from '@/components/ui/input'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import { Button } from '@/components/ui/button'
+import { Slider } from '@/components/ui/slider'
+
+interface FilterPanelProps {
+  filters: {
+    brands: string[]
+    storage: string[]
+    colors: string[]
+    ram: string[]
+    screen_sizes: string[]
+    sizes: string[]
+    price_range: {
+      min: number
+      max: number
+    }
+  }
+  facets?: Record<string, Record<string, number>>
+  selectedFilters: {
+    brand?: string[]
+    storage?: string[]
+    color?: string[]
+    ram?: string[]
+    screen_size?: string[]
+    size?: string[]
+    price_min?: number
+    price_max?: number
+  }
+  onFilterChange: (key: string, value: unknown) => void
+  searchQuery?: string
+  onSearchChange: (query: string) => void
+}
+
+interface FilterSectionProps {
+  title: string
+  options: unknown[]
+  selectedValues: string[]
+  filterKey: string
+  facetCounts?: Record<string, number>
+  onToggle: (key: string, value: string) => void
+}
+
+function FilterSection({
+  title,
+  options,
+  selectedValues,
+  filterKey,
+  facetCounts,
+  onToggle,
+}: FilterSectionProps) {
+  const [isOpen, setIsOpen] = useState(true)
+
+  if (!options || options.length === 0) return null
+
+  return (
+    <div className="border-b border-gray-200 py-4">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex w-full items-center justify-between text-left"
+      >
+        <span className="font-medium text-gray-900">{title}</span>
+        {isOpen ? (
+          <ChevronUp className="h-5 w-5 text-gray-500" />
+        ) : (
+          <ChevronDown className="h-5 w-5 text-gray-500" />
+        )}
+      </button>
+
+      {isOpen && (
+        <div className="mt-4 space-y-3">
+          {options.map((option) => {
+            const value = String(option)
+            const isChecked = selectedValues.includes(value)
+            const count = facetCounts?.[value]
+
+            return (
+              <div
+                key={value}
+                className="flex items-center justify-between space-x-2"
+              >
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`${filterKey}-${value}`}
+                    checked={isChecked}
+                    onCheckedChange={() => onToggle(filterKey, value)}
+                  />
+                  <Label
+                    htmlFor={`${filterKey}-${value}`}
+                    className="cursor-pointer text-sm font-normal text-gray-700"
+                  >
+                    {value}
+                  </Label>
+                </div>
+                {count !== undefined && (
+                  <span className="text-xs text-gray-500">({count})</span>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function ProductFilterPanel({
+  filters,
+  facets,
+  selectedFilters,
+  onFilterChange,
+  searchQuery,
+  onSearchChange,
+}: FilterPanelProps) {
+  const [priceRange, setPriceRange] = useState<number[]>([
+    selectedFilters.price_min ?? Number(filters.price_range?.min) ?? 0,
+    selectedFilters.price_max ?? Number(filters.price_range?.max) ?? 10000,
+  ])
+
+  const handleFilterToggle = (key: string, value: string) => {
+    const currentValues = (selectedFilters[
+      key as keyof typeof selectedFilters
+    ] || []) as string[]
+    const newValues = currentValues.includes(value)
+      ? currentValues.filter((v) => v !== value)
+      : [...currentValues, value]
+
+    onFilterChange(key, newValues.length > 0 ? newValues : undefined)
+  }
+
+  const handlePriceChange = (values: number[]) => {
+    setPriceRange(values)
+  }
+
+  const applyPriceFilter = () => {
+    onFilterChange('price_min', priceRange[0])
+    onFilterChange('price_max', priceRange[1])
+  }
+
+  const clearFilters = () => {
+    onFilterChange('brand', undefined)
+    onFilterChange('storage', undefined)
+    onFilterChange('color', undefined)
+    onFilterChange('ram', undefined)
+    onFilterChange('screen_size', undefined)
+    onFilterChange('size', undefined)
+    onFilterChange('price_min', undefined)
+    onFilterChange('price_max', undefined)
+    onSearchChange('')
+    setPriceRange([
+      Number(filters.price_range?.min) ?? 0,
+      Number(filters.price_range?.max) ?? 10000,
+    ])
+  }
+
+  return (
+    <div className="sticky top-4 h-fit w-full rounded-lg border border-gray-200 bg-white p-6">
+      <div className="mb-6 flex items-center justify-between">
+        <h2 className="text-lg font-semibold text-gray-900">Filter</h2>
+        <Button variant="ghost" size="sm" onClick={clearFilters}>
+          Clear all filters
+        </Button>
+      </div>
+
+      {/* Search */}
+      <div className="mb-6">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Input
+            type="text"
+            placeholder="Find filter"
+            value={searchQuery || ''}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+      </div>
+
+      {/* Price Range */}
+      {filters.price_range && (
+        <div className="border-b border-gray-200 py-4">
+          <div className="mb-4">
+            <span className="font-medium text-gray-900">Price</span>
+          </div>
+          <div className="space-y-4">
+            <Slider
+              min={Number(filters.price_range?.min) ?? 0}
+              max={Number(filters.price_range?.max) ?? 10000}
+              step={10}
+              value={priceRange}
+              onValueChange={handlePriceChange}
+              onValueCommit={applyPriceFilter}
+              className="w-full"
+            />
+            <div className="flex items-center justify-between text-sm text-gray-600">
+              <span>${priceRange[0]}</span>
+              <span>-</span>
+              <span>${priceRange[1]}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {facets &&
+        Object.entries(facets).map(([facetKey, facetOptions]) => {
+          // Transform the Meilisearch object { "Apple": 5, "Samsung": 2 }
+          // into an array of keys ["Apple", "Samsung"] for the options prop
+          const options = Object.keys(facetOptions)
+
+          return (
+            <FilterSection
+              key={facetKey}
+              title={facetKey.replace('_', ' ')}
+              options={options}
+              selectedValues={(selectedFilters[facetKey as keyof typeof selectedFilters] || []) as string[]}
+              filterKey={facetKey}
+              facetCounts={facetOptions}
+              onToggle={handleFilterToggle}
+            />
+          )
+        })}
+    </div>
+  )
+}
