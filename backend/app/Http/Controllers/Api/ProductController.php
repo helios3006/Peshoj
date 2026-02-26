@@ -154,6 +154,15 @@ class ProductController extends Controller
             'limit' => 1000,
         ]);
 
+        // 2c. Get ALL possible facet values (unfiltered except for category) to show disabled options
+        $multiSearchQueries[] = $makeQuery([
+            'indexUid' => $indexName,
+            'q' => '',
+            'filter' => $categoryOnlyFilter,
+            'facets' => $facetAttributes,
+            'limit' => 0,
+        ]);
+
         // 3. Disjunctive Facet Queries (One per facet)
         // We run these with limit 0 because we only want the facet counts
         foreach ($facetAttributes as $facet) {
@@ -173,11 +182,24 @@ class ProductController extends Controller
         // 5. Parse Results
         $mainResults = $responses['results'][0];
         $priceRangeResults = $responses['results'][1];
-        $facetResponses = array_slice($responses['results'], 2);
+        $allFacetsResults = $responses['results'][2];
+        $facetResponses = array_slice($responses['results'], 3);
 
         $facetDistributions = [];
         foreach ($facetAttributes as $index => $facet) {
-            $facetDistributions[$facet] = $facetResponses[$index]['facetDistribution'][$facet] ?? [];
+            // Get all possible values for this facet
+            $allValues = $allFacetsResults['facetDistribution'][$facet] ?? [];
+
+            // Get available values with current filters (excluding this facet)
+            $availableValues = $facetResponses[$index]['facetDistribution'][$facet] ?? [];
+
+            // Merge: all values with their counts, setting unavailable ones to 0
+            $mergedFacets = [];
+            foreach ($allValues as $value => $count) {
+                $mergedFacets[$value] = $availableValues[$value] ?? 0;
+            }
+
+            $facetDistributions[$facet] = $mergedFacets;
         }
 
         unset($facetDistributions['lowest_price'], $facetDistributions['category_id']);

@@ -129,14 +129,16 @@ function ProductsGrid({
     <div className="flex gap-8">
       {/* Filter Sidebar */}
       <div className="hidden w-80 flex-shrink-0 lg:block">
-        <ProductFilterPanel
-          filters={filterOptions}
-          facets={facets}
-          selectedFilters={selectedFilters}
-          onFilterChange={updateURL}
-          searchQuery={filterSearchQuery}
-          onSearchChange={setFilterSearchQuery}
-        />
+        <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
+          <ProductFilterPanel
+            filters={filterOptions}
+            facets={facets}
+            selectedFilters={selectedFilters}
+            onFilterChange={updateURL}
+            searchQuery={filterSearchQuery}
+            onSearchChange={setFilterSearchQuery}
+          />
+        </div>
       </div>
 
       {/* Products Grid */}

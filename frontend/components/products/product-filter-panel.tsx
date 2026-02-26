@@ -58,8 +58,15 @@ function FilterSection({
   onToggle,
 }: FilterSectionProps) {
   const [isOpen, setIsOpen] = useState(true)
+  const [showAll, setShowAll] = useState(false)
 
   if (!options || options.length === 0) return null
+
+  const INITIAL_DISPLAY_COUNT = 6
+  const hasMore = options.length > INITIAL_DISPLAY_COUNT
+  const displayOptions = showAll
+    ? options
+    : options.slice(0, INITIAL_DISPLAY_COUNT)
 
   return (
     <div className="border-b border-border py-4">
@@ -77,7 +84,7 @@ function FilterSection({
 
       {isOpen && (
         <div className="mt-4 space-y-3">
-          {options.map((option) => {
+          {displayOptions.map((option) => {
             const value = String(option)
             const isChecked = selectedValues.includes(value)
             const count = facetCounts?.[value]
@@ -109,6 +116,15 @@ function FilterSection({
               </div>
             )
           })}
+
+          {hasMore && (
+            <button
+              onClick={() => setShowAll(!showAll)}
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              {showAll ? `Show less` : `Show all ${options.length}`}
+            </button>
+          )}
         </div>
       )}
     </div>
