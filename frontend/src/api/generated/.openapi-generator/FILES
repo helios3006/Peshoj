@@ -33,6 +33,7 @@ docs/ProductPopularByCategory200Response.md
 docs/ProductResource.md
 docs/ProductResourceCategory.md
 docs/ProductSearch200Response.md
+docs/ProductSearch200ResponsePriceRanges.md
 docs/ProductShow200Response.md
 docs/RegisterRequest.md
 docs/StatisticsApi.md

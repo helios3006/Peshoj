@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **products** | [**Array&lt;ProductResource&gt;**](ProductResource.md) |  | [default to undefined]
 **filters** | **{ [key: string]: { [key: string]: number; }; }** |  | [default to undefined]
+**price_ranges** | [**ProductSearch200ResponsePriceRanges**](ProductSearch200ResponsePriceRanges.md) |  | [default to undefined]
 **total** | **number** |  | [default to undefined]
 
 ## Example
@@ -17,6 +18,7 @@ import { ProductSearch200Response } from './api';
 const instance: ProductSearch200Response = {
     products,
     filters,
+    price_ranges,
     total,
 };
 ```

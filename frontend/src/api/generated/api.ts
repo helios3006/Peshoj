@@ -211,7 +211,12 @@ export interface ProductResourceCategory {
 export interface ProductSearch200Response {
     'products': Array<ProductResource>;
     'filters': { [key: string]: { [key: string]: number; }; };
+    'price_ranges': ProductSearch200ResponsePriceRanges;
     'total': number;
+}
+export interface ProductSearch200ResponsePriceRanges {
+    'min': number;
+    'max': number;
 }
 export interface ProductShow200Response {
     'data': ProductDetailResource;
@@ -1071,26 +1076,26 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
-         * 
+         * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
          * @summary Search and filter products with Meilisearch
-         * @param {string} [query] 
+         * @param {string} [q] Search query
          * @param {Array<string>} [brand] Filter results by brand
          * @param {Array<string>} [storage] Filter results by storage
+         * @param {Array<string>} [category_id] Filter results by category_id
          * @param {Array<string>} [color] Filter results by color
          * @param {Array<string>} [ram] Filter results by ram
          * @param {Array<string>} [screen_size] Filter results by screen_size
          * @param {Array<string>} [material] Filter results by material
          * @param {Array<string>} [processor] Filter results by processor
          * @param {Array<string>} [size] Filter results by size
-         * @param {Array<string>} [is_active] Filter results by is_active
          * @param {Array<string>} [lowest_price] Filter results by lowest_price
-         * @param {Array<string>} [highest_price] Filter results by highest_price
+         * @param {Array<string>} [is_active] Filter results by is_active
          * @param {number} [price_min] Minimum price filter
          * @param {number} [price_max] Maximum price filter
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productSearch: async (query?: string, brand?: Array<string>, storage?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, is_active?: Array<string>, lowest_price?: Array<string>, highest_price?: Array<string>, price_min?: number, price_max?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        productSearch: async (q?: string, brand?: Array<string>, storage?: Array<string>, category_id?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, lowest_price?: Array<string>, is_active?: Array<string>, price_min?: number, price_max?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/products/search`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1103,8 +1108,8 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (query !== undefined) {
-                localVarQueryParameter['query'] = query;
+            if (q !== undefined) {
+                localVarQueryParameter['q'] = q;
             }
 
             if (brand) {
@@ -1113,6 +1118,10 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
 
             if (storage) {
                 localVarQueryParameter['storage'] = storage;
+            }
+
+            if (category_id) {
+                localVarQueryParameter['category_id'] = category_id;
             }
 
             if (color) {
@@ -1139,16 +1148,12 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
                 localVarQueryParameter['size'] = size;
             }
 
-            if (is_active) {
-                localVarQueryParameter['is_active'] = is_active;
-            }
-
             if (lowest_price) {
                 localVarQueryParameter['lowest_price'] = lowest_price;
             }
 
-            if (highest_price) {
-                localVarQueryParameter['highest_price'] = highest_price;
+            if (is_active) {
+                localVarQueryParameter['is_active'] = is_active;
             }
 
             if (price_min !== undefined) {
@@ -1281,27 +1286,27 @@ export const ProductApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
          * @summary Search and filter products with Meilisearch
-         * @param {string} [query] 
+         * @param {string} [q] Search query
          * @param {Array<string>} [brand] Filter results by brand
          * @param {Array<string>} [storage] Filter results by storage
+         * @param {Array<string>} [category_id] Filter results by category_id
          * @param {Array<string>} [color] Filter results by color
          * @param {Array<string>} [ram] Filter results by ram
          * @param {Array<string>} [screen_size] Filter results by screen_size
          * @param {Array<string>} [material] Filter results by material
          * @param {Array<string>} [processor] Filter results by processor
          * @param {Array<string>} [size] Filter results by size
-         * @param {Array<string>} [is_active] Filter results by is_active
          * @param {Array<string>} [lowest_price] Filter results by lowest_price
-         * @param {Array<string>} [highest_price] Filter results by highest_price
+         * @param {Array<string>} [is_active] Filter results by is_active
          * @param {number} [price_min] Minimum price filter
          * @param {number} [price_max] Maximum price filter
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async productSearch(query?: string, brand?: Array<string>, storage?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, is_active?: Array<string>, lowest_price?: Array<string>, highest_price?: Array<string>, price_min?: number, price_max?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductSearch200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.productSearch(query, brand, storage, color, ram, screen_size, material, processor, size, is_active, lowest_price, highest_price, price_min, price_max, options);
+        async productSearch(q?: string, brand?: Array<string>, storage?: Array<string>, category_id?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, lowest_price?: Array<string>, is_active?: Array<string>, price_min?: number, price_max?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductSearch200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productSearch(q, brand, storage, category_id, color, ram, screen_size, material, processor, size, lowest_price, is_active, price_min, price_max, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProductApi.productSearch']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -1369,14 +1374,14 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.productPriceDrops(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
          * @summary Search and filter products with Meilisearch
          * @param {ProductApiProductSearchRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         productSearch(requestParameters: ProductApiProductSearchRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ProductSearch200Response> {
-            return localVarFp.productSearch(requestParameters.query, requestParameters.brand, requestParameters.storage, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.is_active, requestParameters.lowest_price, requestParameters.highest_price, requestParameters.price_min, requestParameters.price_max, options).then((request) => request(axios, basePath));
+            return localVarFp.productSearch(requestParameters.q, requestParameters.brand, requestParameters.storage, requestParameters.category_id, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.lowest_price, requestParameters.is_active, requestParameters.price_min, requestParameters.price_max, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1411,7 +1416,10 @@ export interface ProductApiProductPopularByCategoryRequest {
  * Request parameters for productSearch operation in ProductApi.
  */
 export interface ProductApiProductSearchRequest {
-    readonly query?: string
+    /**
+     * Search query
+     */
+    readonly q?: string
 
     /**
      * Filter results by brand
@@ -1422,6 +1430,11 @@ export interface ProductApiProductSearchRequest {
      * Filter results by storage
      */
     readonly storage?: Array<string>
+
+    /**
+     * Filter results by category_id
+     */
+    readonly category_id?: Array<string>
 
     /**
      * Filter results by color
@@ -1454,19 +1467,14 @@ export interface ProductApiProductSearchRequest {
     readonly size?: Array<string>
 
     /**
-     * Filter results by is_active
-     */
-    readonly is_active?: Array<string>
-
-    /**
      * Filter results by lowest_price
      */
     readonly lowest_price?: Array<string>
 
     /**
-     * Filter results by highest_price
+     * Filter results by is_active
      */
-    readonly highest_price?: Array<string>
+    readonly is_active?: Array<string>
 
     /**
      * Minimum price filter
@@ -1522,14 +1530,14 @@ export class ProductApi extends BaseAPI {
     }
 
     /**
-     * 
+     * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
      * @summary Search and filter products with Meilisearch
      * @param {ProductApiProductSearchRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public productSearch(requestParameters: ProductApiProductSearchRequest = {}, options?: RawAxiosRequestConfig) {
-        return ProductApiFp(this.configuration).productSearch(requestParameters.query, requestParameters.brand, requestParameters.storage, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.is_active, requestParameters.lowest_price, requestParameters.highest_price, requestParameters.price_min, requestParameters.price_max, options).then((request) => request(this.axios, this.basePath));
+        return ProductApiFp(this.configuration).productSearch(requestParameters.q, requestParameters.brand, requestParameters.storage, requestParameters.category_id, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.lowest_price, requestParameters.is_active, requestParameters.price_min, requestParameters.price_max, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

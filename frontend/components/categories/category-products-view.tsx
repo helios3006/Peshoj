@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
+import Link from 'next/link'
 import { ProductFilterPanel } from '@/components/products/product-filter-panel'
 import { ProductCard } from '@/components/product-card'
 import { useProductSearch } from '@/lib/hooks/use-products'
@@ -23,7 +24,13 @@ interface CategoryProductsViewProps {
   categoryName: string
 }
 
-function ProductsGrid({ categorySlug }: { categorySlug: string }) {
+function ProductsGrid({
+  categorySlug,
+  categoryId,
+}: {
+  categorySlug: string
+  categoryId: number
+}) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -31,7 +38,8 @@ function ProductsGrid({ categorySlug }: { categorySlug: string }) {
   // Build search params from URL
   const buildSearchParams = (): ProductApiProductSearchRequest => {
     const params: ProductApiProductSearchRequest = {
-      query: searchParams.get('q') || undefined,
+      q: searchParams.get('q') || undefined,
+      category_id: [String(categoryId)],
       // sort: (searchParams.get('sort') as ProductApiProductSearchRequest['sort']) || 'popular',
       brand: searchParams.getAll('brand'),
       storage: searchParams.getAll('storage'),
@@ -56,18 +64,28 @@ function ProductsGrid({ categorySlug }: { categorySlug: string }) {
   const [localSearchQuery, setLocalSearchQuery] = useState(
     searchParams.get('q') || '',
   )
+  const [filterSearchQuery, setFilterSearchQuery] = useState('')
 
-  const updateURL = (key: string, value: unknown) => {
+  const updateURL = (
+    updates: Record<string, unknown> | string,
+    singleValue?: unknown,
+  ) => {
     const params = new URLSearchParams(searchParams.toString())
 
-    if (value === undefined || value === null || value === '') {
-      params.delete(key)
-    } else if (Array.isArray(value)) {
-      params.delete(key)
-      value.forEach((v) => params.append(key, String(v)))
-    } else {
-      params.set(key, String(value))
-    }
+    // Convert single call style to object style for consistency
+    const finalUpdates =
+      typeof updates === 'string' ? { [updates]: singleValue } : updates
+
+    Object.entries(finalUpdates).forEach(([key, value]) => {
+      if (value === undefined || value === null || value === '') {
+        params.delete(key)
+      } else if (Array.isArray(value)) {
+        params.delete(key)
+        value.forEach((v) => params.append(key, String(v)))
+      } else {
+        params.set(key, String(value))
+      }
+    })
 
     router.push(`${pathname}?${params.toString()}`, { scroll: false })
   }
@@ -102,10 +120,7 @@ function ProductsGrid({ categorySlug }: { categorySlug: string }) {
     ram: facets?.ram ? Object.keys(facets.ram) : [],
     screen_sizes: facets?.screen_size ? Object.keys(facets.screen_size) : [],
     sizes: facets?.size ? Object.keys(facets.size) : [],
-    price_range: {
-      min: 0,
-      max: 10000,
-    },
+    price_range: searchResults.price_ranges,
   }
 
   const currentSort = searchParams.get('sort') || 'popular'
@@ -119,8 +134,8 @@ function ProductsGrid({ categorySlug }: { categorySlug: string }) {
           facets={facets}
           selectedFilters={selectedFilters}
           onFilterChange={updateURL}
-          searchQuery={localSearchQuery}
-          onSearchChange={setLocalSearchQuery}
+          searchQuery={filterSearchQuery}
+          onSearchChange={setFilterSearchQuery}
         />
       </div>
 
@@ -129,7 +144,7 @@ function ProductsGrid({ categorySlug }: { categorySlug: string }) {
         {/* Search Bar */}
         <div className="mb-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="text"
               placeholder="Search products..."
@@ -148,7 +163,7 @@ function ProductsGrid({ categorySlug }: { categorySlug: string }) {
         {/* Header with count and sort */}
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold text-gray-900">
+            <h2 className="text-xl font-semibold text-foreground">
               {searchResults.products?.length > 0
                 ? `${searchResults.products.length}+ products`
                 : 'No products'}
@@ -166,7 +181,7 @@ function ProductsGrid({ categorySlug }: { categorySlug: string }) {
           </div>
 
           <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-600">Sort by</span>
+            <span className="text-sm text-muted-foreground">Sort by</span>
             <Select
               value={currentSort}
               onValueChange={(v) => updateURL('sort', v)}
@@ -187,18 +202,18 @@ function ProductsGrid({ categorySlug }: { categorySlug: string }) {
 
         {/* Product Grid */}
         {searchResults.products && searchResults.products.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {searchResults.products.map((product) => (
               <ProductCard key={product.id} {...product} />
             ))}
           </div>
         ) : (
-          <div className="flex min-h-[400px] items-center justify-center rounded-lg border-2 border-dashed border-gray-300">
+          <div className="flex min-h-[400px] items-center justify-center rounded-lg border-2 border-dashed border-border">
             <div className="text-center">
-              <h3 className="text-lg font-medium text-gray-900">
+              <h3 className="text-lg font-medium text-foreground">
                 No products found
               </h3>
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Try adjusting your filters or search query
               </p>
             </div>
@@ -214,24 +229,27 @@ function ProductsGrid({ categorySlug }: { categorySlug: string }) {
 export function CategoryProductsView({
   categorySlug,
   categoryName,
-}: CategoryProductsViewProps) {
+  categoryId,
+}: CategoryProductsViewProps & { categoryId: number }) {
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center space-x-2 text-sm text-gray-600">
-        <a href="/" className="hover:text-gray-900">
+      <nav className="mb-6 flex items-center space-x-2 text-sm text-muted-foreground">
+        <Link href="/" className="hover:text-foreground">
           Home
-        </a>
+        </Link>
         <span>/</span>
-        <a href="/categories" className="hover:text-gray-900">
+        <Link href="/categories" className="hover:text-foreground">
           Categories
-        </a>
+        </Link>
         <span>/</span>
-        <span className="font-medium text-gray-900">{categoryName}</span>
+        <span className="font-medium text-foreground">{categoryName}</span>
       </nav>
 
       {/* Title */}
-      <h1 className="mb-8 text-3xl font-bold text-gray-900">{categoryName}</h1>
+      <h1 className="mb-8 text-3xl font-bold text-foreground">
+        {categoryName}
+      </h1>
 
       {/* Products with filters */}
       <SafeSection
@@ -241,7 +259,7 @@ export function CategoryProductsView({
           </div>
         }
       >
-        <ProductsGrid categorySlug={categorySlug} />
+        <ProductsGrid categorySlug={categorySlug} categoryId={categoryId} />
       </SafeSection>
     </div>
   )

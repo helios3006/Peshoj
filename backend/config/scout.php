@@ -144,15 +144,15 @@ return [
                 'filterableAttributes' => [
                     'brand',
                     'storage',
+                    'category_id',
                     'color',
                     'ram',
                     'screen_size',
                     'material',
                     'processor',
                     'size',
-                    'is_active',
                     'lowest_price',
-                    'highest_price',
+                    'is_active',
                 ],
                 'sortableAttributes' => [
                     'lowest_price',

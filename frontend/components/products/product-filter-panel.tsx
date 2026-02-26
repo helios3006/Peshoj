@@ -32,7 +32,10 @@ interface FilterPanelProps {
     price_min?: number
     price_max?: number
   }
-  onFilterChange: (key: string, value: unknown) => void
+  onFilterChange: (
+    filters: Record<string, unknown> | string,
+    value?: unknown,
+  ) => void
   searchQuery?: string
   onSearchChange: (query: string) => void
 }
@@ -59,16 +62,16 @@ function FilterSection({
   if (!options || options.length === 0) return null
 
   return (
-    <div className="border-b border-gray-200 py-4">
+    <div className="border-b border-border py-4">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex w-full items-center justify-between text-left"
       >
-        <span className="font-medium text-gray-900">{title}</span>
+        <span className="font-medium text-foreground">{title}</span>
         {isOpen ? (
-          <ChevronUp className="h-5 w-5 text-gray-500" />
+          <ChevronUp className="h-5 w-5 text-muted-foreground" />
         ) : (
-          <ChevronDown className="h-5 w-5 text-gray-500" />
+          <ChevronDown className="h-5 w-5 text-muted-foreground" />
         )}
       </button>
 
@@ -89,16 +92,19 @@ function FilterSection({
                     id={`${filterKey}-${value}`}
                     checked={isChecked}
                     onCheckedChange={() => onToggle(filterKey, value)}
+                    disabled={count === 0}
                   />
                   <Label
                     htmlFor={`${filterKey}-${value}`}
-                    className="cursor-pointer text-sm font-normal text-gray-700"
+                    className="cursor-pointer text-sm font-normal text-foreground"
                   >
                     {value}
                   </Label>
                 </div>
                 {count !== undefined && (
-                  <span className="text-xs text-gray-500">({count})</span>
+                  <span className="text-xs text-muted-foreground">
+                    ({count})
+                  </span>
                 )}
               </div>
             )
@@ -138,8 +144,10 @@ export function ProductFilterPanel({
   }
 
   const applyPriceFilter = () => {
-    onFilterChange('price_min', priceRange[0])
-    onFilterChange('price_max', priceRange[1])
+    onFilterChange({
+      price_min: priceRange[0],
+      price_max: priceRange[1],
+    })
   }
 
   const clearFilters = () => {
@@ -159,9 +167,9 @@ export function ProductFilterPanel({
   }
 
   return (
-    <div className="sticky top-4 h-fit w-full rounded-lg border border-gray-200 bg-white p-6">
+    <div className="sticky top-4 h-fit w-full rounded-lg border border-border bg-card p-6">
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-gray-900">Filter</h2>
+        <h2 className="text-lg font-semibold text-card-foreground">Filter</h2>
         <Button variant="ghost" size="sm" onClick={clearFilters}>
           Clear all filters
         </Button>
@@ -170,7 +178,7 @@ export function ProductFilterPanel({
       {/* Search */}
       <div className="mb-6">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
             placeholder="Find filter"
@@ -183,9 +191,9 @@ export function ProductFilterPanel({
 
       {/* Price Range */}
       {filters.price_range && (
-        <div className="border-b border-gray-200 py-4">
+        <div className="border-b border-border py-4">
           <div className="mb-4">
-            <span className="font-medium text-gray-900">Price</span>
+            <span className="font-medium text-foreground">Price</span>
           </div>
           <div className="space-y-4">
             <Slider
@@ -197,7 +205,7 @@ export function ProductFilterPanel({
               onValueCommit={applyPriceFilter}
               className="w-full"
             />
-            <div className="flex items-center justify-between text-sm text-gray-600">
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
               <span>${priceRange[0]}</span>
               <span>-</span>
               <span>${priceRange[1]}</span>
@@ -207,23 +215,34 @@ export function ProductFilterPanel({
       )}
 
       {facets &&
-        Object.entries(facets).map(([facetKey, facetOptions]) => {
-          // Transform the Meilisearch object { "Apple": 5, "Samsung": 2 }
-          // into an array of keys ["Apple", "Samsung"] for the options prop
-          const options = Object.keys(facetOptions)
+        Object.entries(facets)
+          .filter(([facetKey]) => {
+            // Filter facets based on search query
+            if (!searchQuery || searchQuery.trim() === '') return true
+            const facetTitle = facetKey.replace('_', ' ').toLowerCase()
+            const query = searchQuery.toLowerCase()
+            return facetTitle.includes(query)
+          })
+          .map(([facetKey, facetOptions]) => {
+            // Transform the Meilisearch object { "Apple": 5, "Samsung": 2 }
+            // into an array of keys ["Apple", "Samsung"] for the options prop
+            const options = Object.keys(facetOptions)
 
-          return (
-            <FilterSection
-              key={facetKey}
-              title={facetKey.replace('_', ' ')}
-              options={options}
-              selectedValues={(selectedFilters[facetKey as keyof typeof selectedFilters] || []) as string[]}
-              filterKey={facetKey}
-              facetCounts={facetOptions}
-              onToggle={handleFilterToggle}
-            />
-          )
-        })}
+            return (
+              <FilterSection
+                key={facetKey}
+                title={facetKey.replace('_', ' ')}
+                options={options}
+                selectedValues={
+                  (selectedFilters[facetKey as keyof typeof selectedFilters] ||
+                    []) as string[]
+                }
+                filterKey={facetKey}
+                facetCounts={facetOptions}
+                onToggle={handleFilterToggle}
+              />
+            )
+          })}
     </div>
   )
 }

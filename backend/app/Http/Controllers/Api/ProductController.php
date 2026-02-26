@@ -10,6 +10,7 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
+use Meilisearch\Client as MeilisearchClient;
 
 class ProductController extends Controller
 {
@@ -103,77 +104,152 @@ class ProductController extends Controller
     }
 
     /**
- * Search and filter products with Meilisearch.
+    * Search and filter products with Meilisearch.
     *
     * @return array{
     * products: \Illuminate\Http\Resources\Json\AnonymousResourceCollection<\App\Http\Resources\ProductResource>,
     * filters: array<string, array<string, int>>,
+    * price_ranges: array{min: float, max: float},
     * total: int
     * }
     */
-    public function search(Request $request)
+    public function search(Request $request, MeilisearchClient $meilisearch)
     {
-        $query = $request->get('query', '');
-
-        // 1. Get filterable attributes from your config or a hardcoded list
+        $query = $request->get('q', '');
+        $indexName = (new Product())->searchableAs();
         $facetAttributes = config('scout.meilisearch.index-settings.products.filterableAttributes', ['brand', 'ram', 'storage', 'color']);
 
-        // 2. Perform the search using Scout
-        $results = Product::search($query, function ($meilisearch, $query, $options) use ($request, $facetAttributes) {
-                $options['facets'] = $facetAttributes;
+        // 1. Create a simple Proxy Class to bypass SDK fluent method limitations
+        // This allows us to use 'facetStats' even if setFacetStats() doesn't exist.
+        $makeQuery = function (array $params) {
+            return new class($params) {
+                public function __construct(public array $params) {}
+                public function toArray(): array { return $this->params; }
+            };
+        };
 
-                $filterStatements = [];
+        $multiSearchQueries = [];
 
-                foreach ($facetAttributes as $facet) {
-                    // Check if the request has this filter (e.g., ?brand[]=Apple)
-                    if ($request->has($facet)) {
-                        $values = (array) $request->input($facet);
-                        
-                        // Wrap each value in quotes and join with OR
-                        // Result: (brand = "Apple" OR brand = "Samsung")
-                        $formattedValues = array_map(fn($v) => "$facet = \"$v\"", $values);
-                        $filterStatements[] = '(' . implode(' OR ', $formattedValues) . ')';
-                    }
-                }
+        // 2. Main Search Query (All filters applied)
+        $filterString = $this->buildFilterString($request, $facetAttributes);
 
-                // Handle Price separately if needed
-                if ($request->filled('price_min')) {
-                    $filterStatements[] = "lowest_price >= " . (float) $request->price_min;
-                }
-                if ($request->filled('price_max')) {
-                    $filterStatements[] = "lowest_price <= " . (float) $request->price_max;
-                }
+        $multiSearchQueries[] = $makeQuery([
+            'indexUid' => $indexName,
+            'q' => $query,
+            'filter' => $filterString,
+            'facets' => array_merge($facetAttributes, ['lowest_price']),
+            'limit' => 1000, // Get more hits to calculate accurate price range
+        ]);
 
-                // Join everything with AND
-                if (!empty($filterStatements)) {
-                    $options['filter'] = implode(' AND ', $filterStatements);
-                }
+        // 2b. Get price range for the entire category (unfiltered except for category)
+        $categoryOnlyFilter = null;
+        if ($request->filled('category_id')) {
+            $categoryOnlyFilter = "category_id = " . (int) $request->category_id;
+        }
+        $multiSearchQueries[] = $makeQuery([
+            'indexUid' => $indexName,
+            'q' => $query,
+            'filter' => $categoryOnlyFilter,
+            'facets' => ['lowest_price'],
+            'limit' => 1000,
+        ]);
 
-                return $meilisearch->search($query, $options);
-            })->raw();
-
-        $ids = collect($results['hits'])->pluck('id')->values()->all();
-
-        if (empty($ids)) {
-            return response()->json([
-                'products' => ProductResource::collection([]),
-                'filters'  => $results['facetDistribution'],
-                'total'    => $results['estimatedTotalHits'],
+        // 3. Disjunctive Facet Queries (One per facet)
+        // We run these with limit 0 because we only want the facet counts
+        foreach ($facetAttributes as $facet) {
+            $multiSearchQueries[] = $makeQuery([
+                'indexUid' => $indexName,
+                'q' => $query,
+                'filter' => $this->buildFilterString($request, $facetAttributes, $facet),
+                'facets' => [$facet],
+                'limit' => 0,
+                'attributesToRetrieve' => ['id'],
             ]);
         }
 
-        // 2. Fetch the full models from DB with necessary relationships to avoid N+1 queries
-        // We use ->orderByRaw to maintain the ranking order returned by Meilisearch
+        // 4. Execute ONE request for everything
+        $responses = $meilisearch->multiSearch($multiSearchQueries);
+
+        // 5. Parse Results
+        $mainResults = $responses['results'][0];
+        $priceRangeResults = $responses['results'][1];
+        $facetResponses = array_slice($responses['results'], 2);
+
+        $facetDistributions = [];
+        foreach ($facetAttributes as $index => $facet) {
+            $facetDistributions[$facet] = $facetResponses[$index]['facetDistribution'][$facet] ?? [];
+        }
+
+        unset($facetDistributions['lowest_price'], $facetDistributions['category_id']);
+
+        // 6. Calculate price ranges from the category-only query (unfiltered)
+        $categoryPrices = collect($priceRangeResults['hits'])->pluck('lowest_price')->filter()->values();
+        $priceRanges = [
+            'min' => $categoryPrices->min() ?? 0,
+            'max' => $categoryPrices->max() ?? 0,
+        ];
+
+        // 7. Hydrate Models from Database
+        $ids = collect($mainResults['hits'])->pluck('id')->values()->all();
+
+        if (empty($ids)) {
+            return response()->json([
+                'products' => [],
+                'filters' => $facetDistributions,
+                'price_ranges' => $priceRanges,
+                'total' => 0,
+            ]);
+        }
+
+        // Only take the first 24 for display
+        $displayIds = array_slice($ids, 0, 24);
+
         $products = Product::with(['category', 'prices'])
-            ->whereIn('id', $ids)
-            ->orderByRaw("FIELD(id, " . implode(',', $ids) . ")")
+            ->whereIn('id', $displayIds)
+            ->orderByRaw("FIELD(id, " . implode(',', $displayIds) . ")")
             ->get();
-            
+
         return response()->json([
             'products' => ProductResource::collection($products),
-            'filters'  => $results['facetDistribution'],
-            'total'    => $results['estimatedTotalHits'],
+            'filters' => $facetDistributions,
+            'price_ranges' => $priceRanges,
+            'total' => $mainResults['estimatedTotalHits'],
         ]);
+    }
+
+    /**
+     * Helper to build the Meilisearch filter string.
+     * Supports multi-select (OR) within a facet and (AND) between facets.
+     */
+    private function buildFilterString(Request $request, array $facetAttributes, $excludeFacet = null): ?string
+    {
+        $statements = [];
+
+        // Category filter
+        if ($request->filled('category_id')) {
+            $statements[] = "category_id = " . (int) $request->category_id;
+        }
+
+        foreach ($facetAttributes as $facet) {
+            if ($facet === $excludeFacet) continue;
+
+            if ($request->has($facet)) {
+                $values = (array) $request->input($facet);
+                // Result: (brand = "Apple" OR brand = "Samsung")
+                $formatted = array_map(fn($v) => "$facet = \"$v\"", $values);
+                $statements[] = '(' . implode(' OR ', $formatted) . ')';
+            }
+        }
+
+        // Range filters for price
+        if ($request->filled('price_min')) {
+            $statements[] = "lowest_price >= " . (float) $request->price_min;
+        }
+        if ($request->filled('price_max')) {
+            $statements[] = "lowest_price <= " . (float) $request->price_max;
+        }
+
+        return !empty($statements) ? implode(' AND ', $statements) : null;
     }
 
     /**

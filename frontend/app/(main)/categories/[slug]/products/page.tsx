@@ -18,6 +18,7 @@ export default async function CategoryProductsPage({ params }: PageProps) {
     <CategoryProductsView
       categorySlug={slug}
       categoryName={category.name}
+      categoryId={category.id}
     />
   )
 }

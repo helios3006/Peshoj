@@ -565,17 +565,18 @@
         "/products/search": {
             "get": {
                 "operationId": "product.search",
+                "description": "\u26a0\ufe0f Cannot generate request documentation: Undefined array key \"params\"",
                 "summary": "Search and filter products with Meilisearch",
                 "tags": [
                     "Product"
                 ],
                 "parameters": [
                     {
-                        "name": "query",
+                        "name": "q",
                         "in": "query",
+                        "description": "Search query",
                         "schema": {
-                            "type": "string",
-                            "default": ""
+                            "type": "string"
                         }
                     },
                     {
@@ -594,6 +595,18 @@
                         "name": "storage",
                         "in": "query",
                         "description": "Filter results by storage",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Filter results by category_id",
                         "schema": {
                             "type": "array",
                             "items": {
@@ -675,18 +688,6 @@
                         "explode": true
                     },
                     {
-                        "name": "is_active",
-                        "in": "query",
-                        "description": "Filter results by is_active",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
-                        },
-                        "explode": true
-                    },
-                    {
                         "name": "lowest_price",
                         "in": "query",
                         "description": "Filter results by lowest_price",
@@ -699,9 +700,9 @@
                         "explode": true
                     },
                     {
-                        "name": "highest_price",
+                        "name": "is_active",
                         "in": "query",
-                        "description": "Filter results by highest_price",
+                        "description": "Filter results by is_active",
                         "schema": {
                             "type": "array",
                             "items": {
@@ -750,6 +751,21 @@
                                                 }
                                             }
                                         },
+                                        "price_ranges": {
+                                            "type": "object",
+                                            "properties": {
+                                                "min": {
+                                                    "type": "number"
+                                                },
+                                                "max": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": [
+                                                "min",
+                                                "max"
+                                            ]
+                                        },
                                         "total": {
                                             "type": "integer"
                                         }
@@ -757,6 +773,7 @@
                                     "required": [
                                         "products",
                                         "filters",
+                                        "price_ranges",
                                         "total"
                                     ]
                                 }

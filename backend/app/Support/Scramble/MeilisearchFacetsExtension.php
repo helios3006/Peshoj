@@ -10,13 +10,12 @@ use Dedoc\Scramble\Support\Generator\Types\ArrayType;
 use Dedoc\Scramble\Support\Generator\Types\StringType;
 use Dedoc\Scramble\Support\Generator\Types\NumberType;
 use Dedoc\Scramble\Support\RouteInfo;
-use Illuminate\Routing\Route;
 use Illuminate\Support\Str;
 
 class MeilisearchFacetsExtension extends OperationExtension
 {
     public function handle(Operation $operation, RouteInfo $routeInfo)
-    {         
+    {
         $method = $routeInfo->methodName();
         // Only target the search method in your ProductController
         if (!Str::contains($routeInfo->className(), 'ProductController') || $method !== 'search') {
@@ -25,12 +24,15 @@ class MeilisearchFacetsExtension extends OperationExtension
 
         // 1. Get the facets from your config
         $facetAttributes = config('scout.meilisearch.index-settings.products.filterableAttributes', []);
-        $appname = config('app.name');
 
-        \Log::info("[$appname] Adding Meilisearch facets to API docs for attributes:", $facetAttributes);
-        
-         // 2. Add a query parameter for each facet
+        // 2. Add the main search and category parameters
+        $operation->addParameters([
+            Parameter::make('q', 'query')
+                ->description('Search query')
+                ->setSchema(Schema::fromType(new StringType())),
+        ]);
 
+         // 3. Add a query parameter for each facet
         foreach ($facetAttributes as $facet) {
             // 1. Define the Schema (Array of Strings)
             $arrayType = new ArrayType();
@@ -48,7 +50,7 @@ class MeilisearchFacetsExtension extends OperationExtension
             $operation->addParameters([$parameter]);
         }
 
-        // 3. Add Price Range Parameters
+        // 4. Add Price Range Parameters
         $operation->addParameters([
             Parameter::make('price_min', 'query')
                 ->description('Minimum price filter')
