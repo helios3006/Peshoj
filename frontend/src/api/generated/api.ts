@@ -73,12 +73,6 @@ export interface CategoryResource {
 export interface CategoryShow200Response {
     'data': CategoryResource;
 }
-export interface CurrencyResource {
-    'id': number;
-    'code': string;
-    'name': string;
-    'symbol': string;
-}
 export interface InlineObject {
     /**
      * Errors overview.
@@ -115,7 +109,7 @@ export interface PriceAlertIndex200Response {
 }
 export interface PriceAlertResource {
     'id': number;
-    'product_variant': PriceAlertResourceProductVariant;
+    'product'?: ProductDetailResource;
     'target_price': string;
     'is_active': boolean;
     'is_triggered': number;
@@ -123,33 +117,13 @@ export interface PriceAlertResource {
     'created_at': string | null;
     'updated_at': string | null;
 }
-export interface PriceAlertResourceProductVariant {
-    'id': number;
-    'name': string;
-    'product': PriceAlertResourceProductVariantProduct;
-}
-export interface PriceAlertResourceProductVariantProduct {
-    'id': number;
-    'name': string;
-    'slug': string;
-}
 export interface PriceAlertStore201Response {
     'data': PriceAlertResource;
 }
 export interface PriceAlertStoreRequest {
-    'product_variant_id': number;
+    'product_id': number;
     'target_price': number;
 }
-
-export const ProductCondition = {
-    New: 'new',
-    Used: 'used',
-    Refurbished: 'refurbished'
-} as const;
-
-export type ProductCondition = typeof ProductCondition[keyof typeof ProductCondition];
-
-
 export interface ProductDetailResource {
     'id': number;
     'name': string;
@@ -161,7 +135,6 @@ export interface ProductDetailResource {
     'specifications': Array<any> | null;
     'category'?: CategoryResource;
     'images'?: Array<ProductImageResource>;
-    'variants'?: Array<ProductVariantResource>;
     'view_count': number;
 }
 export interface ProductImageResource {
@@ -217,23 +190,6 @@ export interface ProductIndex200ResponseMetaLinksInner {
 export interface ProductPopularByCategory200Response {
     'data': Array<ProductResource>;
 }
-export interface ProductPriceResource {
-    'id': number;
-    'store'?: StoreResource;
-    'currency'?: CurrencyResource;
-    'price': string;
-    'original_price': string | null;
-    'is_on_sale': string;
-    'discount_percentage': string;
-    'stock_status': StockStatus;
-    'condition': ProductCondition;
-    'product_url': string;
-    'is_available': boolean;
-    'last_checked_at': string | null;
-    'is_stale': string;
-}
-
-
 export interface ProductResource {
     'id': number;
     'name': string;
@@ -243,6 +199,7 @@ export interface ProductResource {
     'image': string;
     'lowest_price': number;
     'highest_price': number;
+    'specifications': Array<any> | null;
     'store_count': number;
     'view_count': number;
     'created_at': string | null;
@@ -251,15 +208,22 @@ export interface ProductResourceCategory {
     'name': string;
     'slug': string;
 }
+export interface ProductSearch200Response {
+    'products': Array<ProductResource>;
+    'filters': { [key: string]: { [key: string]: number; }; };
+    'price_ranges': ProductSearch200ResponsePriceRanges;
+    'total': number;
+    'current_page': number;
+    'per_page': number;
+    'last_page': number;
+    'has_more': boolean;
+}
+export interface ProductSearch200ResponsePriceRanges {
+    'min': number;
+    'max': number;
+}
 export interface ProductShow200Response {
     'data': ProductDetailResource;
-}
-export interface ProductVariantResource {
-    'id': number;
-    'name': string;
-    'sku': string;
-    'attributes': Array<any> | null;
-    'prices'?: Array<ProductPriceResource>;
 }
 export interface RegisterRequest {
     'name': string;
@@ -275,24 +239,6 @@ export interface StatisticsResource {
     'stores_count': string;
     'prices_compared': string;
     'users_count': string;
-}
-
-export const StockStatus = {
-    InStock: 'in_stock',
-    OutOfStock: 'out_of_stock',
-    LimitedStock: 'limited_stock',
-    Unknown: 'unknown'
-} as const;
-
-export type StockStatus = typeof StockStatus[keyof typeof StockStatus];
-
-
-export interface StoreResource {
-    'id': number;
-    'name': string;
-    'slug': string;
-    'logo_url': string | null;
-    'website_url': string;
 }
 export interface User {
     'id': number;
@@ -1134,6 +1080,121 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
+         * @summary Search and filter products with Meilisearch
+         * @param {string} [q] Search query
+         * @param {Array<string>} [brand] Filter results by brand
+         * @param {Array<string>} [storage] Filter results by storage
+         * @param {Array<string>} [category_id] Filter results by category_id
+         * @param {Array<string>} [color] Filter results by color
+         * @param {Array<string>} [ram] Filter results by ram
+         * @param {Array<string>} [screen_size] Filter results by screen_size
+         * @param {Array<string>} [material] Filter results by material
+         * @param {Array<string>} [processor] Filter results by processor
+         * @param {Array<string>} [size] Filter results by size
+         * @param {Array<string>} [lowest_price] Filter results by lowest_price
+         * @param {Array<string>} [is_active] Filter results by is_active
+         * @param {Array<string>} [sort] Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc
+         * @param {number} [price_min] Minimum price filter
+         * @param {number} [price_max] Maximum price filter
+         * @param {number} [page] Page number for pagination (default: 1)
+         * @param {number} [per_page] Number of items per page (12-48, default: 24)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productSearch: async (q?: string, brand?: Array<string>, storage?: Array<string>, category_id?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, lowest_price?: Array<string>, is_active?: Array<string>, sort?: Array<string>, price_min?: number, price_max?: number, page?: number, per_page?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/products/search`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            if (q !== undefined) {
+                localVarQueryParameter['q'] = q;
+            }
+
+            if (brand) {
+                localVarQueryParameter['brand'] = brand;
+            }
+
+            if (storage) {
+                localVarQueryParameter['storage'] = storage;
+            }
+
+            if (category_id) {
+                localVarQueryParameter['category_id'] = category_id;
+            }
+
+            if (color) {
+                localVarQueryParameter['color'] = color;
+            }
+
+            if (ram) {
+                localVarQueryParameter['ram'] = ram;
+            }
+
+            if (screen_size) {
+                localVarQueryParameter['screen_size'] = screen_size;
+            }
+
+            if (material) {
+                localVarQueryParameter['material'] = material;
+            }
+
+            if (processor) {
+                localVarQueryParameter['processor'] = processor;
+            }
+
+            if (size) {
+                localVarQueryParameter['size'] = size;
+            }
+
+            if (lowest_price) {
+                localVarQueryParameter['lowest_price'] = lowest_price;
+            }
+
+            if (is_active) {
+                localVarQueryParameter['is_active'] = is_active;
+            }
+
+            if (sort) {
+                localVarQueryParameter['sort'] = sort;
+            }
+
+            if (price_min !== undefined) {
+                localVarQueryParameter['price_min'] = price_min;
+            }
+
+            if (price_max !== undefined) {
+                localVarQueryParameter['price_max'] = price_max;
+            }
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (per_page !== undefined) {
+                localVarQueryParameter['per_page'] = per_page;
+            }
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary Get single product with all details
          * @param {string} slug 
@@ -1244,6 +1305,35 @@ export const ProductApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
+         * @summary Search and filter products with Meilisearch
+         * @param {string} [q] Search query
+         * @param {Array<string>} [brand] Filter results by brand
+         * @param {Array<string>} [storage] Filter results by storage
+         * @param {Array<string>} [category_id] Filter results by category_id
+         * @param {Array<string>} [color] Filter results by color
+         * @param {Array<string>} [ram] Filter results by ram
+         * @param {Array<string>} [screen_size] Filter results by screen_size
+         * @param {Array<string>} [material] Filter results by material
+         * @param {Array<string>} [processor] Filter results by processor
+         * @param {Array<string>} [size] Filter results by size
+         * @param {Array<string>} [lowest_price] Filter results by lowest_price
+         * @param {Array<string>} [is_active] Filter results by is_active
+         * @param {Array<string>} [sort] Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc
+         * @param {number} [price_min] Minimum price filter
+         * @param {number} [price_max] Maximum price filter
+         * @param {number} [page] Page number for pagination (default: 1)
+         * @param {number} [per_page] Number of items per page (12-48, default: 24)
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productSearch(q?: string, brand?: Array<string>, storage?: Array<string>, category_id?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, lowest_price?: Array<string>, is_active?: Array<string>, sort?: Array<string>, price_min?: number, price_max?: number, page?: number, per_page?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductSearch200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productSearch(q, brand, storage, category_id, color, ram, screen_size, material, processor, size, lowest_price, is_active, sort, price_min, price_max, page, per_page, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductApi.productSearch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 
          * @summary Get single product with all details
          * @param {string} slug 
@@ -1306,6 +1396,16 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.productPriceDrops(options).then((request) => request(axios, basePath));
         },
         /**
+         * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
+         * @summary Search and filter products with Meilisearch
+         * @param {ProductApiProductSearchRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productSearch(requestParameters: ProductApiProductSearchRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ProductSearch200Response> {
+            return localVarFp.productSearch(requestParameters.q, requestParameters.brand, requestParameters.storage, requestParameters.category_id, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.lowest_price, requestParameters.is_active, requestParameters.sort, requestParameters.price_min, requestParameters.price_max, requestParameters.page, requestParameters.per_page, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary Get single product with all details
          * @param {ProductApiProductShowRequest} requestParameters Request parameters.
@@ -1332,6 +1432,96 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
  */
 export interface ProductApiProductPopularByCategoryRequest {
     readonly slug: string
+}
+
+/**
+ * Request parameters for productSearch operation in ProductApi.
+ */
+export interface ProductApiProductSearchRequest {
+    /**
+     * Search query
+     */
+    readonly q?: string
+
+    /**
+     * Filter results by brand
+     */
+    readonly brand?: Array<string>
+
+    /**
+     * Filter results by storage
+     */
+    readonly storage?: Array<string>
+
+    /**
+     * Filter results by category_id
+     */
+    readonly category_id?: Array<string>
+
+    /**
+     * Filter results by color
+     */
+    readonly color?: Array<string>
+
+    /**
+     * Filter results by ram
+     */
+    readonly ram?: Array<string>
+
+    /**
+     * Filter results by screen_size
+     */
+    readonly screen_size?: Array<string>
+
+    /**
+     * Filter results by material
+     */
+    readonly material?: Array<string>
+
+    /**
+     * Filter results by processor
+     */
+    readonly processor?: Array<string>
+
+    /**
+     * Filter results by size
+     */
+    readonly size?: Array<string>
+
+    /**
+     * Filter results by lowest_price
+     */
+    readonly lowest_price?: Array<string>
+
+    /**
+     * Filter results by is_active
+     */
+    readonly is_active?: Array<string>
+
+    /**
+     * Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc
+     */
+    readonly sort?: Array<string>
+
+    /**
+     * Minimum price filter
+     */
+    readonly price_min?: number
+
+    /**
+     * Maximum price filter
+     */
+    readonly price_max?: number
+
+    /**
+     * Page number for pagination (default: 1)
+     */
+    readonly page?: number
+
+    /**
+     * Number of items per page (12-48, default: 24)
+     */
+    readonly per_page?: number
 }
 
 /**
@@ -1374,6 +1564,17 @@ export class ProductApi extends BaseAPI {
      */
     public productPriceDrops(options?: RawAxiosRequestConfig) {
         return ProductApiFp(this.configuration).productPriceDrops(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
+     * @summary Search and filter products with Meilisearch
+     * @param {ProductApiProductSearchRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productSearch(requestParameters: ProductApiProductSearchRequest = {}, options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productSearch(requestParameters.q, requestParameters.brand, requestParameters.storage, requestParameters.category_id, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.lowest_price, requestParameters.is_active, requestParameters.sort, requestParameters.price_min, requestParameters.price_max, requestParameters.page, requestParameters.per_page, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

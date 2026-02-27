@@ -16,7 +16,7 @@ class WatchlistController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $watchlist = UserWatchlist::with(['product.category', 'product.variants.prices.store', 'product.images'])
+        $watchlist = UserWatchlist::with(['product.category', 'product.prices.store', 'product.images'])
             ->forUser($request->user()->id)
             ->latest()
             ->get();

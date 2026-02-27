@@ -281,7 +281,7 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "product_variant_id": {
+                                    "product_id": {
                                         "type": "integer"
                                     },
                                     "target_price": {
@@ -290,7 +290,7 @@
                                     }
                                 },
                                 "required": [
-                                    "product_variant_id",
+                                    "product_id",
                                     "target_price"
                                 ]
                             }
@@ -554,6 +554,271 @@
                                         "data",
                                         "links",
                                         "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/products/search": {
+            "get": {
+                "operationId": "product.search",
+                "description": "\u26a0\ufe0f Cannot generate request documentation: Undefined array key \"params\"",
+                "summary": "Search and filter products with Meilisearch",
+                "tags": [
+                    "Product"
+                ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Search query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "brand",
+                        "in": "query",
+                        "description": "Filter results by brand",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "storage",
+                        "in": "query",
+                        "description": "Filter results by storage",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Filter results by category_id",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "color",
+                        "in": "query",
+                        "description": "Filter results by color",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "ram",
+                        "in": "query",
+                        "description": "Filter results by ram",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "screen_size",
+                        "in": "query",
+                        "description": "Filter results by screen_size",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "material",
+                        "in": "query",
+                        "description": "Filter results by material",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "processor",
+                        "in": "query",
+                        "description": "Filter results by processor",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "size",
+                        "in": "query",
+                        "description": "Filter results by size",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "lowest_price",
+                        "in": "query",
+                        "description": "Filter results by lowest_price",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "is_active",
+                        "in": "query",
+                        "description": "Filter results by is_active",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
+                        "name": "price_min",
+                        "in": "query",
+                        "description": "Minimum price filter",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "price_max",
+                        "in": "query",
+                        "description": "Maximum price filter",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number for pagination (default: 1)",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page (12-48, default: 24)",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "products": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ProductResource"
+                                            }
+                                        },
+                                        "filters": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        },
+                                        "price_ranges": {
+                                            "type": "object",
+                                            "properties": {
+                                                "min": {
+                                                    "type": "number"
+                                                },
+                                                "max": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": [
+                                                "min",
+                                                "max"
+                                            ]
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        },
+                                        "current_page": {
+                                            "type": "integer"
+                                        },
+                                        "per_page": {
+                                            "type": "integer"
+                                        },
+                                        "last_page": {
+                                            "type": "integer"
+                                        },
+                                        "has_more": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "products",
+                                        "filters",
+                                        "price_ranges",
+                                        "total",
+                                        "current_page",
+                                        "per_page",
+                                        "last_page",
+                                        "has_more"
                                     ]
                                 }
                             }
@@ -905,30 +1170,6 @@
                 ],
                 "title": "CategoryResource"
             },
-            "CurrencyResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "code": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "symbol": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "id",
-                    "code",
-                    "name",
-                    "symbol"
-                ],
-                "title": "CurrencyResource"
-            },
             "LoginRequest": {
                 "type": "object",
                 "properties": {
@@ -962,40 +1203,8 @@
                     "id": {
                         "type": "integer"
                     },
-                    "product_variant": {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "type": "integer"
-                            },
-                            "name": {
-                                "type": "string"
-                            },
-                            "product": {
-                                "type": "object",
-                                "properties": {
-                                    "id": {
-                                        "type": "integer"
-                                    },
-                                    "name": {
-                                        "type": "string"
-                                    },
-                                    "slug": {
-                                        "type": "string"
-                                    }
-                                },
-                                "required": [
-                                    "id",
-                                    "name",
-                                    "slug"
-                                ]
-                            }
-                        },
-                        "required": [
-                            "id",
-                            "name",
-                            "product"
-                        ]
+                    "product": {
+                        "$ref": "#/components/schemas/ProductDetailResource"
                     },
                     "target_price": {
                         "type": "string"
@@ -1029,7 +1238,6 @@
                 },
                 "required": [
                     "id",
-                    "product_variant",
                     "target_price",
                     "is_active",
                     "is_triggered",
@@ -1038,15 +1246,6 @@
                     "updated_at"
                 ],
                 "title": "PriceAlertResource"
-            },
-            "ProductCondition": {
-                "type": "string",
-                "enum": [
-                    "new",
-                    "used",
-                    "refurbished"
-                ],
-                "title": "ProductCondition"
             },
             "ProductDetailResource": {
                 "type": "object",
@@ -1098,12 +1297,6 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/ProductImageResource"
-                        }
-                    },
-                    "variants": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ProductVariantResource"
                         }
                     },
                     "view_count": {
@@ -1164,71 +1357,6 @@
                 ],
                 "title": "ProductImageResource"
             },
-            "ProductPriceResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "store": {
-                        "$ref": "#/components/schemas/StoreResource"
-                    },
-                    "currency": {
-                        "$ref": "#/components/schemas/CurrencyResource"
-                    },
-                    "price": {
-                        "type": "string"
-                    },
-                    "original_price": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "is_on_sale": {
-                        "type": "string"
-                    },
-                    "discount_percentage": {
-                        "type": "string"
-                    },
-                    "stock_status": {
-                        "$ref": "#/components/schemas/StockStatus"
-                    },
-                    "condition": {
-                        "$ref": "#/components/schemas/ProductCondition"
-                    },
-                    "product_url": {
-                        "type": "string"
-                    },
-                    "is_available": {
-                        "type": "boolean"
-                    },
-                    "last_checked_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "is_stale": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "id",
-                    "price",
-                    "original_price",
-                    "is_on_sale",
-                    "discount_percentage",
-                    "stock_status",
-                    "condition",
-                    "product_url",
-                    "is_available",
-                    "last_checked_at",
-                    "is_stale"
-                ],
-                "title": "ProductPriceResource"
-            },
             "ProductResource": {
                 "type": "object",
                 "properties": {
@@ -1271,6 +1399,13 @@
                     "highest_price": {
                         "type": "number"
                     },
+                    "specifications": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
                     "store_count": {
                         "type": "number"
                     },
@@ -1294,45 +1429,12 @@
                     "image",
                     "lowest_price",
                     "highest_price",
+                    "specifications",
                     "store_count",
                     "view_count",
                     "created_at"
                 ],
                 "title": "ProductResource"
-            },
-            "ProductVariantResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "sku": {
-                        "type": "string"
-                    },
-                    "attributes": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {}
-                    },
-                    "prices": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/ProductPriceResource"
-                        }
-                    }
-                },
-                "required": [
-                    "id",
-                    "name",
-                    "sku",
-                    "attributes"
-                ],
-                "title": "ProductVariantResource"
             },
             "RegisterRequest": {
                 "type": "object",
@@ -1392,47 +1494,6 @@
                     "users_count"
                 ],
                 "title": "StatisticsResource"
-            },
-            "StockStatus": {
-                "type": "string",
-                "enum": [
-                    "in_stock",
-                    "out_of_stock",
-                    "limited_stock",
-                    "unknown"
-                ],
-                "title": "StockStatus"
-            },
-            "StoreResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "slug": {
-                        "type": "string"
-                    },
-                    "logo_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "website_url": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "id",
-                    "name",
-                    "slug",
-                    "logo_url",
-                    "website_url"
-                ],
-                "title": "StoreResource"
             },
             "User": {
                 "type": "object",

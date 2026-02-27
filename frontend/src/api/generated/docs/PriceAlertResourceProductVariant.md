@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **number** |  | [default to undefined]
+**id** | **string** |  | [default to undefined]
 **name** | **string** |  | [default to undefined]
 **product** | [**PriceAlertResourceProductVariantProduct**](PriceAlertResourceProductVariantProduct.md) |  | [default to undefined]
 

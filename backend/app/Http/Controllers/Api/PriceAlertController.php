@@ -16,7 +16,7 @@ class PriceAlertController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $alerts = PriceAlert::with(['productVariant.product', 'productVariant.prices.store'])
+        $alerts = PriceAlert::with(['product', 'product.prices.store'])
             ->forUser($request->user()->id)
             ->latest()
             ->get();
@@ -30,25 +30,25 @@ class PriceAlertController extends Controller
     public function store(Request $request): PriceAlertResource|JsonResponse
     {
         $request->validate([
-            'product_variant_id' => 'required|exists:product_variants,id',
+            'product_id' => 'required|exists:products,id',
             'target_price' => 'required|numeric|min:0',
         ]);
 
-        // Check if alert already exists for this variant
+        // Check if alert already exists for this product
         $exists = PriceAlert::forUser($request->user()->id)
-            ->where('product_variant_id', $request->product_variant_id)
+            ->where('product_id', $request->product_id)
             ->active()
             ->exists();
 
         if ($exists) {
             return response()->json([
-                'message' => 'Price alert already exists for this product variant',
+                'message' => 'Price alert already exists for this product',
             ], 422);
         }
 
         $alert = PriceAlert::create([
             'user_id' => $request->user()->id,
-            'product_variant_id' => $request->product_variant_id,
+            'product_id' => $request->product_id,
             'target_price' => $request->target_price,
             'is_active' => true,
         ]);

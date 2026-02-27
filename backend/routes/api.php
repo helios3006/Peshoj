@@ -15,6 +15,7 @@ Route::get('/categories/{slug}', [CategoryController::class, 'show']);
 Route::get('/categories/{slug}/products/popular', [ProductController::class, 'popularByCategory']);
 
 Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/search', [ProductController::class, 'search']);
 Route::get('/products/trending', [ProductController::class, 'trending']);
 Route::get('/products/price-drops', [ProductController::class, 'priceDrops']);
 Route::get('/products/{slug}', [ProductController::class, 'show']);

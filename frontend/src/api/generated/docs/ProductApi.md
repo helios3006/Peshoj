@@ -7,6 +7,7 @@ All URIs are relative to *http://localhost*
 |[**productIndex**](#productindex) | **GET** /products | Get all products with filters|
 |[**productPopularByCategory**](#productpopularbycategory) | **GET** /categories/{slug}/products/popular | Get popular products by category slug|
 |[**productPriceDrops**](#productpricedrops) | **GET** /products/price-drops | Get products with recent price drops|
+|[**productSearch**](#productsearch) | **GET** /products/search | Search and filter products with Meilisearch|
 |[**productShow**](#productshow) | **GET** /products/{slug} | Get single product with all details|
 |[**productTrending**](#producttrending) | **GET** /products/trending | Get trending products (most viewed)|
 
@@ -143,6 +144,105 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** | Array of &#x60;ProductResource&#x60; |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **productSearch**
+> ProductSearch200Response productSearch()
+
+⚠️ Cannot generate request documentation: Undefined array key \"params\"
+
+### Example
+
+```typescript
+import {
+    ProductApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ProductApi(configuration);
+
+let q: string; //Search query (optional) (default to undefined)
+let brand: Array<string>; //Filter results by brand (optional) (default to undefined)
+let storage: Array<string>; //Filter results by storage (optional) (default to undefined)
+let category_id: Array<string>; //Filter results by category_id (optional) (default to undefined)
+let color: Array<string>; //Filter results by color (optional) (default to undefined)
+let ram: Array<string>; //Filter results by ram (optional) (default to undefined)
+let screen_size: Array<string>; //Filter results by screen_size (optional) (default to undefined)
+let material: Array<string>; //Filter results by material (optional) (default to undefined)
+let processor: Array<string>; //Filter results by processor (optional) (default to undefined)
+let size: Array<string>; //Filter results by size (optional) (default to undefined)
+let lowest_price: Array<string>; //Filter results by lowest_price (optional) (default to undefined)
+let is_active: Array<string>; //Filter results by is_active (optional) (default to undefined)
+let sort: Array<string>; //Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc (optional) (default to undefined)
+let price_min: number; //Minimum price filter (optional) (default to undefined)
+let price_max: number; //Maximum price filter (optional) (default to undefined)
+let page: number; //Page number for pagination (default: 1) (optional) (default to undefined)
+let per_page: number; //Number of items per page (12-48, default: 24) (optional) (default to undefined)
+
+const { status, data } = await apiInstance.productSearch(
+    q,
+    brand,
+    storage,
+    category_id,
+    color,
+    ram,
+    screen_size,
+    material,
+    processor,
+    size,
+    lowest_price,
+    is_active,
+    sort,
+    price_min,
+    price_max,
+    page,
+    per_page
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **q** | [**string**] | Search query | (optional) defaults to undefined|
+| **brand** | **Array&lt;string&gt;** | Filter results by brand | (optional) defaults to undefined|
+| **storage** | **Array&lt;string&gt;** | Filter results by storage | (optional) defaults to undefined|
+| **category_id** | **Array&lt;string&gt;** | Filter results by category_id | (optional) defaults to undefined|
+| **color** | **Array&lt;string&gt;** | Filter results by color | (optional) defaults to undefined|
+| **ram** | **Array&lt;string&gt;** | Filter results by ram | (optional) defaults to undefined|
+| **screen_size** | **Array&lt;string&gt;** | Filter results by screen_size | (optional) defaults to undefined|
+| **material** | **Array&lt;string&gt;** | Filter results by material | (optional) defaults to undefined|
+| **processor** | **Array&lt;string&gt;** | Filter results by processor | (optional) defaults to undefined|
+| **size** | **Array&lt;string&gt;** | Filter results by size | (optional) defaults to undefined|
+| **lowest_price** | **Array&lt;string&gt;** | Filter results by lowest_price | (optional) defaults to undefined|
+| **is_active** | **Array&lt;string&gt;** | Filter results by is_active | (optional) defaults to undefined|
+| **sort** | **Array&lt;string&gt;** | Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc | (optional) defaults to undefined|
+| **price_min** | [**number**] | Minimum price filter | (optional) defaults to undefined|
+| **price_max** | [**number**] | Maximum price filter | (optional) defaults to undefined|
+| **page** | [**number**] | Page number for pagination (default: 1) | (optional) defaults to undefined|
+| **per_page** | [**number**] | Number of items per page (12-48, default: 24) | (optional) defaults to undefined|
+
+
+### Return type
+
+**ProductSearch200Response**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

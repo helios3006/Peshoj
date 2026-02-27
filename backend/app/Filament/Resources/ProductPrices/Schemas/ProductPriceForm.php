@@ -16,8 +16,8 @@ class ProductPriceForm
     {
         return $schema
             ->components([
-                Select::make('product_variant_id')
-                    ->relationship('productVariant', 'name')
+                Select::make('product_id')
+                    ->relationship('product', 'name')
                     ->required(),
                 Select::make('store_id')
                     ->relationship('store', 'name')

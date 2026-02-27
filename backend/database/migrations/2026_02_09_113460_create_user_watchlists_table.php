@@ -15,11 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('product_id')->constrained()->onDelete('cascade');
-            $table->foreignId('product_variant_id')->nullable()->constrained()->onDelete('cascade');
             $table->timestamps();
-            
+
             // User can't add same product twice
-            $table->unique(['user_id', 'product_id', 'product_variant_id']);
+            $table->unique(['user_id', 'product_id']);
             $table->index('user_id');
         });
     }

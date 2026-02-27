@@ -107,12 +107,13 @@ export function HorizontalProductScroll({
         className="flex gap-4 overflow-x-auto scrollbar-hide pb-4 scroll-smooth"
       >
         {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            {...product}
-            showViewCount={showViewCount}
-            showDiscount={showDiscount}
-          />
+          <div key={product.id} className="w-72 shrink-0">
+            <ProductCard
+              {...product}
+              showViewCount={showViewCount}
+              showDiscount={showDiscount}
+            />
+          </div>
         ))}
       </div>
     </div>

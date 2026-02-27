@@ -18,7 +18,7 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $allPrices = $this->variants->flatMap->prices->where('is_available', true);
+        $allPrices = $this->prices;
         $lowestPrice = (float) $allPrices->min('price');
         $highestPrice =  (float) $allPrices->max('price');
         $storeCount = (float) $allPrices->unique('store_id')->count();
@@ -35,6 +35,7 @@ class ProductResource extends JsonResource
             'image' => $this->thumbnail_url,
             'lowest_price' => $lowestPrice,
             'highest_price' => $highestPrice,
+            'specifications' => $this->specifications,
             'store_count' => $storeCount,
             'view_count' => $this->view_count,
             'created_at' => $this->created_at,
