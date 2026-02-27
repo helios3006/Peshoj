@@ -15,49 +15,60 @@ use Illuminate\Support\Str;
 class MeilisearchFacetsExtension extends OperationExtension
 {
     public function handle(Operation $operation, RouteInfo $routeInfo)
-    {
-        $method = $routeInfo->methodName();
-        // Only target the search method in your ProductController
-        if (!Str::contains($routeInfo->className(), 'ProductController') || $method !== 'search') {
-            return;
-        }
+{
+    $method = $routeInfo->methodName();
+    if (!Str::contains($routeInfo->className(), 'ProductController') || $method !== 'search') {
+        return;
+    }
 
-        // 1. Get the facets from your config
-        $facetAttributes = config('scout.meilisearch.index-settings.products.filterableAttributes', []);
+    // 1. Get attributes from config
+    $settings = config('scout.meilisearch.index-settings.products', []);
+    $facetAttributes = $settings['filterableAttributes'] ?? [];
+    $sortableAttributes = $settings['sortableAttributes'] ?? [];
 
-        // 2. Add the main search and category parameters
+    // 2. Existing Search Parameter
+    $operation->addParameters([
+        Parameter::make('q', 'query')
+            ->description('Search query')
+            ->setSchema(Schema::fromType(new StringType())),
+    ]);
+
+    // 3. Add Filterable Facets (Your existing loop)
+    foreach ($facetAttributes as $facet) {
+        $arrayType = new ArrayType();
+        $arrayType->setItems(new StringType());
+
         $operation->addParameters([
-            Parameter::make('q', 'query')
-                ->description('Search query')
-                ->setSchema(Schema::fromType(new StringType())),
-        ]);
-
-         // 3. Add a query parameter for each facet
-        foreach ($facetAttributes as $facet) {
-            // 1. Define the Schema (Array of Strings)
-            $arrayType = new ArrayType();
-            $arrayType->setItems(new StringType());
-
-            // 2. Instantiate using the constructor or ::make()
-            $parameter = Parameter::make($facet, 'query')
+            Parameter::make($facet, 'query')
                 ->description("Filter results by $facet")
-                ->setSchema(Schema::fromType($arrayType));
-
-            // Optional: for array params in URLs, 'explode' is usually true by default in OpenAPI 3
-            // which results in brand[]=A&brand[]=B
-            $parameter->setExplode(true);
-
-            $operation->addParameters([$parameter]);
-        }
-
-        // 4. Add Price Range Parameters
-        $operation->addParameters([
-            Parameter::make('price_min', 'query')
-                ->description('Minimum price filter')
-                ->setSchema(Schema::fromType(new NumberType())),
-            Parameter::make('price_max', 'query')
-                ->description('Maximum price filter')
-                ->setSchema(Schema::fromType(new NumberType())),
+                ->setSchema(Schema::fromType($arrayType))
+                ->setExplode(true)
         ]);
     }
+
+    // 4. NEW: Add Sortable Attributes
+    if (!empty($sortableAttributes)) {
+        $sortDescription = "Sort results. Available fields: " . implode(', ', $sortableAttributes) . ". Example: price:asc";
+
+        $sortType = new ArrayType();
+        $sortType->setItems(new StringType());
+
+        $operation->addParameters([
+            Parameter::make('sort', 'query')
+                ->description($sortDescription)
+                ->setSchema(Schema::fromType($sortType))
+                ->setExplode(true)
+        ]);
+    }
+
+    // 5. Existing Price Range Parameters
+    $operation->addParameters([
+        Parameter::make('price_min', 'query')
+            ->description('Minimum price filter')
+            ->setSchema(Schema::fromType(new NumberType())),
+        Parameter::make('price_max', 'query')
+            ->description('Maximum price filter')
+            ->setSchema(Schema::fromType(new NumberType())),
+    ]);
+}
 }

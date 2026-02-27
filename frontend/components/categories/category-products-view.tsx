@@ -15,9 +15,16 @@ import {
 } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Search } from 'lucide-react'
+import { Search, SlidersHorizontal } from 'lucide-react'
 import { SafeSection } from '@/app/safe-section'
 import { ProductApiProductSearchRequest } from '@/src/api/generated'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
 
 interface CategoryProductsViewProps {
   categorySlug: string
@@ -40,7 +47,7 @@ function ProductsGrid({
     const params: ProductApiProductSearchRequest = {
       q: searchParams.get('q') || undefined,
       category_id: [String(categoryId)],
-      // sort: (searchParams.get('sort') as ProductApiProductSearchRequest['sort']) || 'popular',
+      sort: [searchParams.get('sort') || 'popular'],
       brand: searchParams.getAll('brand'),
       storage: searchParams.getAll('storage'),
       color: searchParams.getAll('color'),
@@ -65,6 +72,7 @@ function ProductsGrid({
     searchParams.get('q') || '',
   )
   const [filterSearchQuery, setFilterSearchQuery] = useState('')
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   const updateURL = (
     updates: Record<string, unknown> | string,
@@ -127,7 +135,7 @@ function ProductsGrid({
 
   return (
     <div className="flex gap-8">
-      {/* Filter Sidebar */}
+      {/* Filter Sidebar - Desktop */}
       <div className="hidden w-80 flex-shrink-0 lg:block">
         <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
           <ProductFilterPanel
@@ -140,6 +148,27 @@ function ProductsGrid({
           />
         </div>
       </div>
+
+      {/* Filter Sheet - Mobile */}
+      <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+        <SheetContent side="bottom" className="h-[85vh] overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle>Filters</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4">
+            <ProductFilterPanel
+              filters={filterOptions}
+              facets={facets}
+              selectedFilters={selectedFilters}
+              onFilterChange={(filters, value) => {
+                updateURL(filters, value)
+              }}
+              searchQuery={filterSearchQuery}
+              onSearchChange={setFilterSearchQuery}
+            />
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Products Grid */}
       <div className="flex-1">
@@ -163,7 +192,7 @@ function ProductsGrid({
         </div>
 
         {/* Header with count and sort */}
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-semibold text-foreground">
               {searchResults.products?.length > 0
@@ -182,29 +211,45 @@ function ProductsGrid({
             )}
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-muted-foreground">Sort by</span>
-            <Select
-              value={currentSort}
-              onValueChange={(v) => updateURL('sort', v)}
+          <div className="flex items-center gap-2">
+            {/* Mobile Filter Button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setMobileFiltersOpen(true)}
+              className="lg:hidden"
             >
-              <SelectTrigger className="w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="popular">Popularity</SelectItem>
-                <SelectItem value="price_asc">Price: Low to High</SelectItem>
-                <SelectItem value="price_desc">Price: High to Low</SelectItem>
-                <SelectItem value="newest">Newest</SelectItem>
-                <SelectItem value="name">Name</SelectItem>
-              </SelectContent>
-            </Select>
+              <SlidersHorizontal className="mr-2 h-4 w-4" />
+              Filters
+            </Button>
+
+            <div className="flex items-center gap-2">
+              <span className="hidden text-sm text-muted-foreground sm:inline">
+                Sort by
+              </span>
+              <Select
+                value={currentSort}
+                onValueChange={(v) => updateURL('sort', v)}
+              >
+                <SelectTrigger className="w-full sm:w-48">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="popular">Popularity</SelectItem>
+                  <SelectItem value="price_asc">Price: Low to High</SelectItem>
+                  <SelectItem value="price_desc">Price: High to Low</SelectItem>
+                  <SelectItem value="newest">Newest</SelectItem>
+                  <SelectItem value="name_asc">Name: A to Z</SelectItem>
+                  <SelectItem value="name_desc">Name: Z to A</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
 
         {/* Product Grid */}
         {searchResults.products && searchResults.products.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
             {searchResults.products.map((product) => (
               <ProductCard key={product.id} {...product} />
             ))}

@@ -218,7 +218,8 @@ class Product extends Model
         'name' => $this->name,
         'category_id' => (int) $this->category_id,
         'brand' => $this->brand,
-        'lowest_price' => (float) $this->lowest_price,
+        // Use a very high number for products without prices so they sort to the end
+        'lowest_price' => $this->lowest_price !== null ? (float) $this->lowest_price : 9999999.99,
         'is_active' => (bool) $this->is_active,
         'view_count' => (int) $this->view_count,
         'created_at' => $this->created_at->timestamp,

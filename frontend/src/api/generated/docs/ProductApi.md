@@ -175,6 +175,7 @@ let processor: Array<string>; //Filter results by processor (optional) (default 
 let size: Array<string>; //Filter results by size (optional) (default to undefined)
 let lowest_price: Array<string>; //Filter results by lowest_price (optional) (default to undefined)
 let is_active: Array<string>; //Filter results by is_active (optional) (default to undefined)
+let sort: Array<string>; //Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc (optional) (default to undefined)
 let price_min: number; //Minimum price filter (optional) (default to undefined)
 let price_max: number; //Maximum price filter (optional) (default to undefined)
 
@@ -191,6 +192,7 @@ const { status, data } = await apiInstance.productSearch(
     size,
     lowest_price,
     is_active,
+    sort,
     price_min,
     price_max
 );
@@ -212,6 +214,7 @@ const { status, data } = await apiInstance.productSearch(
 | **size** | **Array&lt;string&gt;** | Filter results by size | (optional) defaults to undefined|
 | **lowest_price** | **Array&lt;string&gt;** | Filter results by lowest_price | (optional) defaults to undefined|
 | **is_active** | **Array&lt;string&gt;** | Filter results by is_active | (optional) defaults to undefined|
+| **sort** | **Array&lt;string&gt;** | Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc | (optional) defaults to undefined|
 | **price_min** | [**number**] | Minimum price filter | (optional) defaults to undefined|
 | **price_max** | [**number**] | Maximum price filter | (optional) defaults to undefined|
 

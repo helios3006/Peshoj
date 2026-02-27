@@ -9,12 +9,16 @@ interface SubcategoryCardProps {
 
 export function SubcategoryCard({ subcategory }: SubcategoryCardProps) {
   const childrenCount = subcategory.children?.length || 0
+  const hasChildren = childrenCount > 0
+  const linkHref = hasChildren
+    ? `/categories/${subcategory.slug}`
+    : `/categories/${subcategory.slug}/products`
 
   return (
     <Card className="w-full max-w-full overflow-hidden hover:shadow-md transition-shadow border-border/50 dark:border-border bg-card dark:bg-card">
       <CardContent className="p-0">
         {/* Category Image */}
-        <Link href={`/categories/${subcategory.slug}`}>
+        <Link href={linkHref}>
           <div className="relative w-full aspect-video bg-gray-50 dark:bg-gray-900/50 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors overflow-hidden">
             {subcategory.image ? (
               <Image
@@ -34,7 +38,7 @@ export function SubcategoryCard({ subcategory }: SubcategoryCardProps) {
         <div className="p-6">
           <h3 className="font-semibold text-lg mb-4">
             <Link
-              href={`/categories/${subcategory.slug}`}
+              href={linkHref}
               className="hover:text-primary transition-colors"
             >
               {subcategory.name}
@@ -44,16 +48,23 @@ export function SubcategoryCard({ subcategory }: SubcategoryCardProps) {
           {/* Subcategory Links */}
           {subcategory.children && subcategory.children.length > 0 && (
             <ul className="space-y-2.5 mb-4">
-              {subcategory.children.slice(0, 5).map((child) => (
-                <li key={child.id}>
-                  <Link
-                    href={`/categories/${child.slug}`}
-                    className="text-sm text-foreground hover:text-primary hover:underline transition-colors"
-                  >
-                    {child.name}
-                  </Link>
-                </li>
-              ))}
+              {subcategory.children.slice(0, 5).map((child) => {
+                const childHasChildren = (child.children?.length || 0) > 0
+                const childLinkHref = childHasChildren
+                  ? `/categories/${child.slug}`
+                  : `/categories/${child.slug}/products`
+
+                return (
+                  <li key={child.id}>
+                    <Link
+                      href={childLinkHref}
+                      className="text-sm text-foreground hover:text-primary hover:underline transition-colors"
+                    >
+                      {child.name}
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           )}
 

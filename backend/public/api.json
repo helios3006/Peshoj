@@ -712,6 +712,18 @@
                         "explode": true
                     },
                     {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "explode": true
+                    },
+                    {
                         "name": "price_min",
                         "in": "query",
                         "description": "Minimum price filter",

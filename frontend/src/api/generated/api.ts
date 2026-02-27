@@ -1090,12 +1090,13 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
          * @param {Array<string>} [size] Filter results by size
          * @param {Array<string>} [lowest_price] Filter results by lowest_price
          * @param {Array<string>} [is_active] Filter results by is_active
+         * @param {Array<string>} [sort] Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc
          * @param {number} [price_min] Minimum price filter
          * @param {number} [price_max] Maximum price filter
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productSearch: async (q?: string, brand?: Array<string>, storage?: Array<string>, category_id?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, lowest_price?: Array<string>, is_active?: Array<string>, price_min?: number, price_max?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        productSearch: async (q?: string, brand?: Array<string>, storage?: Array<string>, category_id?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, lowest_price?: Array<string>, is_active?: Array<string>, sort?: Array<string>, price_min?: number, price_max?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/products/search`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1154,6 +1155,10 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
 
             if (is_active) {
                 localVarQueryParameter['is_active'] = is_active;
+            }
+
+            if (sort) {
+                localVarQueryParameter['sort'] = sort;
             }
 
             if (price_min !== undefined) {
@@ -1300,13 +1305,14 @@ export const ProductApiFp = function(configuration?: Configuration) {
          * @param {Array<string>} [size] Filter results by size
          * @param {Array<string>} [lowest_price] Filter results by lowest_price
          * @param {Array<string>} [is_active] Filter results by is_active
+         * @param {Array<string>} [sort] Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc
          * @param {number} [price_min] Minimum price filter
          * @param {number} [price_max] Maximum price filter
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async productSearch(q?: string, brand?: Array<string>, storage?: Array<string>, category_id?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, lowest_price?: Array<string>, is_active?: Array<string>, price_min?: number, price_max?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductSearch200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.productSearch(q, brand, storage, category_id, color, ram, screen_size, material, processor, size, lowest_price, is_active, price_min, price_max, options);
+        async productSearch(q?: string, brand?: Array<string>, storage?: Array<string>, category_id?: Array<string>, color?: Array<string>, ram?: Array<string>, screen_size?: Array<string>, material?: Array<string>, processor?: Array<string>, size?: Array<string>, lowest_price?: Array<string>, is_active?: Array<string>, sort?: Array<string>, price_min?: number, price_max?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductSearch200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productSearch(q, brand, storage, category_id, color, ram, screen_size, material, processor, size, lowest_price, is_active, sort, price_min, price_max, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProductApi.productSearch']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -1381,7 +1387,7 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
          * @throws {RequiredError}
          */
         productSearch(requestParameters: ProductApiProductSearchRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ProductSearch200Response> {
-            return localVarFp.productSearch(requestParameters.q, requestParameters.brand, requestParameters.storage, requestParameters.category_id, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.lowest_price, requestParameters.is_active, requestParameters.price_min, requestParameters.price_max, options).then((request) => request(axios, basePath));
+            return localVarFp.productSearch(requestParameters.q, requestParameters.brand, requestParameters.storage, requestParameters.category_id, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.lowest_price, requestParameters.is_active, requestParameters.sort, requestParameters.price_min, requestParameters.price_max, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1477,6 +1483,11 @@ export interface ProductApiProductSearchRequest {
     readonly is_active?: Array<string>
 
     /**
+     * Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc
+     */
+    readonly sort?: Array<string>
+
+    /**
      * Minimum price filter
      */
     readonly price_min?: number
@@ -1537,7 +1548,7 @@ export class ProductApi extends BaseAPI {
      * @throws {RequiredError}
      */
     public productSearch(requestParameters: ProductApiProductSearchRequest = {}, options?: RawAxiosRequestConfig) {
-        return ProductApiFp(this.configuration).productSearch(requestParameters.q, requestParameters.brand, requestParameters.storage, requestParameters.category_id, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.lowest_price, requestParameters.is_active, requestParameters.price_min, requestParameters.price_max, options).then((request) => request(this.axios, this.basePath));
+        return ProductApiFp(this.configuration).productSearch(requestParameters.q, requestParameters.brand, requestParameters.storage, requestParameters.category_id, requestParameters.color, requestParameters.ram, requestParameters.screen_size, requestParameters.material, requestParameters.processor, requestParameters.size, requestParameters.lowest_price, requestParameters.is_active, requestParameters.sort, requestParameters.price_min, requestParameters.price_max, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

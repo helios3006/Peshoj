@@ -116,8 +116,20 @@ class ProductController extends Controller
     public function search(Request $request, MeilisearchClient $meilisearch)
     {
         $query = $request->get('q', '');
+        $sort = $request->get('sort', 'popular'); // Default to popular
         $indexName = (new Product())->searchableAs();
         $facetAttributes = config('scout.meilisearch.index-settings.products.filterableAttributes', ['brand', 'ram', 'storage', 'color']);
+
+        // Convert sort parameter to Meilisearch sort syntax
+        $sortAttribute = match($sort) {
+            'price_asc' => ['lowest_price:asc'],
+            'price_desc' => ['lowest_price:desc'],
+            'newest' => ['created_at:desc'],
+            'name_asc' => ['name:asc'],
+            'name_desc' => ['name:desc'],
+            'popular' => ['view_count:desc'],
+            default => ['view_count:desc'], // Default to popular
+        };
 
         // 1. Create a simple Proxy Class to bypass SDK fluent method limitations
         // This allows us to use 'facetStats' even if setFacetStats() doesn't exist.
@@ -138,6 +150,7 @@ class ProductController extends Controller
             'q' => $query,
             'filter' => $filterString,
             'facets' => array_merge($facetAttributes, ['lowest_price']),
+            'sort' => $sortAttribute,
             'limit' => 1000, // Get more hits to calculate accurate price range
         ]);
 
