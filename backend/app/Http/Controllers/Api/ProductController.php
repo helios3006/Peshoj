@@ -110,13 +110,19 @@ class ProductController extends Controller
     * products: \Illuminate\Http\Resources\Json\AnonymousResourceCollection<\App\Http\Resources\ProductResource>,
     * filters: array<string, array<string, int>>,
     * price_ranges: array{min: float, max: float},
-    * total: int
+    * total: int,
+    * current_page: int,
+    * per_page: int,
+    * last_page: int,
+    * has_more: bool
     * }
     */
     public function search(Request $request, MeilisearchClient $meilisearch)
     {
         $query = $request->get('q', '');
         $sort = $request->get('sort', 'popular'); // Default to popular
+        $page = max(1, (int) $request->get('page', 1));
+        $perPage = min(48, max(12, (int) $request->get('per_page', 24))); // Between 12-48, default 24
         $indexName = (new Product())->searchableAs();
         $facetAttributes = config('scout.meilisearch.index-settings.products.filterableAttributes', ['brand', 'ram', 'storage', 'color']);
 
@@ -224,7 +230,7 @@ class ProductController extends Controller
             'max' => $categoryPrices->max() ?? 0,
         ];
 
-        // 7. Hydrate Models from Database
+        // 7. Hydrate Models from Database with Pagination
         $ids = collect($mainResults['hits'])->pluck('id')->values()->all();
 
         if (empty($ids)) {
@@ -233,22 +239,46 @@ class ProductController extends Controller
                 'filters' => $facetDistributions,
                 'price_ranges' => $priceRanges,
                 'total' => 0,
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'last_page' => 1,
+                'has_more' => false,
             ]);
         }
 
-        // Only take the first 24 for display
-        $displayIds = array_slice($ids, 0, 24);
+        $total = count($ids);
+        $offset = ($page - 1) * $perPage;
+        $displayIds = array_slice($ids, $offset, $perPage);
+
+        if (empty($displayIds)) {
+            return response()->json([
+                'products' => [],
+                'filters' => $facetDistributions,
+                'price_ranges' => $priceRanges,
+                'total' => $total,
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'last_page' => (int) ceil($total / $perPage),
+                'has_more' => false,
+            ]);
+        }
 
         $products = Product::with(['category', 'prices'])
             ->whereIn('id', $displayIds)
             ->orderByRaw("FIELD(id, " . implode(',', $displayIds) . ")")
             ->get();
 
+        $lastPage = (int) ceil($total / $perPage);
+
         return response()->json([
             'products' => ProductResource::collection($products),
             'filters' => $facetDistributions,
             'price_ranges' => $priceRanges,
-            'total' => $mainResults['estimatedTotalHits'],
+            'total' => $total,
+            'current_page' => $page,
+            'per_page' => $perPage,
+            'last_page' => $lastPage,
+            'has_more' => $page < $lastPage,
         ]);
     }
 

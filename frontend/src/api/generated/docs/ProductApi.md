@@ -178,6 +178,8 @@ let is_active: Array<string>; //Filter results by is_active (optional) (default 
 let sort: Array<string>; //Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc (optional) (default to undefined)
 let price_min: number; //Minimum price filter (optional) (default to undefined)
 let price_max: number; //Maximum price filter (optional) (default to undefined)
+let page: number; //Page number for pagination (default: 1) (optional) (default to undefined)
+let per_page: number; //Number of items per page (12-48, default: 24) (optional) (default to undefined)
 
 const { status, data } = await apiInstance.productSearch(
     q,
@@ -194,7 +196,9 @@ const { status, data } = await apiInstance.productSearch(
     is_active,
     sort,
     price_min,
-    price_max
+    price_max,
+    page,
+    per_page
 );
 ```
 
@@ -217,6 +221,8 @@ const { status, data } = await apiInstance.productSearch(
 | **sort** | **Array&lt;string&gt;** | Sort results. Available fields: lowest_price, view_count, created_at, name. Example: price:asc | (optional) defaults to undefined|
 | **price_min** | [**number**] | Minimum price filter | (optional) defaults to undefined|
 | **price_max** | [**number**] | Maximum price filter | (optional) defaults to undefined|
+| **page** | [**number**] | Page number for pagination (default: 1) | (optional) defaults to undefined|
+| **per_page** | [**number**] | Number of items per page (12-48, default: 24) | (optional) defaults to undefined|
 
 
 ### Return type

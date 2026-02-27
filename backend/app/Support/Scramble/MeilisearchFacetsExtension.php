@@ -70,5 +70,15 @@ class MeilisearchFacetsExtension extends OperationExtension
             ->description('Maximum price filter')
             ->setSchema(Schema::fromType(new NumberType())),
     ]);
+
+    // 6. Pagination Parameters
+    $operation->addParameters([
+        Parameter::make('page', 'query')
+            ->description('Page number for pagination (default: 1)')
+            ->setSchema(Schema::fromType(new NumberType())),
+        Parameter::make('per_page', 'query')
+            ->description('Number of items per page (12-48, default: 24)')
+            ->setSchema(Schema::fromType(new NumberType())),
+    ]);
 }
 }

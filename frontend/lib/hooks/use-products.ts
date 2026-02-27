@@ -1,4 +1,9 @@
-import { useQuery, queryOptions, useSuspenseQuery } from '@tanstack/react-query'
+import {
+  useQuery,
+  queryOptions,
+  useSuspenseQuery,
+  useInfiniteQuery,
+} from '@tanstack/react-query'
 import { productsApi } from '@/src/api/client'
 import { ProductApiProductSearchRequest } from '@/src/api/generated'
 
@@ -118,9 +123,7 @@ export const productSearchQueryOptions = (
 
       // Build query params
       const queryParams = new URLSearchParams()
-      if (params.query) queryParams.append('query', params.query)
-      console.log({ queryParams })
-
+      if (params.q) queryParams.append('query', params.q)
       const response = await productsApi.productSearch({
         ...params,
         // sort: params.sort,
@@ -133,4 +136,30 @@ export const productSearchQueryOptions = (
 
 export function useProductSearch(params: ProductApiProductSearchRequest) {
   return useSuspenseQuery(productSearchQueryOptions(params))
+}
+
+// Infinite scroll version for product search
+export function useProductSearchInfinite(
+  params: Omit<ProductApiProductSearchRequest, 'page'>,
+) {
+  return useInfiniteQuery({
+    queryKey: [...productKeys.all, 'search-infinite', params] as const,
+    queryFn: async ({ pageParam = 1 }) => {
+      const response = await productsApi.productSearch({
+        ...params,
+        page: pageParam,
+        per_page: params.per_page || 24,
+      })
+      return response.data
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      // Return next page number if there are more pages
+      if (lastPage.has_more && lastPage.current_page) {
+        return lastPage.current_page + 1
+      }
+      return undefined
+    },
+    staleTime: 1 * 60 * 1000, // 1 minute
+  })
 }
