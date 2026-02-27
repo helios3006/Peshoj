@@ -28,6 +28,7 @@ class ProductDetailResource extends JsonResource
             'specifications' => $this->specifications,
             'category' => new CategoryResource($this->whenLoaded('category')),
             'images' => ProductImageResource::collection($this->whenLoaded('images')),
+            'prices' => ProductPriceResource::collection($this->whenLoaded('prices')),
             'view_count' => $this->view_count,
         ];
     }
