@@ -85,6 +85,8 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
 
       {/* Specifications */}
       {product.specifications &&
+        typeof product.specifications === 'object' &&
+        !Array.isArray(product.specifications) &&
         Object.keys(product.specifications).length > 0 && (
           <ProductSpecifications specifications={product.specifications} />
         )}
