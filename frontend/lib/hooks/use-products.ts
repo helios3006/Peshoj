@@ -2,7 +2,7 @@ import {
   useQuery,
   queryOptions,
   useSuspenseQuery,
-  useInfiniteQuery,
+  useSuspenseInfiniteQuery,
 } from '@tanstack/react-query'
 import { productsApi } from '@/src/api/client'
 import { ProductApiProductSearchRequest } from '@/src/api/generated'
@@ -142,7 +142,7 @@ export function useProductSearch(params: ProductApiProductSearchRequest) {
 export function useProductSearchInfinite(
   params: Omit<ProductApiProductSearchRequest, 'page'>,
 ) {
-  return useInfiniteQuery({
+  return useSuspenseInfiniteQuery({
     queryKey: [...productKeys.all, 'search-infinite', params] as const,
     queryFn: async ({ pageParam = 1 }) => {
       const response = await productsApi.productSearch({
