@@ -1,11 +1,11 @@
 'use client'
 
-import { Suspense, useState, useEffect } from 'react'
+import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { ProductFilterPanel } from '@/components/products/product-filter-panel'
 import { ProductCard } from '@/components/product-card'
-import { useProductSearchInfinite } from '@/lib/hooks/use-products'
+import { useProductSearch } from '@/lib/hooks/use-products'
 import {
   Select,
   SelectContent,
@@ -15,16 +15,9 @@ import {
 } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Search, SlidersHorizontal, Loader2, ArrowUp } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { SafeSection } from '@/app/safe-section'
 import { ProductApiProductSearchRequest } from '@/src/api/generated'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
 
 interface CategoryProductsViewProps {
   categorySlug: string
@@ -43,14 +36,11 @@ function ProductsGrid({
   const searchParams = useSearchParams()
 
   // Build search params from URL
-  const buildSearchParams = (): Omit<
-    ProductApiProductSearchRequest,
-    'page'
-  > => {
-    const params: Omit<ProductApiProductSearchRequest, 'page'> = {
+  const buildSearchParams = (): ProductApiProductSearchRequest => {
+    const params: ProductApiProductSearchRequest = {
       q: searchParams.get('q') || undefined,
       category_id: [String(categoryId)],
-      sort: [searchParams.get('sort') || 'popular'],
+      // sort: (searchParams.get('sort') as ProductApiProductSearchRequest['sort']) || 'popular',
       brand: searchParams.getAll('brand'),
       storage: searchParams.getAll('storage'),
       color: searchParams.getAll('color'),
@@ -63,47 +53,18 @@ function ProductsGrid({
       price_max: searchParams.get('price_max')
         ? Number(searchParams.get('price_max'))
         : undefined,
-      per_page: 24,
+      // per_page: 24,
     }
 
     return params
   }
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useProductSearchInfinite(buildSearchParams())
-
-  // Flatten all products from all pages
-  const allProducts = data?.pages.flatMap((page) => page.products || []) || []
-
-  // Use first page for filters and metadata
-  const firstPage = data?.pages[0]
-  const searchResults = {
-    products: allProducts,
-    filters: firstPage?.filters || {},
-    price_ranges: firstPage?.price_ranges || { min: 0, max: 0 },
-    total: firstPage?.total || 0,
-  }
+  const { data: searchResults } = useProductSearch(buildSearchParams())
 
   const [localSearchQuery, setLocalSearchQuery] = useState(
     searchParams.get('q') || '',
   )
   const [filterSearchQuery, setFilterSearchQuery] = useState('')
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
-  const [showScrollTop, setShowScrollTop] = useState(false)
-
-  // Track scroll position for "scroll to top" button
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 400)
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
 
   const updateURL = (
     updates: Record<string, unknown> | string,
@@ -166,40 +127,17 @@ function ProductsGrid({
 
   return (
     <div className="flex gap-8">
-      {/* Filter Sidebar - Desktop */}
+      {/* Filter Sidebar */}
       <div className="hidden w-80 flex-shrink-0 lg:block">
-        <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
-          <ProductFilterPanel
-            filters={filterOptions}
-            facets={facets}
-            selectedFilters={selectedFilters}
-            onFilterChange={updateURL}
-            searchQuery={filterSearchQuery}
-            onSearchChange={setFilterSearchQuery}
-          />
-        </div>
+        <ProductFilterPanel
+          filters={filterOptions}
+          facets={facets}
+          selectedFilters={selectedFilters}
+          onFilterChange={updateURL}
+          searchQuery={filterSearchQuery}
+          onSearchChange={setFilterSearchQuery}
+        />
       </div>
-
-      {/* Filter Sheet - Mobile */}
-      <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-        <SheetContent side="bottom" className="h-[85vh] overflow-y-auto">
-          <SheetHeader>
-            <SheetTitle>Filters</SheetTitle>
-          </SheetHeader>
-          <div className="mt-4">
-            <ProductFilterPanel
-              filters={filterOptions}
-              facets={facets}
-              selectedFilters={selectedFilters}
-              onFilterChange={(filters, value) => {
-                updateURL(filters, value)
-              }}
-              searchQuery={filterSearchQuery}
-              onSearchChange={setFilterSearchQuery}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
 
       {/* Products Grid */}
       <div className="flex-1">
@@ -223,7 +161,7 @@ function ProductsGrid({
         </div>
 
         {/* Header with count and sort */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-semibold text-foreground">
               {searchResults.products?.length > 0
@@ -242,77 +180,33 @@ function ProductsGrid({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Mobile Filter Button */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden"
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-muted-foreground">Sort by</span>
+            <Select
+              value={currentSort}
+              onValueChange={(v) => updateURL('sort', v)}
             >
-              <SlidersHorizontal className="mr-2 h-4 w-4" />
-              Filters
-            </Button>
-
-            <div className="flex items-center gap-2">
-              <span className="hidden text-sm text-muted-foreground sm:inline">
-                Sort by
-              </span>
-              <Select
-                value={currentSort}
-                onValueChange={(v) => updateURL('sort', v)}
-              >
-                <SelectTrigger className="w-full sm:w-48">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="popular">Popularity</SelectItem>
-                  <SelectItem value="price_asc">Price: Low to High</SelectItem>
-                  <SelectItem value="price_desc">Price: High to Low</SelectItem>
-                  <SelectItem value="newest">Newest</SelectItem>
-                  <SelectItem value="name_asc">Name: A to Z</SelectItem>
-                  <SelectItem value="name_desc">Name: Z to A</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="popular">Popularity</SelectItem>
+                <SelectItem value="price_asc">Price: Low to High</SelectItem>
+                <SelectItem value="price_desc">Price: High to Low</SelectItem>
+                <SelectItem value="newest">Newest</SelectItem>
+                <SelectItem value="name">Name</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
         {/* Product Grid */}
         {searchResults.products && searchResults.products.length > 0 ? (
-          <>
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
-              {searchResults.products.map((product) => (
-                <ProductCard key={product.id} {...product} />
-              ))}
-            </div>
-
-            {/* Load more section */}
-            {hasNextPage && (
-              <div className="mt-12 flex flex-col items-center gap-4">
-                <p className="text-sm text-muted-foreground">
-                  You&apos;ve viewed {allProducts.length} out of{' '}
-                  {searchResults.total} products
-                </p>
-                <Button
-                  onClick={() => fetchNextPage()}
-                  disabled={isFetchingNextPage}
-                  variant="outline"
-                  size="lg"
-                  className="min-w-[200px]"
-                >
-                  {isFetchingNextPage ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Loading...
-                    </>
-                  ) : (
-                    'Show more'
-                  )}
-                </Button>
-              </div>
-            )}
-          </>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {searchResults.products.map((product) => (
+              <ProductCard key={product.id} {...product} />
+            ))}
+          </div>
         ) : (
           <div className="flex min-h-[400px] items-center justify-center rounded-lg border-2 border-dashed border-border">
             <div className="text-center">
@@ -324,18 +218,6 @@ function ProductsGrid({
               </p>
             </div>
           </div>
-        )}
-
-        {/* Scroll to top button */}
-        {showScrollTop && (
-          <Button
-            onClick={scrollToTop}
-            size="icon"
-            className="fixed bottom-8 right-8 z-50 h-12 w-12 rounded-full shadow-lg"
-            aria-label="Scroll to top"
-          >
-            <ArrowUp className="h-5 w-5" />
-          </Button>
         )}
 
         {/* Pagination info (removed since meta not available yet) */}

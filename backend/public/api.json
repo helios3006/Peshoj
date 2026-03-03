@@ -1170,6 +1170,30 @@
                 ],
                 "title": "CategoryResource"
             },
+            "CurrencyResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "symbol": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "symbol"
+                ],
+                "title": "CurrencyResource"
+            },
             "LoginRequest": {
                 "type": "object",
                 "properties": {
@@ -1247,6 +1271,15 @@
                 ],
                 "title": "PriceAlertResource"
             },
+            "ProductCondition": {
+                "type": "string",
+                "enum": [
+                    "new",
+                    "used",
+                    "refurbished"
+                ],
+                "title": "ProductCondition"
+            },
             "ProductDetailResource": {
                 "type": "object",
                 "properties": {
@@ -1297,6 +1330,12 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/ProductImageResource"
+                        }
+                    },
+                    "prices": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductPriceResource"
                         }
                     },
                     "view_count": {
@@ -1356,6 +1395,71 @@
                     "sort_order"
                 ],
                 "title": "ProductImageResource"
+            },
+            "ProductPriceResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "store": {
+                        "$ref": "#/components/schemas/StoreResource"
+                    },
+                    "currency": {
+                        "$ref": "#/components/schemas/CurrencyResource"
+                    },
+                    "price": {
+                        "type": "string"
+                    },
+                    "original_price": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_on_sale": {
+                        "type": "string"
+                    },
+                    "discount_percentage": {
+                        "type": "string"
+                    },
+                    "stock_status": {
+                        "$ref": "#/components/schemas/StockStatus"
+                    },
+                    "condition": {
+                        "$ref": "#/components/schemas/ProductCondition"
+                    },
+                    "product_url": {
+                        "type": "string"
+                    },
+                    "is_available": {
+                        "type": "boolean"
+                    },
+                    "last_checked_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "is_stale": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "price",
+                    "original_price",
+                    "is_on_sale",
+                    "discount_percentage",
+                    "stock_status",
+                    "condition",
+                    "product_url",
+                    "is_available",
+                    "last_checked_at",
+                    "is_stale"
+                ],
+                "title": "ProductPriceResource"
             },
             "ProductResource": {
                 "type": "object",
@@ -1494,6 +1598,47 @@
                     "users_count"
                 ],
                 "title": "StatisticsResource"
+            },
+            "StockStatus": {
+                "type": "string",
+                "enum": [
+                    "in_stock",
+                    "out_of_stock",
+                    "limited_stock",
+                    "unknown"
+                ],
+                "title": "StockStatus"
+            },
+            "StoreResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "logo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "website_url": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "logo_url",
+                    "website_url"
+                ],
+                "title": "StoreResource"
             },
             "User": {
                 "type": "object",
