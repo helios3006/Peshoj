@@ -37,12 +37,12 @@ export function CategoriesSection() {
             View all →
           </Link>
         </div>
-        <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide pb-4 justify-center">
+        <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide pb-4 md:justify-center">
           {loading
             ? [...Array(6)].map((_, i) => (
                 <div
                   key={i}
-                  className="flex-shrink-0 w-28 h-28 rounded-2xl bg-muted animate-pulse"
+                  className="shrink-0 w-28 h-28 rounded-2xl bg-muted animate-pulse"
                 />
               ))
             : categories?.map((category) => {
@@ -52,7 +52,7 @@ export function CategoriesSection() {
                   <Link
                     key={category.id}
                     href={`/categories/${category.slug}`}
-                    className="group flex-shrink-0 w-28"
+                    className="group shrink-0 w-28"
                   >
                     <div className="flex flex-col items-center gap-3 p-4 rounded-2xl transition-all duration-300 hover:scale-110">
                       <div className="w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 bg-muted/50 text-slate-700 dark:text-slate-300 group-hover:text-primary group-hover:bg-primary/10">
