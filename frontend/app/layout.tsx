@@ -4,7 +4,11 @@ import './globals.css'
 import { QueryProvider } from '@/components/providers/query-provider'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { Header, Footer } from '@/components/layout'
-import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from '@tanstack/react-query'
 import { categoriesQueryOptions } from '@/lib/hooks/use-categories'
 
 const geistSans = Geist({
@@ -21,6 +25,9 @@ export const metadata: Metadata = {
   title: 'Price Comparison',
   description: 'Compare prices across different platforms',
 }
+
+// Force dynamic rendering to prevent build-time API calls
+export const dynamic = 'force-dynamic'
 
 export default async function RootLayout({
   children,
