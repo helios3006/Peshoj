@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **message** | **string** |  | [default to undefined]
-**user** | [**User**](User.md) |  | [default to undefined]
+**user** | [**UserResource**](UserResource.md) |  | [default to undefined]
 
 ## Example
 

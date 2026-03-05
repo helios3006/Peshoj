@@ -8,6 +8,7 @@ docs/AuthApi.md
 docs/AuthLogin200Response.md
 docs/AuthLogout200Response.md
 docs/AuthRegister201Response.md
+docs/AuthUser200Response.md
 docs/CategoryApi.md
 docs/CategoryIndex200Response.md
 docs/CategoryResource.md
@@ -44,7 +45,7 @@ docs/StatisticsIndex200Response.md
 docs/StatisticsResource.md
 docs/StockStatus.md
 docs/StoreResource.md
-docs/User.md
+docs/UserResource.md
 docs/WatchlistApi.md
 docs/WatchlistDestroy200Response.md
 docs/WatchlistIndex200Response.md

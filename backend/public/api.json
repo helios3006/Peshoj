@@ -41,7 +41,7 @@
                                             ]
                                         },
                                         "user": {
-                                            "$ref": "#/components/schemas/User"
+                                            "$ref": "#/components/schemas/UserResource"
                                         }
                                     },
                                     "required": [
@@ -89,7 +89,7 @@
                                             ]
                                         },
                                         "user": {
-                                            "type": "string"
+                                            "$ref": "#/components/schemas/UserResource"
                                         }
                                     },
                                     "required": [
@@ -148,11 +148,19 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "`UserResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/User"
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
                                 }
                             }
                         }
@@ -1640,7 +1648,7 @@
                 ],
                 "title": "StoreResource"
             },
-            "User": {
+            "UserResource": {
                 "type": "object",
                 "properties": {
                     "id": {
@@ -1658,6 +1666,10 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "roles": {
+                        "type": "array",
+                        "items": {}
                     },
                     "created_at": {
                         "type": [
@@ -1679,10 +1691,11 @@
                     "name",
                     "email",
                     "email_verified_at",
+                    "roles",
                     "created_at",
                     "updated_at"
                 ],
-                "title": "User"
+                "title": "UserResource"
             },
             "WatchlistResource": {
                 "type": "object",

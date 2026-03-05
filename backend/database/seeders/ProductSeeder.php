@@ -14,10 +14,14 @@ class ProductSeeder extends Seeder
     public function run(): void
     {
         // Get category IDs
-        $smartphoneCategory = DB::table('categories')->where('slug', 'smartphones')->first()->id ?? 2;
-        $laptopCategory = DB::table('categories')->where('slug', 'laptops')->first()->id ?? 2;
-        $headphonesCategory = DB::table('categories')->where('slug', 'headphones')->first()->id ?? 2;
-        $shoesCategory = DB::table('categories')->where('slug', 'shoes')->first()->id ?? 4;
+        $smartphoneCategory = DB::table('categories')->where('slug', 'smartphones')->first()->id ?? null;
+        $laptopCategory = DB::table('categories')->where('slug', 'laptops')->first()->id ?? null;
+
+        if (! $smartphoneCategory || ! $laptopCategory) {
+            $this->command->error('Required categories not found. Please run CategorySeeder first.');
+
+            return;
+        }
 
         $this->command->info('Generating 20,000 products...');
 
@@ -95,8 +99,8 @@ class ProductSeeder extends Seeder
             $screenSize = $brandData['screen_sizes'][array_rand($brandData['screen_sizes'])];
 
             $name = "{$brand} {$model} {$storage} {$color}";
-            $slug = Str::slug($name) . '-' . Str::random(6);
-            $sku = strtoupper(substr($brand, 0, 3) . '-' . str_replace(' ', '', $model) . '-' . $storage . '-' . substr($color, 0, 3) . '-' . Str::random(4));
+            $slug = Str::slug($name).'-'.Str::random(6);
+            $sku = strtoupper(substr($brand, 0, 3).'-'.str_replace(' ', '', $model).'-'.$storage.'-'.substr($color, 0, 3).'-'.Str::random(4));
 
             $basePrice = rand($brandData['price_range'][0], $brandData['price_range'][1]);
 
@@ -111,8 +115,8 @@ class ProductSeeder extends Seeder
                 'specifications' => json_encode([
                     'screen_size' => $screenSize,
                     'processor' => $processor,
-                    'camera' => rand(12, 200) . 'MP main',
-                    'weight' => rand(150, 240) . 'g',
+                    'camera' => rand(12, 200).'MP main',
+                    'weight' => rand(150, 240).'g',
                     'storage' => $storage,
                     'ram' => $ram,
                     'color' => $color,
@@ -133,9 +137,9 @@ class ProductSeeder extends Seeder
         }
 
         // Insert remaining products
-        if (!empty($products)) {
+        if (! empty($products)) {
             $this->insertProductsWithPrices($products, $stores, $currencyId);
-            $this->command->info("  Inserted final batch (smartphones)");
+            $this->command->info('  Inserted final batch (smartphones)');
         }
     }
 
@@ -194,8 +198,8 @@ class ProductSeeder extends Seeder
             $screenSize = $brandData['screen_sizes'][array_rand($brandData['screen_sizes'])];
 
             $name = "{$brand} {$model} {$ram} {$storage} {$color}";
-            $slug = Str::slug($name) . '-' . Str::random(6);
-            $sku = strtoupper(substr($brand, 0, 3) . '-' . str_replace(' ', '', $model) . '-' . $ram . '-' . $storage . '-' . Str::random(4));
+            $slug = Str::slug($name).'-'.Str::random(6);
+            $sku = strtoupper(substr($brand, 0, 3).'-'.str_replace(' ', '', $model).'-'.$ram.'-'.$storage.'-'.Str::random(4));
 
             $basePrice = rand($brandData['price_range'][0], $brandData['price_range'][1]);
 
@@ -212,7 +216,7 @@ class ProductSeeder extends Seeder
                     'processor' => $processor,
                     'ram' => $ram,
                     'storage' => $storage,
-                    'weight' => number_format(rand(12, 25) / 10, 2) . 'kg',
+                    'weight' => number_format(rand(12, 25) / 10, 2).'kg',
                     'color' => $color,
                 ]),
                 'is_active' => true,
@@ -231,9 +235,9 @@ class ProductSeeder extends Seeder
         }
 
         // Insert remaining products
-        if (!empty($products)) {
+        if (! empty($products)) {
             $this->insertProductsWithPrices($products, $stores, $currencyId);
-            $this->command->info("  Inserted final batch (laptops)");
+            $this->command->info('  Inserted final batch (laptops)');
         }
     }
 
@@ -254,7 +258,7 @@ class ProductSeeder extends Seeder
         $prices = [];
         foreach ($products as $product) {
             $productId = $insertedProducts[$product['sku']]->id ?? null;
-            if (!$productId) {
+            if (! $productId) {
                 continue;
             }
 
@@ -295,7 +299,7 @@ class ProductSeeder extends Seeder
         }
 
         // Insert all prices in one go
-        if (!empty($prices)) {
+        if (! empty($prices)) {
             // Split into chunks to avoid hitting max query size
             foreach (array_chunk($prices, 1000) as $chunk) {
                 DB::table('product_prices')->insert($chunk);

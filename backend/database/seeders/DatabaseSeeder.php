@@ -15,22 +15,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+
+        $this->call([
+            RolesAndPermissionsSeeder::class,
+        ]);
         // Create test user
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
-        ]);
-
-        // Seed all tables in the correct order
-        $this->call([
-            CurrencySeeder::class,
-            CategorySeeder::class,
-            StoreSeeder::class,
-            ProductSeeder::class,
-            ProductPriceSeeder::class,
-            PriceHistorySeeder::class,
-            ProductImageSeeder::class,
-            RolesAndPermissionsSeeder::class,
+            'password' => bcrypt('password'),
         ]);
 
         $admin = User::factory()->create([
@@ -40,5 +33,16 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $admin->assignRole('admin');
+
+        // Seed all tables in the correct order
+        $this->call([
+            CurrencySeeder::class,
+            CategorySeeder::class,
+            StoreSeeder::class,
+            ProductSeeder::class,
+            PriceHistorySeeder::class,
+            ProductImageSeeder::class,
+        ]);
+
     }
 }

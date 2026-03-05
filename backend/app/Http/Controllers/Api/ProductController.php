@@ -328,7 +328,6 @@ class ProductController extends Controller
             return Product::with([
                 'category:id,name,slug',
                 'prices' => fn ($q) => $q->with(['store:id,name,logo_url', 'currency:id,code,symbol'])
-                    ->where('is_available', true)
                     ->orderBy('price', 'asc'),
                 'images' => fn ($q) => $q->orderBy('sort_order'),
             ])

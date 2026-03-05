@@ -195,7 +195,7 @@ class Product extends Model
      */
     public function getLowestPriceAttribute(): ?float
     {
-        return $this->prices()->where('is_available', true)->min('price');
+        return $this->prices()->min('price');
     }
 
     /**
@@ -203,7 +203,7 @@ class Product extends Model
      */
     public function getHighestPriceAttribute(): ?float
     {
-        return $this->prices()->where('is_available', true)->max('price');
+        return $this->prices()->max('price');
     }
 
     /**

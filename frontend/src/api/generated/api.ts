@@ -25,7 +25,7 @@ import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerM
 
 export interface AuthLogin200Response {
     'message': AuthLogin200ResponseMessageEnum;
-    'user': string;
+    'user': UserResource;
 }
 
 export const AuthLogin200ResponseMessageEnum = {
@@ -46,7 +46,7 @@ export type AuthLogout200ResponseMessageEnum = typeof AuthLogout200ResponseMessa
 
 export interface AuthRegister201Response {
     'message': AuthRegister201ResponseMessageEnum;
-    'user': User;
+    'user': UserResource;
 }
 
 export const AuthRegister201ResponseMessageEnum = {
@@ -55,6 +55,9 @@ export const AuthRegister201ResponseMessageEnum = {
 
 export type AuthRegister201ResponseMessageEnum = typeof AuthRegister201ResponseMessageEnum[keyof typeof AuthRegister201ResponseMessageEnum];
 
+export interface AuthUser200Response {
+    'data': UserResource;
+}
 export interface CategoryIndex200Response {
     'data': Array<CategoryResource>;
 }
@@ -292,11 +295,12 @@ export interface StoreResource {
     'logo_url': string | null;
     'website_url': string;
 }
-export interface User {
+export interface UserResource {
     'id': number;
     'name': string;
     'email': string;
     'email_verified_at': string | null;
+    'roles': Array<any>;
     'created_at': string | null;
     'updated_at': string | null;
 }
@@ -507,7 +511,7 @@ export const AuthApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async authUser(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<User>> {
+        async authUser(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthUser200Response>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.authUser(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['AuthApi.authUser']?.[localVarOperationServerIndex]?.url;
@@ -553,7 +557,7 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        authUser(options?: RawAxiosRequestConfig): AxiosPromise<User> {
+        authUser(options?: RawAxiosRequestConfig): AxiosPromise<AuthUser200Response> {
             return localVarFp.authUser(options).then((request) => request(axios, basePath));
         },
     };

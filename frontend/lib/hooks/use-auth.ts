@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { authApi } from '@/src/api/client'
-import type { LoginRequest, RegisterRequest, User } from '@/src/api/generated'
+import type {
+  LoginRequest,
+  RegisterRequest,
+  UserResource,
+} from '@/src/api/generated'
 
 // Query keys
 const authKeys = {
@@ -13,7 +17,7 @@ export function useUser() {
     queryKey: authKeys.user,
     queryFn: async () => {
       const response = await authApi.authUser()
-      return response.data
+      return response.data.data as UserResource
     },
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { User, ChevronDown, LogOut } from 'lucide-react'
+import { User, ChevronDown, LogOut, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -24,6 +24,10 @@ export function AuthButtons() {
     })
   }
 
+  const isAdmin = user?.roles?.includes('admin')
+  const backendUrl =
+    process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'
+
   if (isLoading) {
     return <div className="h-9 w-20 animate-pulse rounded-md bg-muted" />
   }
@@ -42,6 +46,21 @@ export function AuthButtons() {
           <DropdownMenuItem asChild>
             <Link href="/dashboard">Dashboard</Link>
           </DropdownMenuItem>
+          {isAdmin && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <a
+                  href={`${backendUrl}/admin`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Settings className="mr-2 h-4 w-4" />
+                  Admin Panel
+                </a>
+              </DropdownMenuItem>
+            </>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={handleLogout} className="text-destructive">
             <LogOut className="mr-2 h-4 w-4" />

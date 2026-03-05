@@ -158,7 +158,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **authUser**
-> User authUser()
+> AuthUser200Response authUser()
 
 
 ### Example
@@ -181,7 +181,7 @@ This endpoint does not have any parameters.
 
 ### Return type
 
-**User**
+**AuthUser200Response**
 
 ### Authorization
 
@@ -196,7 +196,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**200** |  |  -  |
+|**200** | &#x60;UserResource&#x60; |  -  |
 |**401** | Unauthenticated |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

@@ -152,6 +152,40 @@ class CategorySeeder extends Seeder
             'updated_at' => now(),
         ]);
 
+        $phones = DB::table('categories')->insertGetId([
+            'name' => 'Phones',
+            'slug' => 'phones',
+            'description' => 'Smartphones and mobile devices',
+            'image' => 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500',
+            'parent_id' => $electronics,
+            'order' => 7,
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Level 3 - Phones subcategories
+        DB::table('categories')->insert([
+            [
+                'name' => 'Smartphones',
+                'slug' => 'smartphones',
+                'parent_id' => $phones,
+                'order' => 1,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Feature Phones',
+                'slug' => 'feature-phones',
+                'parent_id' => $phones,
+                'order' => 2,
+                'is_active' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+
         // Level 3 - Computers subcategories
         DB::table('categories')->insert([
             [
