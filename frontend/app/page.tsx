@@ -24,6 +24,9 @@ import StatisticsSkeleton from '@/components/suspense/StatisticsSkeleton'
 import TrendingProductsSkeleton from '@/components/suspense/TrendingProductsSkeleton'
 import PriceDropsSkeleton from '@/components/suspense/PriceDropsSkeleton'
 
+// Force dynamic rendering to prevent build-time API calls
+export const dynamic = 'force-dynamic'
+
 export default async function HomePage() {
   const queryClient = new QueryClient({
     defaultOptions: {

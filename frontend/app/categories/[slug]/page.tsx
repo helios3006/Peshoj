@@ -15,6 +15,9 @@ export const metadata = {
   description: 'Browse products in this category',
 }
 
+// Force dynamic rendering to prevent build-time API calls
+export const dynamic = 'force-dynamic'
+
 interface CategoryPageProps {
   params: Promise<{
     slug: string

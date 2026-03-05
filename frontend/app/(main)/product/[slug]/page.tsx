@@ -14,6 +14,9 @@ export const metadata = {
   description: 'View detailed product information and compare prices',
 }
 
+// Force dynamic rendering to prevent build-time API calls
+export const dynamic = 'force-dynamic'
+
 interface ProductPageProps {
   params: Promise<{
     slug: string
