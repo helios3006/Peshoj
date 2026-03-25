@@ -7,7 +7,7 @@ export function Logo() {
         <span className="text-lg font-bold text-primary-foreground">P</span>
       </div>
       <span className="hidden text-xl font-bold sm:inline-block">
-        PriceFind
+        Peshoj
       </span>
     </Link>
   )

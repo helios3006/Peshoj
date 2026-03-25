@@ -33,7 +33,7 @@ export function Footer() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
                 <span className="text-lg font-bold text-primary-foreground">P</span>
               </div>
-              <span className="text-xl font-bold">PriceFind</span>
+              <span className="text-xl font-bold">Peshoj</span>
             </Link>
             <p className="text-sm text-muted-foreground">
               Find the best prices across thousands of products. Compare, save, and shop smarter.
@@ -96,7 +96,7 @@ export function Footer() {
 
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} PriceFind. All rights reserved.
+            © {new Date().getFullYear()} Peshoj. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <Link
