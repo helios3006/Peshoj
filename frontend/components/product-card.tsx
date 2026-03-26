@@ -53,7 +53,7 @@ export function ProductCard({
 
   return (
     <Link href={`/product/${slug}`} className={cn('', className)}>
-      <Card className="group h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden border-border/50 dark:border-border bg-card dark:bg-card">
+      <Card className="group h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden border-0 bg-card dark:bg-card">
         <CardContent className="relative p-0">
           {/* Discount badge */}
           {showDiscount && discount > 0 && (
@@ -81,7 +81,7 @@ export function ProductCard({
           </button>
 
           {/* Product Image */}
-          <div className="aspect-square rounded-2xl bg-gray-50 dark:bg-gray-900/50 flex items-center justify-center overflow-hidden relative">
+          <div className="aspect-square rounded-2xl bg-[rgba(102,102,153,0.05)] dark:bg-gray-900/50 flex items-center justify-center overflow-hidden relative">
             {image && image !== 'no image found' ? (
               <Image
                 src={image}
