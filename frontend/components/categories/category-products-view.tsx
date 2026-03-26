@@ -5,6 +5,10 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { ProductFilterPanel } from '@/components/products/product-filter-panel'
 import { ProductCard } from '@/components/product-card'
+import {
+  getSelectedFiltersFromURL,
+  buildSearchParamsFromURL,
+} from '@/lib/filters/filter-utils'
 import { useProductSearchInfinite } from '@/lib/hooks/use-products'
 import {
   Select,
@@ -46,24 +50,12 @@ function ProductsGrid({
     ProductApiProductSearchRequest,
     'page'
   > => {
-    const params: Omit<ProductApiProductSearchRequest, 'page'> = {
+    const params = buildSearchParamsFromURL(searchParams, undefined, {
       q: searchParams.get('q') || undefined,
       category_id: [String(categoryId)],
       sort: [searchParams.get('sort') || 'popular'],
-      brand: searchParams.getAll('brand'),
-      storage: searchParams.getAll('storage'),
-      color: searchParams.getAll('color'),
-      ram: searchParams.getAll('ram'),
-      screen_size: searchParams.getAll('screen_size'),
-      size: searchParams.getAll('size'),
-      price_min: searchParams.get('price_min')
-        ? Number(searchParams.get('price_min'))
-        : undefined,
-      price_max: searchParams.get('price_max')
-        ? Number(searchParams.get('price_max'))
-        : undefined,
       per_page: 24,
-    }
+    }) as Omit<ProductApiProductSearchRequest, 'page'>
 
     return params
   }
@@ -132,32 +124,14 @@ function ProductsGrid({
     updateURL('q', localSearchQuery)
   }
 
-  const selectedFilters = {
-    brand: searchParams.getAll('brand'),
-    storage: searchParams.getAll('storage'),
-    color: searchParams.getAll('color'),
-    ram: searchParams.getAll('ram'),
-    screen_size: searchParams.getAll('screen_size'),
-    size: searchParams.getAll('size'),
-    price_min: searchParams.get('price_min')
-      ? Number(searchParams.get('price_min'))
-      : undefined,
-    price_max: searchParams.get('price_max')
-      ? Number(searchParams.get('price_max'))
-      : undefined,
-  }
-
   // Get facets from search results meta
   const facets = searchResults?.filters
 
-  // Convert facets to filter options format
+  // Dynamically extract selected filters from URL based on facets
+  const selectedFilters = getSelectedFiltersFromURL(searchParams, facets)
+
+  // Filter options only need price range now (facets are passed directly)
   const filterOptions = {
-    brands: facets?.brand ? Object.keys(facets.brand) : [],
-    storage: facets?.storage ? Object.keys(facets.storage) : [],
-    colors: facets?.color ? Object.keys(facets.color) : [],
-    ram: facets?.ram ? Object.keys(facets.ram) : [],
-    screen_sizes: facets?.screen_size ? Object.keys(facets.screen_size) : [],
-    sizes: facets?.size ? Object.keys(facets.size) : [],
     price_range: searchResults.price_ranges,
   }
 

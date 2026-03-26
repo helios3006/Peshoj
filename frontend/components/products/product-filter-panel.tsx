@@ -7,31 +7,21 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
+import {
+  clearAllFilters,
+  formatFacetTitle,
+  type SelectedFilters,
+} from '@/lib/filters/filter-utils'
 
 interface FilterPanelProps {
   filters: {
-    brands: string[]
-    storage: string[]
-    colors: string[]
-    ram: string[]
-    screen_sizes: string[]
-    sizes: string[]
     price_range: {
       min: number
       max: number
     }
   }
   facets?: Record<string, Record<string, number>>
-  selectedFilters: {
-    brand?: string[]
-    storage?: string[]
-    color?: string[]
-    ram?: string[]
-    screen_size?: string[]
-    size?: string[]
-    price_min?: number
-    price_max?: number
-  }
+  selectedFilters: SelectedFilters
   onFilterChange: (
     filters: Record<string, unknown> | string,
     value?: unknown,
@@ -62,11 +52,26 @@ function FilterSection({
 
   if (!options || options.length === 0) return null
 
+  // Sort options: selected ones first, then alphabetically
+  const sortedOptions = [...options].sort((a, b) => {
+    const aValue = String(a)
+    const bValue = String(b)
+    const aSelected = selectedValues.includes(aValue)
+    const bSelected = selectedValues.includes(bValue)
+
+    // If one is selected and the other isn't, selected comes first
+    if (aSelected && !bSelected) return -1
+    if (!aSelected && bSelected) return 1
+
+    // If both are selected or both are not selected, sort alphabetically
+    return aValue.localeCompare(bValue, undefined, { numeric: true })
+  })
+
   const INITIAL_DISPLAY_COUNT = 6
-  const hasMore = options.length > INITIAL_DISPLAY_COUNT
+  const hasMore = sortedOptions.length > INITIAL_DISPLAY_COUNT
   const displayOptions = showAll
-    ? options
-    : options.slice(0, INITIAL_DISPLAY_COUNT)
+    ? sortedOptions
+    : sortedOptions.slice(0, INITIAL_DISPLAY_COUNT)
 
   return (
     <div className="border-b border-border py-4">
@@ -166,16 +171,19 @@ export function ProductFilterPanel({
     })
   }
 
-  const clearFilters = () => {
-    onFilterChange('brand', undefined)
-    onFilterChange('storage', undefined)
-    onFilterChange('color', undefined)
-    onFilterChange('ram', undefined)
-    onFilterChange('screen_size', undefined)
-    onFilterChange('size', undefined)
-    onFilterChange('price_min', undefined)
-    onFilterChange('price_max', undefined)
-    onSearchChange('')
+  const handleClearFilters = () => {
+    clearAllFilters(
+      (updates) => {
+        // Apply all updates at once
+        Object.entries(updates).forEach(([key, value]) => {
+          onFilterChange(key, value)
+        })
+      },
+      facets,
+      () => onSearchChange(''),
+    )
+
+    // Reset price range slider
     setPriceRange([
       Number(filters.price_range?.min) ?? 0,
       Number(filters.price_range?.max) ?? 10000,
@@ -186,7 +194,7 @@ export function ProductFilterPanel({
     <div className="sticky top-4 h-fit w-full rounded-lg border border-border bg-card p-6">
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-lg font-semibold text-card-foreground">Filter</h2>
-        <Button variant="ghost" size="sm" onClick={clearFilters}>
+        <Button variant="ghost" size="sm" onClick={handleClearFilters}>
           Clear all filters
         </Button>
       </div>
@@ -247,12 +255,9 @@ export function ProductFilterPanel({
             return (
               <FilterSection
                 key={facetKey}
-                title={facetKey.replace('_', ' ')}
+                title={formatFacetTitle(facetKey)}
                 options={options}
-                selectedValues={
-                  (selectedFilters[facetKey as keyof typeof selectedFilters] ||
-                    []) as string[]
-                }
+                selectedValues={(selectedFilters[facetKey] || []) as string[]}
                 filterKey={facetKey}
                 facetCounts={facetOptions}
                 onToggle={handleFilterToggle}

@@ -7,6 +7,11 @@ import { ProductCard } from '@/components/product-card'
 import { useProductSearch } from '@/lib/hooks/use-products'
 import { useCategories } from '@/lib/hooks/use-categories'
 import {
+  getSelectedFiltersFromURL,
+  buildSearchParamsFromURL,
+  hasActiveFilters,
+} from '@/lib/filters/filter-utils'
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -73,26 +78,14 @@ function SearchContent() {
 
   // Build search params from URL
   const buildSearchParams = (): ProductApiProductSearchRequest => {
-    const params: ProductApiProductSearchRequest = {
+    const params = buildSearchParamsFromURL(searchParams, undefined, {
       q: searchQuery || undefined,
       sort: searchParams.getAll('sort'),
-      brand: searchParams.getAll('brand'),
-      storage: searchParams.getAll('storage'),
-      color: searchParams.getAll('color'),
-      ram: searchParams.getAll('ram'),
-      screen_size: searchParams.getAll('screen_size'),
-      size: searchParams.getAll('size'),
-      price_min: searchParams.get('price_min')
-        ? Number(searchParams.get('price_min'))
-        : undefined,
-      price_max: searchParams.get('price_max')
-        ? Number(searchParams.get('price_max'))
-        : undefined,
       page: searchParams.get('page')
         ? Number(searchParams.get('page'))
         : undefined,
       per_page: 24,
-    }
+    }) as ProductApiProductSearchRequest
 
     return params
   }
@@ -162,40 +155,20 @@ function SearchContent() {
     updateURL('q', localSearchQuery)
   }
 
-  const selectedFilters = {
-    brand: searchParams.getAll('brand'),
-    storage: searchParams.getAll('storage'),
-    color: searchParams.getAll('color'),
-    ram: searchParams.getAll('ram'),
-    screen_size: searchParams.getAll('screen_size'),
-    size: searchParams.getAll('size'),
-    price_min: searchParams.get('price_min')
-      ? Number(searchParams.get('price_min'))
-      : undefined,
-    price_max: searchParams.get('price_max')
-      ? Number(searchParams.get('price_max'))
-      : undefined,
-  }
-
   // Get facets from search results meta
   const facets = searchResults?.filters
 
-  // Convert facets to filter options format
+  // Dynamically extract selected filters from URL based on facets
+  const selectedFilters = getSelectedFiltersFromURL(searchParams, facets)
+
+  // Filter options only need price range (facets are passed directly)
   const filterOptions = {
-    brands: facets?.brand ? Object.keys(facets.brand) : [],
-    storage: facets?.storage ? Object.keys(facets.storage) : [],
-    colors: facets?.color ? Object.keys(facets.color) : [],
-    ram: facets?.ram ? Object.keys(facets.ram) : [],
-    screen_sizes: facets?.screen_size ? Object.keys(facets.screen_size) : [],
-    sizes: facets?.size ? Object.keys(facets.size) : [],
     price_range: searchResults.price_ranges,
   }
 
   const currentSort = searchParams.get('sort') || 'popular'
-  const hasActiveFilters =
-    Object.values(selectedFilters).some((value) =>
-      Array.isArray(value) ? value.length > 0 : value !== undefined,
-    ) || searchParams.has('sort')
+  const hasFiltersActive =
+    hasActiveFilters(selectedFilters, searchQuery) || searchParams.has('sort')
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -285,7 +258,7 @@ function SearchContent() {
                   ? `${searchResults.total} products found`
                   : 'No products found'}
               </h2>
-              {hasActiveFilters && (
+              {hasFiltersActive && (
                 <Button
                   variant="ghost"
                   size="sm"
@@ -354,7 +327,7 @@ function SearchContent() {
               <p className="mb-4 text-muted-foreground">
                 Try adjusting your search or filters
               </p>
-              {hasActiveFilters && (
+              {hasFiltersActive && (
                 <Button
                   onClick={() =>
                     router.push(
