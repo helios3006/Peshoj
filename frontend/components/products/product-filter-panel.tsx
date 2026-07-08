@@ -12,6 +12,7 @@ import {
   formatFacetTitle,
   type SelectedFilters,
 } from '@/lib/filters/filter-utils'
+import { formatPrice } from '@/lib/utils'
 
 interface FilterPanelProps {
   filters: {
@@ -230,9 +231,9 @@ export function ProductFilterPanel({
               className="w-full"
             />
             <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <span>${priceRange[0]}</span>
+              <span>{formatPrice(priceRange[0])} L</span>
               <span>-</span>
-              <span>${priceRange[1]}</span>
+              <span>{formatPrice(priceRange[1])} L</span>
             </div>
           </div>
         </div>

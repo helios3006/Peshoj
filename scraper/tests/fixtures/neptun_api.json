@@ -1,0 +1,130 @@
+[
+  {
+    "id": 1001,
+    "name": "Samsung Galaxy S24 256GB",
+    "short_description": "<p>Latest Samsung flagship smartphone with AI features.</p>",
+    "description": "<p>Samsung Galaxy S24 with 256GB storage and 8GB RAM.</p>",
+    "permalink": "https://neptun.al/product/samsung-galaxy-s24-256gb/",
+    "on_sale": true,
+    "prices": {
+      "price": "8999900",
+      "regular_price": "9999900",
+      "sale_price": "8999900",
+      "currency_code": "ALL",
+      "currency_symbol": "Lekë",
+      "currency_minor_unit": 2,
+      "currency_decimal_separator": ",",
+      "currency_thousand_separator": ".",
+      "currency_prefix": "",
+      "currency_suffix": " Lekë"
+    },
+    "images": [
+      {
+        "id": 501,
+        "src": "https://cdn.neptun.al/samsung-s24-256gb.jpg",
+        "thumbnail": "https://cdn.neptun.al/samsung-s24-256gb-thumb.jpg",
+        "name": "samsung-s24-256gb.jpg",
+        "alt": "Samsung Galaxy S24 256GB"
+      }
+    ],
+    "stock_status": "instock",
+    "sku": "SAM-S24-256-BLK",
+    "categories": [
+      {"id": 5, "name": "Smartphones", "slug": "smartphones"}
+    ]
+  },
+  {
+    "id": 1002,
+    "name": "Apple iPhone 15 128GB",
+    "short_description": "<p>Apple iPhone 15 with 128GB storage.</p>",
+    "description": "",
+    "permalink": "https://neptun.al/product/apple-iphone-15-128gb/",
+    "on_sale": false,
+    "prices": {
+      "price": "12999900",
+      "regular_price": "12999900",
+      "sale_price": "",
+      "currency_code": "ALL",
+      "currency_symbol": "Lekë",
+      "currency_minor_unit": 2,
+      "currency_decimal_separator": ",",
+      "currency_thousand_separator": ".",
+      "currency_prefix": "",
+      "currency_suffix": " Lekë"
+    },
+    "images": [],
+    "stock_status": "outofstock",
+    "sku": "",
+    "categories": [
+      {"id": 5, "name": "Smartphones", "slug": "smartphones"}
+    ]
+  },
+  {
+    "id": 1003,
+    "name": "LG 55\" 4K Smart TV",
+    "short_description": "<p>LG OLED 55 inch 4K UHD Smart TV.</p>",
+    "description": "<p>LG OLED evo 55C3 — cinema-quality display.</p>",
+    "permalink": "https://neptun.al/product/lg-55-4k-smart-tv/",
+    "on_sale": true,
+    "prices": {
+      "price": "15900000",
+      "regular_price": "18500000",
+      "sale_price": "15900000",
+      "currency_code": "ALL",
+      "currency_symbol": "Lekë",
+      "currency_minor_unit": 2,
+      "currency_decimal_separator": ",",
+      "currency_thousand_separator": ".",
+      "currency_prefix": "",
+      "currency_suffix": " Lekë"
+    },
+    "images": [
+      {
+        "id": 502,
+        "src": "https://cdn.neptun.al/lg-55-oled.jpg",
+        "thumbnail": "https://cdn.neptun.al/lg-55-oled-thumb.jpg",
+        "name": "lg-55-oled.jpg",
+        "alt": "LG 55 4K Smart TV"
+      }
+    ],
+    "stock_status": "instock",
+    "sku": "LG-OLED55C3-2024",
+    "categories": [
+      {"id": 8, "name": "Televizorë", "slug": "televizore"}
+    ]
+  },
+  {
+    "id": 1004,
+    "name": "Bosch Washing Machine WAJ28022",
+    "short_description": "<p>Bosch front-load washing machine 7kg.</p>",
+    "description": "",
+    "permalink": "https://neptun.al/product/bosch-washing-machine-waj28022/",
+    "on_sale": false,
+    "prices": {
+      "price": "4990000",
+      "regular_price": "4990000",
+      "sale_price": "",
+      "currency_code": "ALL",
+      "currency_symbol": "Lekë",
+      "currency_minor_unit": 2,
+      "currency_decimal_separator": ",",
+      "currency_thousand_separator": ".",
+      "currency_prefix": "",
+      "currency_suffix": " Lekë"
+    },
+    "images": [
+      {
+        "id": 503,
+        "src": "https://cdn.neptun.al/bosch-waj28022.jpg",
+        "thumbnail": "",
+        "name": "bosch-waj28022.jpg",
+        "alt": "Bosch WAJ28022"
+      }
+    ],
+    "stock_status": "onbackorder",
+    "sku": "BOSCH-WAJ28022",
+    "categories": [
+      {"id": 12, "name": "Lavatriçe", "slug": "lavatrice"}
+    ]
+  }
+]

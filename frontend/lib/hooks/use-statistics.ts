@@ -1,4 +1,4 @@
-import { useQuery, queryOptions, useSuspenseQuery } from '@tanstack/react-query'
+import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { statisticsApi } from '@/src/api/client'
 
 // Query keys

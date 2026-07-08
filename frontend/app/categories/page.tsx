@@ -12,8 +12,7 @@ export const metadata = {
   description: 'Browse all product categories and find the best deals',
 }
 
-// Force dynamic rendering to prevent build-time API calls
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function CategoriesPage() {
   const queryClient = new QueryClient({

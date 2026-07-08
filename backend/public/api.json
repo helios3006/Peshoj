@@ -10,6 +10,54 @@
         }
     ],
     "paths": {
+        "/internal/reindex": {
+            "post": {
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "reindex started"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Unauthorized"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/register": {
             "post": {
                 "operationId": "auth.register",
@@ -171,10 +219,144 @@
                 }
             }
         },
+        "/user/phone": {
+            "put": {
+                "operationId": "auth.updatePhone",
+                "tags": [
+                    "Auth"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdatePhoneRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`UserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/user/email": {
+            "put": {
+                "operationId": "auth.updateEmail",
+                "tags": [
+                    "Auth"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateEmailRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`UserResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/user/password": {
+            "put": {
+                "operationId": "auth.updatePassword",
+                "tags": [
+                    "Auth"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdatePasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Password updated successfully"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/categories": {
             "get": {
                 "operationId": "category.index",
-                "summary": "Get all parent categories with nested children",
+                "summary": "Get all parent categories with nested children (up to 4 levels deep)",
                 "tags": [
                     "Category"
                 ],
@@ -206,7 +388,7 @@
         "/categories/{slug}": {
             "get": {
                 "operationId": "category.show",
-                "summary": "Get category with nested subcategories",
+                "summary": "Get category with up to 3 levels of children and full ancestor chain",
                 "tags": [
                     "Category"
                 ],
@@ -381,7 +563,7 @@
         "/categories/{slug}/products/popular": {
             "get": {
                 "operationId": "product.popularByCategory",
-                "summary": "Get popular products by category slug",
+                "summary": "Get popular products by category slug.\nIncludes all descendant categories. Falls back to ancestors if the subtree has no products",
                 "tags": [
                     "Product"
                 ],
@@ -899,6 +1081,38 @@
                 }
             }
         },
+        "/products/top-discounts": {
+            "get": {
+                "operationId": "product.topDiscounts",
+                "summary": "Get products with the highest discount percentage",
+                "tags": [
+                    "Product"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ProductResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ProductResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/products/{slug}": {
             "get": {
                 "operationId": "product.show",
@@ -1143,6 +1357,9 @@
                             "integer",
                             "null"
                         ]
+                    },
+                    "parent": {
+                        "$ref": "#/components/schemas/CategoryResource"
                     },
                     "children": {
                         "type": "array",
@@ -1648,6 +1865,65 @@
                 ],
                 "title": "StoreResource"
             },
+            "UpdateEmailRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 255
+                    },
+                    "current_password": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "current_password"
+                ],
+                "title": "UpdateEmailRequest"
+            },
+            "UpdatePasswordRequest": {
+                "type": "object",
+                "properties": {
+                    "current_password": {
+                        "type": "string",
+                        "x-validation-messages": {
+                            "current_password": "The provided password is incorrect."
+                        }
+                    },
+                    "password": {
+                        "type": "string",
+                        "x-validation-messages": {
+                            "confirmed": "The password confirmation does not match."
+                        },
+                        "minLength": 8
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "minLength": 8
+                    }
+                },
+                "required": [
+                    "current_password",
+                    "password",
+                    "password_confirmation"
+                ],
+                "title": "UpdatePasswordRequest"
+            },
+            "UpdatePhoneRequest": {
+                "type": "object",
+                "properties": {
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 20
+                    }
+                },
+                "title": "UpdatePhoneRequest"
+            },
             "UserResource": {
                 "type": "object",
                 "properties": {
@@ -1659,6 +1935,12 @@
                     },
                     "email": {
                         "type": "string"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "email_verified_at": {
                         "type": [
@@ -1690,6 +1972,7 @@
                     "id",
                     "name",
                     "email",
+                    "phone",
                     "email_verified_at",
                     "roles",
                     "created_at",

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { ProductFilterPanel } from '@/components/products/product-filter-panel'
@@ -33,6 +33,8 @@ import CategoryProductsSkeleton from '../suspense/CategoryProductsSkeleton'
 interface CategoryProductsViewProps {
   categorySlug: string
   categoryName: string
+  categoryId: number
+  ancestors?: Array<{ name: string; slug: string }>
 }
 
 function ProductsGrid({
@@ -321,7 +323,8 @@ export function CategoryProductsView({
   categorySlug,
   categoryName,
   categoryId,
-}: CategoryProductsViewProps & { categoryId: number }) {
+  ancestors = [],
+}: CategoryProductsViewProps) {
   return (
     <SafeSection
       fallback={<CategoryProductsSkeleton categoryName={categoryName} />}
@@ -336,6 +339,17 @@ export function CategoryProductsView({
           <Link href="/categories" className="hover:text-foreground">
             Categories
           </Link>
+          {ancestors.map((ancestor) => (
+            <React.Fragment key={ancestor.slug}>
+              <span>/</span>
+              <Link
+                href={`/categories/${ancestor.slug}`}
+                className="hover:text-foreground"
+              >
+                {ancestor.name}
+              </Link>
+            </React.Fragment>
+          ))}
           <span>/</span>
           <span className="font-medium text-foreground">{categoryName}</span>
         </nav>

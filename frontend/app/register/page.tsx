@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   registerSchema,
-  type RegisterFormData,
 } from '@/lib/schemas/auth-schemas'
 import { useRegister } from '@/lib/hooks/use-auth'
 import { RegisterRequest } from '@/src/api/generated'
@@ -32,7 +31,7 @@ export default function RegisterPage() {
   const onSubmit = (data: RegisterRequest) => {
     registerUser(data, {
       onSuccess: () => {
-        router.push('/dashboard')
+        router.push('/login')
       },
     })
   }
@@ -60,7 +59,7 @@ export default function RegisterPage() {
           {error && (
             <div className="rounded-md bg-red-50 p-4">
               <div className="text-sm text-red-800">
-                {(error as any)?.response?.data?.message ||
+                {(error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
                   'Registration failed. Please try again.'}
               </div>
             </div>

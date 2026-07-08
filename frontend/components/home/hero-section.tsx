@@ -1,136 +1,114 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { Search, TrendingUp, ShieldCheck, Zap } from 'lucide-react'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+
+const slides = [
+  {
+    id: 1,
+    bg: 'bg-[#1a2b5e]',
+    headline: 'KRAHASONI ÇMIMET',
+    subtitle: 'Gjeni çmimin më të mirë në sekonda',
+    cta: 'Filloni tani',
+    href: '/categories',
+    emoji: '💻',
+  },
+  {
+    id: 2,
+    bg: 'bg-[#1e4d2b]',
+    headline: 'KURSENI ÇDO DITË',
+    subtitle: 'Mijëra produkte me çmime të ulëta',
+    cta: 'Shikoni oferta',
+    href: '/deals',
+    emoji: '🛍️',
+  },
+  {
+    id: 3,
+    bg: 'bg-[#7c1d1d]',
+    headline: 'PRODUKTET TRENDING',
+    subtitle: 'Produktet më të kërkuara sot',
+    cta: 'Zbuloni tani',
+    href: '/trending',
+    emoji: '🔥',
+  },
+]
 
 export function HeroSection() {
-  const [searchQuery, setSearchQuery] = useState('')
-  const router = useRouter()
+  const [current, setCurrent] = useState(0)
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
-    }
-  }
+  const next = useCallback(
+    () => setCurrent((c) => (c + 1) % slides.length),
+    []
+  )
+  const prev = () =>
+    setCurrent((c) => (c - 1 + slides.length) % slides.length)
+
+  useEffect(() => {
+    const timer = setInterval(next, 5000)
+    return () => clearInterval(timer)
+  }, [next])
+
+  const slide = slides[current]
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-primary/5 via-background to-background">
-      <div className="container mx-auto px-4 py-12 md:py-16">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left: Text & Search */}
-          <div className="space-y-8">
-            <div className="space-y-4">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight">
-                Find the <span className="text-primary">best price</span>
-                <br />
-                in seconds
-              </h1>
-              <p className="text-lg md:text-xl text-muted-foreground max-w-lg">
-                Compare prices across hundreds of stores. Save money on every
-                purchase with real-time price tracking.
-              </p>
-            </div>
+    <section
+      className={`relative w-full overflow-hidden transition-colors duration-500 ${slide.bg}`}
+    >
+      <div className="container mx-auto px-4 relative">
+        <div className="flex items-center justify-center min-h-[260px] md:min-h-[320px] py-10">
+          {/* Prev */}
+          <button
+            onClick={prev}
+            className="absolute left-2 md:left-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition-colors text-white"
+            aria-label="Slide i mëparshëm"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
 
-            {/* Search Bar */}
-            <form onSubmit={handleSearch} className="relative max-w-xl">
-              <div className="relative flex items-center">
-                <Search className="absolute left-4 h-5 w-5 text-muted-foreground" />
-                <Input
-                  type="text"
-                  placeholder="Search for any product..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-14 pl-12 pr-32 text-lg rounded-full border-2 border-muted focus-visible:border-primary shadow-lg"
-                />
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="absolute right-2 rounded-full px-6"
-                >
-                  Search
-                </Button>
-              </div>
-            </form>
-
-            {/* Trust Indicators */}
-            <div className="flex flex-wrap gap-6 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-primary" />
-                <span>100% Free</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-primary" />
-                <span>Real-time prices</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Zap className="h-5 w-5 text-primary" />
-                <span>Instant comparisons</span>
-              </div>
-            </div>
+          {/* Content */}
+          <div className="text-center text-white px-16 space-y-4 max-w-2xl">
+            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+              {slide.headline}
+            </h1>
+            <p className="text-base md:text-xl opacity-90">{slide.subtitle}</p>
+            <Link
+              href={slide.href}
+              className="inline-block mt-2 px-8 py-3 bg-white text-gray-900 font-semibold rounded-md hover:bg-white/90 transition-colors text-sm md:text-base"
+            >
+              {slide.cta}
+            </Link>
           </div>
 
-          {/* Right: Illustration */}
-          <div className="hidden lg:block relative">
-            <div className="relative w-full aspect-square max-w-lg mx-auto">
-              {/* Decorative elements */}
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 rounded-3xl transform rotate-3" />
-              <div className="absolute inset-0 bg-gradient-to-tl from-primary/10 to-transparent rounded-3xl transform -rotate-3" />
-
-              {/* Floating cards */}
-              <div className="absolute top-8 left-8 bg-card shadow-xl rounded-2xl p-4 animate-bounce-slow">
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <span className="text-2xl">💻</span>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">MacBook Pro</p>
-                    <p className="font-bold text-primary">$1,299</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute bottom-16 right-8 bg-card shadow-xl rounded-2xl p-4 animate-bounce-slow delay-150">
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl bg-accent/20 flex items-center justify-center">
-                    <span className="text-2xl">👟</span>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">
-                      Nike Air Max
-                    </p>
-                    <p className="font-bold text-primary">$89</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute top-1/2 right-0 transform -translate-y-1/2 bg-card shadow-xl rounded-2xl p-4 animate-bounce-slow delay-300">
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-xl bg-green-100 flex items-center justify-center">
-                    <span className="text-2xl">🧴</span>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Face Serum</p>
-                    <p className="font-bold text-green-600">-40%</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Center graphic */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="h-48 w-48 rounded-full bg-gradient-to-br from-primary to-primary/50 opacity-20 blur-3xl" />
-              </div>
-            </div>
+          {/* Decorative emoji */}
+          <div className="hidden lg:block absolute right-20 top-1/2 -translate-y-1/2 text-[100px] select-none pointer-events-none">
+            {slide.emoji}
           </div>
+
+          {/* Next */}
+          <button
+            onClick={next}
+            className="absolute right-2 md:right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition-colors text-white"
+            aria-label="Slide tjetër"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
         </div>
       </div>
 
-      {/* Background decoration */}
-      <div className="absolute top-0 right-0 -z-10 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
-      <div className="absolute bottom-0 left-0 -z-10 h-96 w-96 rounded-full bg-accent/5 blur-3xl" />
+      {/* Dots */}
+      <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-2">
+        {slides.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setCurrent(i)}
+            className={`h-2 rounded-full transition-all duration-300 ${
+              i === current ? 'w-6 bg-white' : 'w-2 bg-white/40'
+            }`}
+            aria-label={`Slide ${i + 1}`}
+          />
+        ))}
+      </div>
     </section>
   )
 }

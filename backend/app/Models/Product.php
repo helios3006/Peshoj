@@ -91,12 +91,14 @@ class Product extends Model
             Cache::forget("product.detail.{$product->slug}");
             Cache::forget('products.trending');
             Cache::forget('products.price-drops');
+            Cache::forget('products.top-discounts');
         });
 
         static::deleted(function (Product $product) {
             Cache::forget("product.detail.{$product->slug}");
             Cache::forget('products.trending');
             Cache::forget('products.price-drops');
+            Cache::forget('products.top-discounts');
         });
     }
 
@@ -186,8 +188,9 @@ class Product extends Model
     public function getThumbnailUrlAttribute(): string
     {
         $primaryImage = $this->images->firstWhere('is_primary', true);
+        $url = $primaryImage->url ?? 'no image found';
 
-        return $primaryImage->url ?? 'no image found';
+        return $url;
     }
 
     /**
@@ -216,6 +219,9 @@ class Product extends Model
     $array = [
         'id' => (int) $this->id,
         'name' => $this->name,
+        'description' => $this->description,
+        'model' => $this->model,
+        'sku' => $this->sku,
         'category_id' => (int) $this->category_id,
         'brand' => $this->brand,
         // Use a very high number for products without prices so they sort to the end

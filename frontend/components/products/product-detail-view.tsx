@@ -9,6 +9,7 @@ import { ProductBreadcrumb } from './product-breadcrumb'
 import { ProductImageGallery } from './product-image-gallery'
 import { ProductPriceComparison } from './product-price-comparison'
 import { ProductSpecifications } from './product-specifications'
+import { SimilarProducts } from './similar-products'
 
 interface ProductDetailViewProps {
   slug: string
@@ -90,6 +91,15 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
         Object.keys(product.specifications).length > 0 && (
           <ProductSpecifications specifications={product.specifications} />
         )}
+
+      {/* Similar Products */}
+      <SimilarProducts
+        productName={product.name}
+        categoryId={product.category?.id}
+        categorySlug={product.category?.slug}
+        currentProductId={product.id}
+        currentBrand={product.brand}
+      />
     </div>
   )
 }

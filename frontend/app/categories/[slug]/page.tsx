@@ -7,6 +7,7 @@ import {
   categoryQueryOptions,
   categoriesQueryOptions,
 } from '@/lib/hooks/use-categories'
+import { categoryProductsQueryOptions } from '@/lib/hooks/use-products'
 import { CategoryDetailView } from '@/components/categories/category-detail-view'
 import { notFound } from 'next/navigation'
 
@@ -15,8 +16,7 @@ export const metadata = {
   description: 'Browse products in this category',
 }
 
-// Force dynamic rendering to prevent build-time API calls
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 interface CategoryPageProps {
   params: Promise<{
@@ -42,8 +42,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     await Promise.all([
       queryClient.prefetchQuery(categoryQueryOptions(slug)),
       queryClient.prefetchQuery(categoriesQueryOptions()),
+      queryClient.prefetchQuery(categoryProductsQueryOptions(slug)),
     ])
-  } catch (error) {
+  } catch {
     notFound()
   }
 

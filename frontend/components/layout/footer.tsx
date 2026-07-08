@@ -2,11 +2,11 @@ import Link from 'next/link'
 import { Separator } from '@/components/ui/separator'
 
 const categories = [
-  { name: 'IT', href: '/category/it' },
-  { name: 'Electrodomestics', href: '/category/electrodomestics' },
-  { name: 'Clothes', href: '/category/clothes' },
-  { name: 'Skincare', href: '/category/skincare' },
-  { name: 'Wellbeing', href: '/category/wellbeing' },
+  { name: 'Elektroshtepiake', href: '/categories/elektroshtepiake' },
+  { name: 'Elektronike', href: '/categories/elektronike' },
+  { name: 'Këpucë dhe Veshje', href: '/categories/kepuce-dhe-veshje' },
+  { name: 'Shëndeti', href: '/categories/shendeti' },
+  { name: 'Bukuria', href: '/categories/bukuria' },
 ]
 
 const company = [

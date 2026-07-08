@@ -41,6 +41,16 @@ export const priceDropsQueryOptions = () =>
     staleTime: 5 * 60 * 1000, // 5 minutes
   })
 
+export const topDiscountsQueryOptions = () =>
+  queryOptions({
+    queryKey: [...productKeys.all, 'top-discounts'] as const,
+    queryFn: async () => {
+      const response = await productsApi.productTopDiscounts()
+      return response.data.data
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  })
+
 export const categoryProductsQueryOptions = (categorySlug: string) =>
   queryOptions({
     queryKey: productKeys.byCategory(categorySlug),
@@ -89,6 +99,11 @@ export function useTrendingProducts() {
 // Hook to get price drops
 export function usePriceDrops() {
   return useSuspenseQuery(priceDropsQueryOptions())
+}
+
+// Hook to get top discounts
+export function useTopDiscounts() {
+  return useSuspenseQuery(topDiscountsQueryOptions())
 }
 
 // Hook to get popular products by category

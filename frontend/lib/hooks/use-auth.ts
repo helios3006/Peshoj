@@ -1,8 +1,12 @@
+import axios from 'axios'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { authApi } from '@/src/api/client'
 import type {
   LoginRequest,
   RegisterRequest,
+  UpdateEmailRequest,
+  UpdatePasswordRequest,
+  UpdatePhoneRequest,
   UserResource,
 } from '@/src/api/generated'
 
@@ -16,8 +20,16 @@ export function useUser() {
   return useQuery({
     queryKey: authKeys.user,
     queryFn: async () => {
-      const response = await authApi.authUser()
-      return response.data.data as UserResource
+      try {
+        const response = await authApi.authUser()
+        return response.data.data as UserResource
+      } catch (error) {
+        // Session expired — treat as logged out instead of retaining stale data
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          return null
+        }
+        throw error
+      }
     },
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
@@ -52,6 +64,46 @@ export function useRegister() {
     },
     onSuccess: (data) => {
       queryClient.setQueryData(authKeys.user, data.user)
+    },
+  })
+}
+
+// Hook to update phone number
+export function useUpdatePhone() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (data: UpdatePhoneRequest) => {
+      const response = await authApi.authUpdatePhone({ update_phone_request: data })
+      return response.data.data as UserResource
+    },
+    onSuccess: (user) => {
+      queryClient.setQueryData(authKeys.user, user)
+    },
+  })
+}
+
+// Hook to update email
+export function useUpdateEmail() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (data: UpdateEmailRequest) => {
+      const response = await authApi.authUpdateEmail({ update_email_request: data })
+      return response.data.data as UserResource
+    },
+    onSuccess: (user) => {
+      queryClient.setQueryData(authKeys.user, user)
+    },
+  })
+}
+
+// Hook to update password
+export function useUpdatePassword() {
+  return useMutation({
+    mutationFn: async (data: UpdatePasswordRequest) => {
+      const response = await authApi.authUpdatePassword({ update_password_request: data })
+      return response.data
     },
   })
 }

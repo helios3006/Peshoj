@@ -65,19 +65,14 @@ class Category extends Model
     {
         static::saved(function (Category $category) {
             Cache::forget('categories.parents');
-            Cache::forget("category.detail.{$category->slug}");
-            // Also clear parent category cache if it has one
-            if ($category->parent_id) {
-                $parent = $category->parent;
-                if ($parent) {
-                    Cache::forget("category.detail.{$parent->slug}");
-                }
-            }
+            Category::forgetDescendantCaches($category->id, $category->parent_id);
+            Category::forgetAncestorCaches($category->slug, $category->parent_id);
         });
 
         static::deleted(function (Category $category) {
             Cache::forget('categories.parents');
-            Cache::forget("category.detail.{$category->slug}");
+            Category::forgetDescendantCaches($category->id, $category->parent_id);
+            Category::forgetAncestorCaches($category->slug, $category->parent_id);
         });
     }
 
@@ -126,5 +121,59 @@ class Category extends Model
     public function scopeParents(Builder $query): Builder
     {
         return $query->whereNull('parent_id');
+    }
+
+    /**
+     * Clear cache for a category slug and all its ancestors.
+     */
+    private static function forgetAncestorCaches(string $slug, ?int $parentId): void
+    {
+        Cache::forget("category.detail.{$slug}");
+        $currentParentId = $parentId;
+        while ($currentParentId !== null) {
+            $parent = static::find($currentParentId);
+            if ($parent === null) {
+                break;
+            }
+            Cache::forget("category.detail.{$parent->slug}");
+            $currentParentId = $parent->parent_id;
+        }
+    }
+
+    /**
+     * Clear descendant ID caches for a category and all its ancestors.
+     */
+    private static function forgetDescendantCaches(int $id, ?int $parentId): void
+    {
+        Cache::forget("category.descendants.{$id}");
+        $currentParentId = $parentId;
+        while ($currentParentId !== null) {
+            Cache::forget("category.descendants.{$currentParentId}");
+            $parent = static::find($currentParentId);
+            if ($parent === null) {
+                break;
+            }
+            $currentParentId = $parent->parent_id;
+        }
+    }
+
+    /**
+     * Recursively collect all descendant category IDs for a given parent ID.
+     * Result is cached for 1 hour — cleared automatically when any category changes.
+     * @return array<int>
+     */
+    public static function allDescendantIdsFor(int $id): array
+    {
+        /** @var array<int> */
+        return Cache::remember("category.descendants.{$id}", 3600, function () use ($id) {
+            $ids = [];
+            /** @var array<int> $children */
+            $children = static::where('parent_id', $id)->pluck('id')->all();
+            foreach ($children as $childId) {
+                $ids[] = $childId;
+                $ids = array_merge($ids, static::allDescendantIdsFor($childId));
+            }
+            return $ids;
+        });
     }
 }

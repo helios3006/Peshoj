@@ -5,10 +5,11 @@ All URIs are relative to *http://localhost*
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
 |[**productIndex**](#productindex) | **GET** /products | Get all products with filters|
-|[**productPopularByCategory**](#productpopularbycategory) | **GET** /categories/{slug}/products/popular | Get popular products by category slug|
+|[**productPopularByCategory**](#productpopularbycategory) | **GET** /categories/{slug}/products/popular | Get popular products by category slug. Includes all descendant categories. Falls back to ancestors if the subtree has no products|
 |[**productPriceDrops**](#productpricedrops) | **GET** /products/price-drops | Get products with recent price drops|
 |[**productSearch**](#productsearch) | **GET** /products/search | Search and filter products with Meilisearch|
 |[**productShow**](#productshow) | **GET** /products/{slug} | Get single product with all details|
+|[**productTopDiscounts**](#producttopdiscounts) | **GET** /products/top-discounts | Get products with the highest discount percentage|
 |[**productTrending**](#producttrending) | **GET** /products/trending | Get trending products (most viewed)|
 
 # **productIndex**
@@ -293,6 +294,49 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** | &#x60;ProductDetailResource&#x60; |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **productTopDiscounts**
+> ProductPopularByCategory200Response productTopDiscounts()
+
+
+### Example
+
+```typescript
+import {
+    ProductApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ProductApi(configuration);
+
+const { status, data } = await apiInstance.productTopDiscounts();
+```
+
+### Parameters
+This endpoint does not have any parameters.
+
+
+### Return type
+
+**ProductPopularByCategory200Response**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Array of &#x60;ProductResource&#x60; |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

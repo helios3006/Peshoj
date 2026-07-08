@@ -2,9 +2,62 @@
 
 import Link from 'next/link'
 import { useCategories } from '@/lib/hooks/use-categories'
+import { CategoryResource } from '@/src/api/generated'
 
 interface CategorySidebarProps {
   currentSlug?: string
+}
+
+function containsSlug(category: CategoryResource, slug: string): boolean {
+  if (category.slug === slug) return true
+  return category.children?.some((c) => containsSlug(c, slug)) ?? false
+}
+
+function CategoryTreeItem({
+  category,
+  currentSlug,
+  depth = 0,
+}: {
+  category: CategoryResource
+  currentSlug?: string
+  depth?: number
+}) {
+  const isActive = category.slug === currentSlug
+  const isExpanded =
+    currentSlug != null && containsSlug(category, currentSlug)
+  const hasChildren = (category.children?.length ?? 0) > 0
+  const href = `/categories/${category.slug}`
+  const isTopLevel = depth === 0
+
+  return (
+    <div>
+      <Link
+        href={href}
+        className={`text-sm transition-colors block capitalize ${isTopLevel ? 'py-2' : 'py-1.5'} ${
+          isActive
+            ? 'font-semibold text-foreground'
+            : isTopLevel
+              ? 'text-foreground hover:text-primary'
+              : 'text-muted-foreground hover:text-foreground'
+        }`}
+      >
+        {category.name}
+      </Link>
+
+      {isExpanded && hasChildren && (
+        <div className="ml-3 border-l border-border pl-3 space-y-0.5">
+          {category.children!.map((child) => (
+            <CategoryTreeItem
+              key={child.id}
+              category={child}
+              currentSlug={currentSlug}
+              depth={depth + 1}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 export function CategorySidebar({ currentSlug }: CategorySidebarProps) {
@@ -33,17 +86,12 @@ export function CategorySidebar({ currentSlug }: CategorySidebarProps) {
 
         <div className="pt-4 space-y-1">
           {categories?.map((category) => (
-            <Link
+            <CategoryTreeItem
               key={category.id}
-              href={`/categories/${category.slug}`}
-              className={`text-sm transition-colors block py-2 ${
-                category.slug === currentSlug
-                  ? 'font-semibold text-foreground'
-                  : 'text-foreground hover:text-primary'
-              }`}
-            >
-              {category.name}
-            </Link>
+              category={category}
+              currentSlug={currentSlug}
+              depth={0}
+            />
           ))}
         </div>
       </nav>

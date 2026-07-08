@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **icon** | **string** |  | [default to undefined]
 **image** | **string** |  | [default to undefined]
 **parent_id** | **number** |  | [default to undefined]
+**parent** | [**CategoryResource**](CategoryResource.md) |  | [optional] [default to undefined]
 **children** | [**Array&lt;CategoryResource&gt;**](CategoryResource.md) |  | [optional] [default to undefined]
 **created_at** | **string** |  | [default to undefined]
 **updated_at** | **string** |  | [default to undefined]
@@ -29,6 +30,7 @@ const instance: CategoryResource = {
     icon,
     image,
     parent_id,
+    parent,
     children,
     created_at,
     updated_at,

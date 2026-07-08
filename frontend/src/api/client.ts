@@ -7,7 +7,7 @@ import {
   StatisticsApi,
   WatchlistApi,
 } from './generated'
-import axios, { type AxiosInstance } from 'axios'
+import axios from 'axios'
 
 // Determine the correct base URL
 // Server-side: use internal Docker network

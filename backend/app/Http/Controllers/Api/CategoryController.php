@@ -11,17 +11,21 @@ use Illuminate\Support\Facades\Cache;
 class CategoryController extends Controller
 {
     /**
-     * Get all parent categories with nested children
+     * Get all parent categories with nested children (up to 4 levels deep).
      */
     public function index(): AnonymousResourceCollection
     {
         $categories = Cache::remember('categories.parents', 3600, function () {
             return Category::active()
                 ->parents()
-                ->with(['children' => function ($query) {
-                    $query->active()->with(['children' => function ($subQuery) {
-                        $subQuery->active()->orderBy('order')->orderBy('name');
-                    }])->orderBy('order')->orderBy('name');
+                ->with(['children' => function ($q1) {
+                    $q1->active()->orderBy('order')->orderBy('name')
+                        ->with(['children' => function ($q2) {
+                            $q2->active()->orderBy('order')->orderBy('name')
+                                ->with(['children' => function ($q3) {
+                                    $q3->active()->orderBy('order')->orderBy('name');
+                                }]);
+                        }]);
                 }])
                 ->orderBy('order')
                 ->orderBy('name')
@@ -32,16 +36,23 @@ class CategoryController extends Controller
     }
 
     /**
-     * Get category with nested subcategories
+     * Get category with up to 3 levels of children and full ancestor chain.
      */
     public function show(string $slug): CategoryResource
     {
         $category = Cache::remember("category.detail.{$slug}", 3600, function () use ($slug) {
-            return Category::with(['children' => function ($query) {
-                $query->active()->with(['children' => function ($subQuery) {
-                    $subQuery->active()->orderBy('order')->orderBy('name');
-                }])->orderBy('order')->orderBy('name');
-            }])
+            return Category::with([
+                'parent.parent.parent',
+                'children' => function ($q1) {
+                    $q1->active()->orderBy('order')->orderBy('name')
+                        ->with(['children' => function ($q2) {
+                            $q2->active()->orderBy('order')->orderBy('name')
+                                ->with(['children' => function ($q3) {
+                                    $q3->active()->orderBy('order')->orderBy('name');
+                                }]);
+                        }]);
+                },
+            ])
                 ->where('slug', $slug)
                 ->active()
                 ->firstOrFail();

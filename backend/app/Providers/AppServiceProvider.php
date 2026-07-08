@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Dedoc\Scramble\Scramble;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Health\Checks\Checks\DebugModeCheck;
@@ -38,6 +40,11 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::before(function (User $user, string $ability) {
             return $user->hasRole('admin') ? true : null;
+        });
+
+        Scramble::routes(function (Route $route) {
+            return str_starts_with($route->uri(), 'api/')
+                && ! str_starts_with($route->uri(), 'api/internal');
         });
     }
 }

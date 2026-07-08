@@ -2,30 +2,24 @@ import {
   HeroSection,
   HowItWorksSection,
   PopularSearchesSection,
-  CategoriesSection,
-  StatisticsSection,
   TrendingProductsSection,
   PriceDropsSection,
 } from '@/components/home'
+import { CategoriesNav } from '@/components/layout/header/categories-nav'
 import {
   dehydrate,
   HydrationBoundary,
   QueryClient,
 } from '@tanstack/react-query'
-import { categoriesQueryOptions } from '@/lib/hooks/use-categories'
-import { statisticsQueryOptions } from '@/lib/hooks/use-statistics'
 import {
   trendingProductsQueryOptions,
   priceDropsQueryOptions,
 } from '@/lib/hooks/use-products'
-import CategoriesSkeleton from '@/components/suspense/CategoriesSkeleton'
 import { SafeSection } from './safe-section'
-import StatisticsSkeleton from '@/components/suspense/StatisticsSkeleton'
 import TrendingProductsSkeleton from '@/components/suspense/TrendingProductsSkeleton'
 import PriceDropsSkeleton from '@/components/suspense/PriceDropsSkeleton'
 
-// Force dynamic rendering to prevent build-time API calls
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 export default async function HomePage() {
   const queryClient = new QueryClient({
@@ -41,8 +35,6 @@ export default async function HomePage() {
 
   // Prefetch all queries in parallel on the server using exported query options
   await Promise.all([
-    queryClient.prefetchQuery(categoriesQueryOptions()),
-    queryClient.prefetchQuery(statisticsQueryOptions()),
     queryClient.prefetchQuery(trendingProductsQueryOptions()),
     queryClient.prefetchQuery(priceDropsQueryOptions()),
   ])
@@ -50,12 +42,7 @@ export default async function HomePage() {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <HeroSection />
-      <SafeSection fallback={<CategoriesSkeleton />}>
-        <CategoriesSection />
-      </SafeSection>
-      <SafeSection fallback={<StatisticsSkeleton />}>
-        <StatisticsSection />
-      </SafeSection>
+      <CategoriesNav />
       <SafeSection fallback={<TrendingProductsSkeleton />}>
         <TrendingProductsSection />
       </SafeSection>

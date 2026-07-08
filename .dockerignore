@@ -11,3 +11,4 @@ documentation
 .idea
 *.md
 !DEPLOYMENT.md
+public/storage

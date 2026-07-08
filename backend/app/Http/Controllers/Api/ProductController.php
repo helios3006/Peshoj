@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductDetailResource;
 use App\Http\Resources\ProductResource;
-use App\Jobs\IncrementProductViewJob;
+use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductPrice;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
@@ -19,7 +20,7 @@ class ProductController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Product::with(['category', 'prices.store', 'images'])
+        $query = Product::with(['category', 'prices', 'images'])
             ->active();
 
         // Filter by category
@@ -50,7 +51,13 @@ class ProductController extends Controller
     public function trending(): AnonymousResourceCollection
     {
         $products = Cache::remember('products.trending', 300, function () {
-            return Product::with(['category', 'prices.store', 'images'])
+            return Product::with([
+                'category:id,name,slug',
+                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+                'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
+                    ->where('is_primary', true)->orderBy('sort_order'),
+            ])
+                ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
                 ->active()
                 ->orderBy('view_count', 'desc')
                 ->limit(8)
@@ -66,7 +73,13 @@ class ProductController extends Controller
     public function priceDrops(): AnonymousResourceCollection
     {
         $products = Cache::remember('products.price-drops', 300, function () {
-            return Product::with(['category', 'prices.store', 'images'])
+            return Product::with([
+                'category:id,name,slug',
+                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+                'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
+                    ->where('is_primary', true)->orderBy('sort_order'),
+            ])
+                ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
                 ->active()
                 ->whereHas('prices', function ($query) {
                     $query->whereNotNull('original_price')
@@ -81,23 +94,84 @@ class ProductController extends Controller
     }
 
     /**
-     * Get popular products by category slug
+     * Get products with the highest discount percentage
+     */
+    public function topDiscounts(): AnonymousResourceCollection
+    {
+        $products = Cache::remember('products.top-discounts', 300, function () {
+            return Product::with([
+                'category:id,name,slug',
+                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+                'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
+                    ->where('is_primary', true)->orderBy('sort_order'),
+            ])
+                ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
+                ->active()
+                ->whereHas('prices', function ($q) {
+                    $q->whereNotNull('original_price')
+                        ->whereColumn('price', '<', 'original_price');
+                })
+                ->orderByDesc(
+                    ProductPrice::selectRaw('MAX((original_price - price) / original_price * 100)')
+                        ->whereColumn('product_id', 'products.id')
+                        ->whereNotNull('original_price')
+                        ->whereColumn('price', '<', 'original_price')
+                )
+                ->limit(20)
+                ->get();
+        });
+
+        return ProductResource::collection($products);
+    }
+
+    /**
+     * Get popular products by category slug.
+     * Includes all descendant categories. Falls back to ancestors if the subtree has no products.
      */
     public function popularByCategory(string $slug): AnonymousResourceCollection
     {
-        $products = Cache::remember("products.popular.category.{$slug}", 300, function () use ($slug) {
-            return Product::with(['category', 'prices.store', 'images'])
+        $products = Cache::remember("products.popular.category.{$slug}", 3600, function () use ($slug) {
+            $category = Category::where('slug', $slug)->first();
+            if (! $category) {
+                return collect();
+            }
+
+            $listWith = [
+                'category:id,name,slug',
+                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+                'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
+                    ->where('is_primary', true)->orderBy('sort_order'),
+            ];
+            $listSelect = ['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'];
+
+            $categoryIds = array_merge([$category->id], Category::allDescendantIdsFor($category->id));
+            $found = Product::with($listWith)
+                ->select($listSelect)
                 ->active()
-                ->whereHas('category', function ($query) use ($slug) {
-                    // Get products from this category or its subcategories
-                    $query->where('slug', $slug)
-                        ->orWhereHas('parent', function ($q) use ($slug) {
-                            $q->where('slug', $slug);
-                        });
-                })
+                ->whereIn('category_id', $categoryIds)
                 ->orderBy('view_count', 'desc')
                 ->limit(20)
                 ->get();
+
+            // If the subtree has no products, walk up ancestors until we find some
+            $parentId = $category->parent_id;
+            while ($found->isEmpty() && $parentId !== null) {
+                $ancestor = Category::find($parentId);
+                if (! $ancestor) {
+                    break;
+                }
+                $ancestorIds = array_merge([$ancestor->id], Category::allDescendantIdsFor($ancestor->id));
+                $found = Product::with($listWith)
+                    ->select($listSelect)
+                    ->active()
+                    ->whereIn('category_id', $ancestorIds)
+                    ->orderBy('view_count', 'desc')
+                    ->limit(20)
+                    ->get();
+                $parentId = $ancestor->parent_id;
+            }
+
+            return $found;
         });
 
         return ProductResource::collection($products);
@@ -146,10 +220,18 @@ class ProductController extends Controller
             };
         };
 
+        // Pre-compute once — reused in every buildFilterString call and categoryOnlyFilter
+        $expandedCategoryIds = [];
+        if ($request->filled('category_id')) {
+            $expandedCategoryIds = $this->expandCategoryIds(
+                array_filter(array_map('intval', (array) $request->input('category_id')))
+            );
+        }
+
         $multiSearchQueries = [];
 
         // 2. Main Search Query (All filters applied)
-        $filterString = $this->buildFilterString($request, $facetAttributes);
+        $filterString = $this->buildFilterString($request, $facetAttributes, null, $expandedCategoryIds);
 
         $multiSearchQueries[] = $makeQuery([
             'indexUid' => $indexName,
@@ -160,10 +242,13 @@ class ProductController extends Controller
             'limit' => 1000, // Get more hits to calculate accurate price range
         ]);
 
-        // 2b. Get price range for the entire category (unfiltered except for category)
-        $categoryOnlyFilter = null;
-        if ($request->filled('category_id')) {
-            $categoryOnlyFilter = "category_id = " . (int) $request->category_id;
+        // 2b. Get price range for the active category products (excluding inactive products)
+        $categoryOnlyFilter = 'is_active = true';
+        if (!empty($expandedCategoryIds)) {
+            $categoryPart = count($expandedCategoryIds) === 1
+                ? "category_id = {$expandedCategoryIds[0]}"
+                : '(' . implode(' OR ', array_map(fn($id) => "category_id = $id", $expandedCategoryIds)) . ')';
+            $categoryOnlyFilter = "is_active = true AND {$categoryPart}";
         }
         $multiSearchQueries[] = $makeQuery([
             'indexUid' => $indexName,
@@ -188,7 +273,7 @@ class ProductController extends Controller
             $multiSearchQueries[] = $makeQuery([
                 'indexUid' => $indexName,
                 'q' => $query,
-                'filter' => $this->buildFilterString($request, $facetAttributes, $facet),
+                'filter' => $this->buildFilterString($request, $facetAttributes, $facet, $expandedCategoryIds),
                 'facets' => [$facet],
                 'limit' => 0,
                 'attributesToRetrieve' => ['id'],
@@ -263,8 +348,15 @@ class ProductController extends Controller
             ]);
         }
 
-        $products = Product::with(['category', 'prices'])
+        $products = Product::with([
+            'category:id,name,slug',
+            'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+            'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
+                ->where('is_primary', true)->orderBy('sort_order'),
+        ])
+            ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
             ->whereIn('id', $displayIds)
+            ->active()
             ->orderByRaw("FIELD(id, " . implode(',', $displayIds) . ")")
             ->get();
 
@@ -283,20 +375,42 @@ class ProductController extends Controller
     }
 
     /**
+     * Expand category IDs to include all descendants AND all ancestors.
+     * This ensures browsing any level of the hierarchy shows relevant products
+     * even when leaves have no products directly assigned.
+     * @param array<int> $ids
+     * @return array<int>
+     */
+    private function expandCategoryIds(array $ids): array
+    {
+        $expanded = $ids;
+        foreach ($ids as $id) {
+            $expanded = array_merge($expanded, Category::allDescendantIdsFor($id));
+        }
+        return array_values(array_unique($expanded));
+    }
+
+    /**
      * Helper to build the Meilisearch filter string.
      * Supports multi-select (OR) within a facet and (AND) between facets.
+     * @param array<int> $expandedCategoryIds Pre-computed descendant IDs (avoids recomputing per call)
      */
-    private function buildFilterString(Request $request, array $facetAttributes, $excludeFacet = null): ?string
+    private function buildFilterString(Request $request, array $facetAttributes, mixed $excludeFacet = null, array $expandedCategoryIds = []): string
     {
-        $statements = [];
+        $statements = ['is_active = true'];
 
-        // Category filter
-        if ($request->filled('category_id')) {
-            $statements[] = "category_id = " . (int) $request->category_id;
+        // Category filter — use pre-computed expanded IDs
+        if (!empty($expandedCategoryIds)) {
+            $statements[] = count($expandedCategoryIds) === 1
+                ? "category_id = {$expandedCategoryIds[0]}"
+                : '(' . implode(' OR ', array_map(fn($id) => "category_id = $id", $expandedCategoryIds)) . ')';
         }
 
         foreach ($facetAttributes as $facet) {
-            if ($facet === $excludeFacet) continue;
+            // category_id is handled above with descendant expansion — never treat as a plain facet
+            if ($facet === $excludeFacet || $facet === 'category_id') {
+                continue;
+            }
 
             if ($request->has($facet)) {
                 $values = (array) $request->input($facet);
@@ -314,7 +428,7 @@ class ProductController extends Controller
             $statements[] = "lowest_price <= " . (float) $request->price_max;
         }
 
-        return !empty($statements) ? implode(' AND ', $statements) : null;
+        return implode(' AND ', $statements);
     }
 
     /**
@@ -336,7 +450,7 @@ class ProductController extends Controller
                 ->firstOrFail();
         });
 
-        dispatch(new IncrementProductViewJob($product->id));
+        $product->increment('view_count');
 
         return new ProductDetailResource($product);
     }

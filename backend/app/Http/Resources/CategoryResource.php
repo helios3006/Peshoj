@@ -20,12 +20,13 @@ class CategoryResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name,
+            'name' => $this->name ? ucwords($this->name) : $this->name,
             'slug' => $this->slug,
             'description' => $this->description,
             'icon' => $this->icon,
             'image' => $this->image,
             'parent_id' => $this->parent_id,
+            'parent' => new CategoryResource($this->whenLoaded('parent')),
             'children' => CategoryResource::collection($this->whenLoaded('children')),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

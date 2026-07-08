@@ -35,7 +35,6 @@ class ProductResource extends JsonResource
             'image' => $this->thumbnail_url,
             'lowest_price' => $lowestPrice,
             'highest_price' => $highestPrice,
-            'specifications' => $this->specifications,
             'store_count' => $storeCount,
             'view_count' => $this->view_count,
             'created_at' => $this->created_at,

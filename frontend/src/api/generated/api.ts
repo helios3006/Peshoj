@@ -55,6 +55,16 @@ export const AuthRegister201ResponseMessageEnum = {
 
 export type AuthRegister201ResponseMessageEnum = typeof AuthRegister201ResponseMessageEnum[keyof typeof AuthRegister201ResponseMessageEnum];
 
+export interface AuthUpdatePassword200Response {
+    'message': AuthUpdatePassword200ResponseMessageEnum;
+}
+
+export const AuthUpdatePassword200ResponseMessageEnum = {
+    PasswordUpdatedSuccessfully: 'Password updated successfully'
+} as const;
+
+export type AuthUpdatePassword200ResponseMessageEnum = typeof AuthUpdatePassword200ResponseMessageEnum[keyof typeof AuthUpdatePassword200ResponseMessageEnum];
+
 export interface AuthUser200Response {
     'data': UserResource;
 }
@@ -69,6 +79,7 @@ export interface CategoryResource {
     'icon': string | null;
     'image': string | null;
     'parent_id': number | null;
+    'parent'?: CategoryResource;
     'children'?: Array<CategoryResource>;
     'created_at': string | null;
     'updated_at': string | null;
@@ -98,6 +109,26 @@ export interface InlineObject1 {
      */
     'message': string;
 }
+export interface InternalReindexPost200Response {
+    'status': InternalReindexPost200ResponseStatusEnum;
+}
+
+export const InternalReindexPost200ResponseStatusEnum = {
+    ReindexStarted: 'reindex started'
+} as const;
+
+export type InternalReindexPost200ResponseStatusEnum = typeof InternalReindexPost200ResponseStatusEnum[keyof typeof InternalReindexPost200ResponseStatusEnum];
+
+export interface InternalReindexPost401Response {
+    'error': InternalReindexPost401ResponseErrorEnum;
+}
+
+export const InternalReindexPost401ResponseErrorEnum = {
+    Unauthorized: 'Unauthorized'
+} as const;
+
+export type InternalReindexPost401ResponseErrorEnum = typeof InternalReindexPost401ResponseErrorEnum[keyof typeof InternalReindexPost401ResponseErrorEnum];
+
 export interface LoginRequest {
     'email': string;
     'password': string;
@@ -295,10 +326,23 @@ export interface StoreResource {
     'logo_url': string | null;
     'website_url': string;
 }
+export interface UpdateEmailRequest {
+    'email': string;
+    'current_password': string;
+}
+export interface UpdatePasswordRequest {
+    'current_password': string;
+    'password': string;
+    'password_confirmation': string;
+}
+export interface UpdatePhoneRequest {
+    'phone'?: string | null;
+}
 export interface UserResource {
     'id': number;
     'name': string;
     'email': string;
+    'phone': string | null;
     'email_verified_at': string | null;
     'roles': Array<any>;
     'created_at': string | null;
@@ -435,6 +479,106 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
+         * @param {UpdateEmailRequest} update_email_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authUpdateEmail: async (update_email_request: UpdateEmailRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'update_email_request' is not null or undefined
+            assertParamExists('authUpdateEmail', 'update_email_request', update_email_request)
+            const localVarPath = `/user/email`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(update_email_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {UpdatePasswordRequest} update_password_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authUpdatePassword: async (update_password_request: UpdatePasswordRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'update_password_request' is not null or undefined
+            assertParamExists('authUpdatePassword', 'update_password_request', update_password_request)
+            const localVarPath = `/user/password`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(update_password_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {UpdatePhoneRequest} [update_phone_request] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authUpdatePhone: async (update_phone_request?: UpdatePhoneRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/user/phone`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(update_phone_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -508,6 +652,42 @@ export const AuthApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @param {UpdateEmailRequest} update_email_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authUpdateEmail(update_email_request: UpdateEmailRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthUser200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authUpdateEmail(update_email_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthApi.authUpdateEmail']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {UpdatePasswordRequest} update_password_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authUpdatePassword(update_password_request: UpdatePasswordRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthUpdatePassword200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authUpdatePassword(update_password_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthApi.authUpdatePassword']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {UpdatePhoneRequest} [update_phone_request] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authUpdatePhone(update_phone_request?: UpdatePhoneRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthUser200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authUpdatePhone(update_phone_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthApi.authUpdatePhone']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -554,6 +734,33 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
+         * @param {AuthApiAuthUpdateEmailRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authUpdateEmail(requestParameters: AuthApiAuthUpdateEmailRequest, options?: RawAxiosRequestConfig): AxiosPromise<AuthUser200Response> {
+            return localVarFp.authUpdateEmail(requestParameters.update_email_request, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {AuthApiAuthUpdatePasswordRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authUpdatePassword(requestParameters: AuthApiAuthUpdatePasswordRequest, options?: RawAxiosRequestConfig): AxiosPromise<AuthUpdatePassword200Response> {
+            return localVarFp.authUpdatePassword(requestParameters.update_password_request, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {AuthApiAuthUpdatePhoneRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authUpdatePhone(requestParameters: AuthApiAuthUpdatePhoneRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<AuthUser200Response> {
+            return localVarFp.authUpdatePhone(requestParameters.update_phone_request, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -575,6 +782,27 @@ export interface AuthApiAuthLoginRequest {
  */
 export interface AuthApiAuthRegisterRequest {
     readonly register_request: RegisterRequest
+}
+
+/**
+ * Request parameters for authUpdateEmail operation in AuthApi.
+ */
+export interface AuthApiAuthUpdateEmailRequest {
+    readonly update_email_request: UpdateEmailRequest
+}
+
+/**
+ * Request parameters for authUpdatePassword operation in AuthApi.
+ */
+export interface AuthApiAuthUpdatePasswordRequest {
+    readonly update_password_request: UpdatePasswordRequest
+}
+
+/**
+ * Request parameters for authUpdatePhone operation in AuthApi.
+ */
+export interface AuthApiAuthUpdatePhoneRequest {
+    readonly update_phone_request?: UpdatePhoneRequest
 }
 
 /**
@@ -612,6 +840,36 @@ export class AuthApi extends BaseAPI {
 
     /**
      * 
+     * @param {AuthApiAuthUpdateEmailRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public authUpdateEmail(requestParameters: AuthApiAuthUpdateEmailRequest, options?: RawAxiosRequestConfig) {
+        return AuthApiFp(this.configuration).authUpdateEmail(requestParameters.update_email_request, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {AuthApiAuthUpdatePasswordRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public authUpdatePassword(requestParameters: AuthApiAuthUpdatePasswordRequest, options?: RawAxiosRequestConfig) {
+        return AuthApiFp(this.configuration).authUpdatePassword(requestParameters.update_password_request, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {AuthApiAuthUpdatePhoneRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public authUpdatePhone(requestParameters: AuthApiAuthUpdatePhoneRequest = {}, options?: RawAxiosRequestConfig) {
+        return AuthApiFp(this.configuration).authUpdatePhone(requestParameters.update_phone_request, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -629,7 +887,7 @@ export const CategoryApiAxiosParamCreator = function (configuration?: Configurat
     return {
         /**
          * 
-         * @summary Get all parent categories with nested children
+         * @summary Get all parent categories with nested children (up to 4 levels deep)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -659,7 +917,7 @@ export const CategoryApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary Get category with nested subcategories
+         * @summary Get category with up to 3 levels of children and full ancestor chain
          * @param {string} slug 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -702,7 +960,7 @@ export const CategoryApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary Get all parent categories with nested children
+         * @summary Get all parent categories with nested children (up to 4 levels deep)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -714,7 +972,7 @@ export const CategoryApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Get category with nested subcategories
+         * @summary Get category with up to 3 levels of children and full ancestor chain
          * @param {string} slug 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -736,7 +994,7 @@ export const CategoryApiFactory = function (configuration?: Configuration, baseP
     return {
         /**
          * 
-         * @summary Get all parent categories with nested children
+         * @summary Get all parent categories with nested children (up to 4 levels deep)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -745,7 +1003,7 @@ export const CategoryApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary Get category with nested subcategories
+         * @summary Get category with up to 3 levels of children and full ancestor chain
          * @param {CategoryApiCategoryShowRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -769,7 +1027,7 @@ export interface CategoryApiCategoryShowRequest {
 export class CategoryApi extends BaseAPI {
     /**
      * 
-     * @summary Get all parent categories with nested children
+     * @summary Get all parent categories with nested children (up to 4 levels deep)
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -779,13 +1037,103 @@ export class CategoryApi extends BaseAPI {
 
     /**
      * 
-     * @summary Get category with nested subcategories
+     * @summary Get category with up to 3 levels of children and full ancestor chain
      * @param {CategoryApiCategoryShowRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public categoryShow(requestParameters: CategoryApiCategoryShowRequest, options?: RawAxiosRequestConfig) {
         return CategoryApiFp(this.configuration).categoryShow(requestParameters.slug, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * DefaultApi - axios parameter creator
+ */
+export const DefaultApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        internalReindexPost: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/internal/reindex`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * DefaultApi - functional programming interface
+ */
+export const DefaultApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = DefaultApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async internalReindexPost(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<InternalReindexPost200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.internalReindexPost(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DefaultApi.internalReindexPost']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * DefaultApi - factory interface
+ */
+export const DefaultApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = DefaultApiFp(configuration)
+    return {
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        internalReindexPost(options?: RawAxiosRequestConfig): AxiosPromise<InternalReindexPost200Response> {
+            return localVarFp.internalReindexPost(options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * DefaultApi - object-oriented interface
+ */
+export class DefaultApi extends BaseAPI {
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public internalReindexPost(options?: RawAxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).internalReindexPost(options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -1073,7 +1421,7 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
-         * @summary Get popular products by category slug
+         * @summary Get popular products by category slug. Includes all descendant categories. Falls back to ancestors if the subtree has no products
          * @param {string} slug 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1286,6 +1634,36 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary Get products with the highest discount percentage
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productTopDiscounts: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/products/top-discounts`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary Get trending products (most viewed)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1337,7 +1715,7 @@ export const ProductApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary Get popular products by category slug
+         * @summary Get popular products by category slug. Includes all descendant categories. Falls back to ancestors if the subtree has no products
          * @param {string} slug 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1404,6 +1782,18 @@ export const ProductApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary Get products with the highest discount percentage
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productTopDiscounts(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPopularByCategory200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productTopDiscounts(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductApi.productTopDiscounts']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary Get trending products (most viewed)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1434,7 +1824,7 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
-         * @summary Get popular products by category slug
+         * @summary Get popular products by category slug. Includes all descendant categories. Falls back to ancestors if the subtree has no products
          * @param {ProductApiProductPopularByCategoryRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1470,6 +1860,15 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
          */
         productShow(requestParameters: ProductApiProductShowRequest, options?: RawAxiosRequestConfig): AxiosPromise<ProductShow200Response> {
             return localVarFp.productShow(requestParameters.slug, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get products with the highest discount percentage
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productTopDiscounts(options?: RawAxiosRequestConfig): AxiosPromise<ProductPopularByCategory200Response> {
+            return localVarFp.productTopDiscounts(options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1603,7 +2002,7 @@ export class ProductApi extends BaseAPI {
 
     /**
      * 
-     * @summary Get popular products by category slug
+     * @summary Get popular products by category slug. Includes all descendant categories. Falls back to ancestors if the subtree has no products
      * @param {ProductApiProductPopularByCategoryRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1642,6 +2041,16 @@ export class ProductApi extends BaseAPI {
      */
     public productShow(requestParameters: ProductApiProductShowRequest, options?: RawAxiosRequestConfig) {
         return ProductApiFp(this.configuration).productShow(requestParameters.slug, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get products with the highest discount percentage
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productTopDiscounts(options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productTopDiscounts(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

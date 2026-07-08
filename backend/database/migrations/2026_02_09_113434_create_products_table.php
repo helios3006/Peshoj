@@ -24,12 +24,15 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->integer('view_count')->default(0);
             $table->timestamps();
-            
+
             $table->index('category_id');
             $table->index('slug');
             $table->index('brand');
             $table->index('is_active');
-            $table->fullText(['name', 'description']); // For search
+
+            if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+                $table->fullText(['name', 'description']); // For search
+            }
         });
     }
 

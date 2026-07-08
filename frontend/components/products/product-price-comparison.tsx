@@ -3,11 +3,11 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { ProductPriceResource } from '@/src/api/generated'
-import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ExternalLink, Store, TrendingDown, Package } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, formatPrice } from '@/lib/utils'
+import { Button, buttonVariants } from '@/components/ui/button'
 
 interface ProductPriceComparisonProps {
   prices: ProductPriceResource[]
@@ -86,6 +86,7 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
   const hasDiscount = price.is_on_sale === 'true' && price.original_price && Number(price.original_price) > Number(price.price)
   const isAvailable = price.is_available && price.stock_status !== 'out_of_stock'
 
+
   return (
     <div
       className={cn(
@@ -151,14 +152,12 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
                 : 'text-foreground'
             )}
           >
-            {price.currency?.symbol || '£'}
-            {Number(price.price).toFixed(2)}
+            {formatPrice(price.price)} L
           </span>
-          
+
           {hasDiscount && (
             <span className="text-sm text-muted-foreground line-through">
-              {price.currency?.symbol || '£'}
-              {Number(price.original_price).toFixed(2)}
+              {formatPrice(price.original_price)} L
             </span>
           )}
         </div>
@@ -170,28 +169,21 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
           </Badge>
         ) : savingsFromLowest > 0 ? (
           <p className="text-xs text-muted-foreground mt-1">
-            +{price.currency?.symbol || '£'}
-            {savingsFromLowest.toFixed(2)} vs lowest
+            +{formatPrice(savingsFromLowest)} L vs lowest
           </p>
         ) : null}
       </div>
 
       {/* Go to Store Button */}
-      <Button
-        asChild
-        className="shrink-0"
-        disabled={!isAvailable}
+      <a
+        href={price.product_url || price.store?.website_url || '#'}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(buttonVariants(), 'shrink-0')}
       >
-        <a
-          href={price.product_url || '#'}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(!isAvailable && 'pointer-events-none opacity-50')}
-        >
-          Go to Store
-          <ExternalLink className="ml-2 h-4 w-4" />
-        </a>
-      </Button>
+        Go to Store
+        <ExternalLink className="ml-2 h-4 w-4" />
+      </a>
     </div>
   )
 }

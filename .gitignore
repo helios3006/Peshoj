@@ -3,5 +3,6 @@
 .env.production
 .envrc
 node_modules/
+.openapi-temp
 .next/
 vendor/

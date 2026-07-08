@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCategory } from '@/lib/hooks/use-categories'
 import { useCategoryProducts } from '@/lib/hooks/use-products'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -7,6 +8,97 @@ import { CategoryLayout } from './category-layout'
 import { CategoryBreadcrumb } from './category-breadcrumb'
 import { SubcategoryCard } from './subcategory-card'
 import { HorizontalProductScroll } from '@/components/products/horizontal-product-scroll'
+import { CategoryResource } from '@/src/api/generated'
+
+function buildAncestors(category: CategoryResource): CategoryResource[] {
+  const ancestors: CategoryResource[] = []
+  let current = category.parent
+  while (current) {
+    ancestors.unshift(current)
+    current = current.parent
+  }
+  return ancestors
+}
+
+function leafHref(slug: string) {
+  return `/categories/${slug}`
+}
+
+/** All children are leaves — show a compact chip grid */
+function LeafChips({ children }: { children: CategoryResource[] }) {
+  return (
+    <div className="flex flex-wrap gap-2 mb-12">
+      {children.map((leaf) => (
+        <Link
+          key={leaf.id}
+          href={leafHref(leaf.slug ?? '')}
+          className="text-sm px-3 py-1.5 rounded-full border border-border hover:border-primary hover:text-primary transition-colors"
+        >
+          {leaf.name}
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+/** Children are groups whose children are leaves — show group headings + leaf chips */
+function GroupSections({ children }: { children: CategoryResource[] }) {
+  return (
+    <div className="space-y-8 mb-12">
+      {children.map((group) => (
+        <div key={group.id}>
+          <h3 className="text-base font-semibold uppercase tracking-wide text-muted-foreground mb-3 pb-2 border-b border-border">
+            <Link
+              href={`/categories/${group.slug ?? ''}`}
+              className="hover:text-foreground transition-colors"
+            >
+              {group.name}
+            </Link>
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {group.children?.map((leaf) => (
+              <Link
+                key={leaf.id}
+                href={leafHref(leaf.slug ?? '')}
+                className="text-sm px-3 py-1.5 rounded-full border border-border hover:border-primary hover:text-primary transition-colors"
+              >
+                {leaf.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function SubcategoryGrid({ children }: { children: CategoryResource[] }) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 w-full max-w-full">
+      {children.map((subcategory) => (
+        <div key={subcategory.id} className="min-w-0">
+          <SubcategoryCard subcategory={subcategory} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function CategoryChildren({ children }: { children: CategoryResource[] }) {
+  if (children.length === 0) return null
+
+  const allLeaves = children.every((c) => (c.children?.length ?? 0) === 0)
+  if (allLeaves) return <LeafChips>{children}</LeafChips>
+
+  const allGroupsWithLeaves =
+    children.every((c) => (c.children?.length ?? 0) > 0) &&
+    children.every((c) =>
+      c.children!.every((gc) => (gc.children?.length ?? 0) === 0),
+    )
+  if (allGroupsWithLeaves) return <GroupSections>{children}</GroupSections>
+
+  return <SubcategoryGrid>{children}</SubcategoryGrid>
+}
 
 export function CategoryDetailView({ slug }: { slug: string }) {
   const { data: category, isLoading } = useCategory(slug)
@@ -30,28 +122,25 @@ export function CategoryDetailView({ slug }: { slug: string }) {
     )
   }
 
+  const ancestors = buildAncestors(category)
+  const breadcrumbItems = [
+    { label: 'Start', href: '/' },
+    { label: 'All categories', href: '/categories' },
+    ...ancestors.map((a) => ({
+      label: a.name ?? '',
+      href: `/categories/${a.slug}`,
+    })),
+    { label: category.name ?? '' },
+  ]
+
   return (
     <CategoryLayout currentSlug={slug}>
-      <CategoryBreadcrumb
-        items={[
-          { label: 'Start', href: '/' },
-          { label: 'All categories', href: '/categories' },
-          { label: category.name },
-        ]}
-      />
+      <CategoryBreadcrumb items={breadcrumbItems} />
 
       <h1 className="text-4xl font-bold mb-8">{category.name}</h1>
 
-      {/* Category Grid */}
       {category.children && category.children.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 w-full max-w-full">
-          {category.children.map((subcategory) => (
-            <div key={subcategory.id} className="min-w-0">
-              {' '}
-              <SubcategoryCard subcategory={subcategory} />
-            </div>
-          ))}
-        </div>
+        <CategoryChildren>{category.children}</CategoryChildren>
       )}
 
       {/* Products Section */}

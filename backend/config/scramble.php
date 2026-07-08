@@ -30,7 +30,7 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => '',
+        'description' => 'API for the Albanian e-commerce price comparison platform. Browse products, categories, and compare prices across Albanian online stores.',
     ],
 
     /*

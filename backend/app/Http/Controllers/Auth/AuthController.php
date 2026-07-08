@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\UpdateEmailRequest;
+use App\Http\Requests\Auth\UpdatePasswordRequest;
+use App\Http\Requests\Auth\UpdatePhoneRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -66,5 +69,31 @@ class AuthController extends Controller
     public function user(Request $request): UserResource
     {
         return new UserResource($request->user());
+    }
+
+    public function updatePhone(UpdatePhoneRequest $request): UserResource
+    {
+        $user = $request->user();
+        $user->update(['phone' => $request->validated('phone')]);
+
+        return new UserResource($user);
+    }
+
+    public function updateEmail(UpdateEmailRequest $request): UserResource
+    {
+        $user = $request->user();
+        $user->update(['email' => $request->validated('email')]);
+
+        return new UserResource($user);
+    }
+
+    public function updatePassword(UpdatePasswordRequest $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->update(['password' => Hash::make($request->validated('password'))]);
+
+        return response()->json([
+            'message' => 'Password updated successfully',
+        ]);
     }
 }

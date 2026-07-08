@@ -1,4 +1,4 @@
-import { useQuery, queryOptions, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, queryOptions } from '@tanstack/react-query'
 import { categoriesApi } from '@/src/api/client'
 
 // Query keys

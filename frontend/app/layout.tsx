@@ -26,8 +26,7 @@ export const metadata: Metadata = {
   description: 'Compare prices across different platforms',
 }
 
-// Force dynamic rendering to prevent build-time API calls
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export default async function RootLayout({
   children,

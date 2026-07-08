@@ -2,12 +2,15 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { TrendingUp, Clock, Heart, Star, Store } from 'lucide-react'
+import { Heart, Star, Store } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
+import { cn, formatPrice, resolveImageUrl } from '@/lib/utils'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { ProductResource } from '@/src/api/generated'
+import { useUser } from '@/lib/hooks/use-auth'
+import { useToggleWatchlist } from '@/lib/hooks/use-watchlist'
 interface ProductCardProps extends ProductResource {
   showDiscount?: boolean
   showViewCount?: boolean
@@ -20,27 +23,23 @@ export function ProductCard({
   name,
   slug,
   image,
-  category,
   lowest_price,
   highest_price,
   store_count,
-  view_count,
-  created_at,
   showDiscount = false,
-  showViewCount = false,
-  showDate = false,
   className,
 }: ProductCardProps) {
-  const [isFavorite, setIsFavorite] = useState(false)
+  const router = useRouter()
+  const { data: user } = useUser()
+  const { isInWatchlist, toggle, isPending } = useToggleWatchlist(id)
+  const [imgError, setImgError] = useState(false)
 
   const discount =
     highest_price && lowest_price && highest_price > lowest_price
       ? Math.round(((highest_price - lowest_price) / highest_price) * 100)
       : 0
 
-  const priceColor = showDiscount
-    ? 'text-green-600 dark:text-green-500'
-    : 'text-primary'
+  const priceColor = 'text-foreground'
 
   // Generate a deterministic rating between 4.0 and 5.0 based on product ID
   const rating = (4.0 + ((id * 7) % 10) / 10).toFixed(1)
@@ -48,7 +47,11 @@ export function ProductCard({
   const handleFavoriteClick = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
-    setIsFavorite(!isFavorite)
+    if (!user) {
+      router.push('/login')
+      return
+    }
+    if (!isPending) toggle()
   }
 
   return (
@@ -73,7 +76,7 @@ export function ProductCard({
             <Heart
               className={cn(
                 'h-4 w-4 transition-colors',
-                isFavorite
+                isInWatchlist
                   ? 'fill-rose-500 text-rose-500'
                   : 'text-gray-600 dark:text-gray-400',
               )}
@@ -82,13 +85,14 @@ export function ProductCard({
 
           {/* Product Image */}
           <div className="aspect-square rounded-2xl bg-[rgba(102,102,153,0.05)] dark:bg-gray-900/50 flex items-center justify-center overflow-hidden relative">
-            {image && image !== 'no image found' ? (
+            {resolveImageUrl(image) && !imgError ? (
               <Image
-                src={image}
+                src={resolveImageUrl(image)}
                 alt={name}
                 fill
                 className="object-contain p-6 transition-transform duration-300 group-hover:scale-110"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                onError={() => setImgError(true)}
               />
             ) : (
               <span className="text-6xl">📦</span>
@@ -99,7 +103,7 @@ export function ProductCard({
           <div className="space-y-2 p-4">
             {/* Name and Rating */}
             <div className="flex items-start justify-between gap-2">
-              <h3 className="font-semibold text-base line-clamp-2 group-hover:text-primary transition-colors flex-1 text-foreground dark:text-foreground">
+              <h3 className="font-semibold text-base line-clamp-2 flex-1 text-foreground dark:text-foreground">
                 {name}
               </h3>
               <div className="flex items-center gap-1 shrink-0">
@@ -113,11 +117,11 @@ export function ProductCard({
             {/* Price */}
             <div className="flex items-baseline gap-2">
               <span className={cn('text-2xl font-bold', priceColor)}>
-                £{lowest_price.toFixed(2)}
+                {formatPrice(lowest_price)} L
               </span>
               {highest_price && lowest_price !== highest_price && (
                 <span className="text-base text-muted-foreground line-through">
-                  £{highest_price.toFixed(2)}
+                  {formatPrice(highest_price)} L
                 </span>
               )}
             </div>
