@@ -82,8 +82,7 @@ class ProductController extends Controller
                 ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
                 ->active()
                 ->whereHas('prices', function ($query) {
-                    $query->whereNotNull('original_price')
-                        ->whereColumn('price', '<', 'original_price')
+                    $query->where('is_on_sale', true)
                         ->where('last_checked_at', '>=', now()->subMonth()); // change to subday in prod
                 })
                 ->limit(8)
@@ -108,14 +107,12 @@ class ProductController extends Controller
                 ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
                 ->active()
                 ->whereHas('prices', function ($q) {
-                    $q->whereNotNull('original_price')
-                        ->whereColumn('price', '<', 'original_price');
+                    $q->where('is_on_sale', true);
                 })
                 ->orderByDesc(
                     ProductPrice::selectRaw('MAX((original_price - price) / original_price * 100)')
                         ->whereColumn('product_id', 'products.id')
-                        ->whereNotNull('original_price')
-                        ->whereColumn('price', '<', 'original_price')
+                        ->where('is_on_sale', true)
                 )
                 ->limit(20)
                 ->get();

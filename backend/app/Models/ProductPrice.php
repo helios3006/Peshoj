@@ -74,6 +74,7 @@ class ProductPrice extends Model
         'price' => 'decimal:2',
         'original_price' => 'decimal:2',
         'is_available' => 'boolean',
+        'is_on_sale' => 'boolean',
         'last_checked_at' => 'datetime',
         'stock_status' => StockStatus::class,
         'condition' => ProductCondition::class,
