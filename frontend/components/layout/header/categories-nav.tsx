@@ -92,52 +92,56 @@ const CATEGORY_TREE: {
   },
 ]
 
+export function KategoriteMenu() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div
+      className="relative hidden md:flex items-center self-stretch"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button className="flex items-center gap-1.5 px-3 py-3 text-sm font-medium hover:text-primary transition-colors whitespace-nowrap shrink-0">
+        <Menu className="h-4 w-4" />
+        Kategorite
+        <ChevronDown className="h-3 w-3 ml-0.5" />
+      </button>
+
+      {open && (
+        <div className="absolute top-full left-0 z-[999] bg-background border border-border rounded-xl shadow-xl p-6 grid grid-cols-5 gap-6 min-w-[800px]">
+          {CATEGORY_TREE.map((parent) => (
+            <div key={parent.slug}>
+              <Link
+                href={`/categories/${parent.slug}`}
+                className="block text-sm font-bold text-foreground hover:text-primary mb-2"
+              >
+                {parent.name}
+              </Link>
+              <div className="space-y-1">
+                {parent.children.map((child) => (
+                  <Link
+                    key={child.slug}
+                    href={`/categories/${child.slug}`}
+                    className="block text-xs text-muted-foreground hover:text-primary transition-colors py-0.5"
+                  >
+                    {child.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function CategoriesNav() {
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
 
   return (
     <nav className="hidden md:block w-full border-b border-border/40 bg-background/95 backdrop-blur relative z-50">
       <div className="container mx-auto px-4 flex items-center justify-center gap-2">
-      {/* Kategorite mega-menu trigger */}
-      <div
-        className="relative flex items-center self-stretch"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-      >
-        <button className="flex items-center gap-1.5 px-3 py-3 text-sm font-medium hover:text-primary transition-colors whitespace-nowrap shrink-0">
-          <Menu className="h-4 w-4" />
-          Kategorite
-          <ChevronDown className="h-3 w-3 ml-0.5" />
-        </button>
-
-        {open && (
-          <div className="absolute top-full left-0 z-[999] bg-background border border-border rounded-xl shadow-xl p-6 grid grid-cols-5 gap-6 min-w-[800px]">
-            {CATEGORY_TREE.map((parent) => (
-              <div key={parent.slug}>
-                <Link
-                  href={`/categories/${parent.slug}`}
-                  className="block text-sm font-bold text-foreground hover:text-primary mb-2"
-                >
-                  {parent.name}
-                </Link>
-                <div className="space-y-1">
-                  {parent.children.map((child) => (
-                    <Link
-                      key={child.slug}
-                      href={`/categories/${child.slug}`}
-                      className="block text-xs text-muted-foreground hover:text-primary transition-colors py-0.5"
-                    >
-                      {child.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
       {/* Category links with icon + label */}
       {CATEGORY_TREE.map((category) => {
         const isActive = pathname.startsWith(`/categories/${category.slug}`)
