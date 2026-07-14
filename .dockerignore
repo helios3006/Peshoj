@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env.prod.local
+node*modules
+vendor
+*.log
+.DS*Store
+README.md
+documentation
+.vscode
+.idea
+*.md
+!DEPLOYMENT.md
+public/storage

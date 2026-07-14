@@ -1,0 +1,167 @@
+services:
+  # Laravel Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: price-comparison-backend
+    ports:
+      - "8004:8000"
+    volumes:
+      - .:/workspace
+      - ./backend:/var/www/html
+      - /var/www/html/vendor
+      - product-images:/var/www/html/public/product-images
+    environment:
+      - APP_ENV=local
+      - APP_URL=http://localhost:8000
+      - FRONTEND_URL=http://localhost:3000
+      - SANCTUM_STATEFUL_DOMAINS=localhost:3000,127.0.0.1:3000
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=price_comparison
+      - DB_USERNAME=user
+      - DB_PASSWORD=password
+      - CACHE_STORE=redis
+      - REDIS_HOST=redis
+      - REDIS_PASSWORD=null
+      - REDIS_PORT=6379
+      - SCOUT_DRIVER=meilisearch
+      - MEILISEARCH_HOST=http://meilisearch:7700
+      - MEILISEARCH_KEY=masterKeymasterKey
+    depends_on:
+      - mysql
+      - redis
+      - meilisearch
+    networks:
+      - app-network
+
+  # Next.js Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: price-comparison-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+      - product-images:/app/public/product-images
+    environment:
+      # Use this for Browser-side calls (Axios/Fetch in useEffect)
+      - NEXT_PUBLIC_API_URL=http://localhost:8004
+      # Use this for Server-side calls (SSR/Server Components)
+      - API_URL_INTERNAL=http://backend:8000
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: price-comparison-mysql
+    ports:
+      - "13306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=price_comparison
+      - MYSQL_USER=user
+      - MYSQL_PASSWORD=password
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - app-network
+    command: --bind-address=0.0.0.0
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: price-comparison-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-network
+    command: redis-server --appendonly yes
+
+  # Meilisearch
+  meilisearch:
+    image: getmeili/meilisearch:v1.6
+    container_name: price-comparison-meilisearch
+    ports:
+      - "7700:7700"
+    environment:
+      - MEILI_ENV=development
+      - MEILI_MASTER_KEY=masterKeymasterKey
+      - MEILI_NO_ANALYTICS=true
+    volumes:
+      - meilisearch-data:/meili_data
+    networks:
+      - app-network
+
+  # FlareSolverr — headless Chromium proxy for bypassing Cloudflare JS challenges
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: price-comparison-flaresolverr
+    environment:
+      - LOG_LEVEL=info
+    ports:
+      - "8191:8191"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Automated scraper — runs every SCRAPE_INTERVAL_SECONDS (default 1800 = 30 min)
+  scraper:
+    build:
+      context: ./scraper
+    container_name: price-comparison-scraper
+    volumes:
+      - ./scraper:/app
+      - product-images:/images
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=price_comparison
+      - DB_USERNAME=user
+      - DB_PASSWORD=password
+      - SCRAPER_SECRET=scraper-secret
+      - SCRAPE_INTERVAL_SECONDS=1800
+      - FLARESOLVERR_URL=http://flaresolverr:8191/v1
+    depends_on:
+      - mysql
+      - backend
+      - flaresolverr
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  dev-env:
+    build:
+      context: .
+      dockerfile: dev.Dockerfile # A special Dockerfile for full-stack dev
+    container_name: price-comparison-dev-shell
+    volumes:
+      - .:/workspace:cached
+      # Share docker socket so Copilot/Dev container can manage other containers
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - app-network
+    environment:
+      - APP_ENV=local
+    # Keep it running
+    command: sleep infinity
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  redis-data:
+  meilisearch-data:
+  product-images:

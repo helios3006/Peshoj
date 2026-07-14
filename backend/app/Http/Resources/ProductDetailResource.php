@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin \App\Models\Product
+ */
+class ProductDetailResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'description' => $this->description,
+            'brand' => $this->brand,
+            'model' => $this->model,
+            'sku' => $this->sku,
+            'specifications' => $this->specifications,
+            'category' => new CategoryResource($this->whenLoaded('category')),
+            'images' => ProductImageResource::collection($this->whenLoaded('images')),
+            'prices' => ProductPriceResource::collection($this->whenLoaded('prices')),
+            'view_count' => $this->view_count,
+        ];
+    }
+}

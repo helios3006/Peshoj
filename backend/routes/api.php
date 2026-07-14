@@ -1,0 +1,60 @@
+<?php
+
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\StatisticsController;
+use App\Http\Controllers\Api\WatchlistController;
+use App\Http\Controllers\Api\PriceAlertController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Route;
+
+// Public Routes
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/{slug}', [CategoryController::class, 'show']);
+Route::get('/categories/{slug}/products/popular', [ProductController::class, 'popularByCategory']);
+
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/search', [ProductController::class, 'search']);
+Route::get('/products/trending', [ProductController::class, 'trending']);
+Route::get('/products/price-drops', [ProductController::class, 'priceDrops']);
+Route::get('/products/top-discounts', [ProductController::class, 'topDiscounts']);
+Route::get('/products/{slug}', [ProductController::class, 'show']);
+
+Route::get('/statistics', [StatisticsController::class, 'index']);
+
+// Auth Routes
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
+// Protected Routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/user', [AuthController::class, 'user']);
+    Route::put('/user/phone', [AuthController::class, 'updatePhone']);
+    Route::put('/user/email', [AuthController::class, 'updateEmail']);
+    Route::put('/user/password', [AuthController::class, 'updatePassword']);
+
+    // Watchlist
+    Route::get('/watchlist', [WatchlistController::class, 'index']);
+    Route::post('/watchlist', [WatchlistController::class, 'store']);
+    Route::delete('/watchlist/{id}', [WatchlistController::class, 'destroy']);
+
+    // Price Alerts
+    Route::get('/price-alerts', [PriceAlertController::class, 'index']);
+    Route::post('/price-alerts', [PriceAlertController::class, 'store']);
+    Route::delete('/price-alerts/{id}', [PriceAlertController::class, 'destroy']);
+});
+
+
+// Internal endpoint called by the scraper service after each scrape cycle
+Route::post('/internal/reindex', function (Request $request) {
+    $secret = env('SCRAPER_SECRET', 'scraper-secret');
+    if ($request->header('X-Scraper-Secret') !== $secret) {
+        return response()->json(['error' => 'Unauthorized'], 401);
+    }
+    // Run in background so HTTP response returns immediately
+    shell_exec('php -d memory_limit=1G artisan scout:import "App\Models\Product" --chunk=100 > /dev/null 2>&1 &');
+    return response()->json(['status' => 'reindex started']);
+});

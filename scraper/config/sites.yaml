@@ -1,0 +1,1041 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# sites.yaml — master configuration for all Albanian e-commerce scrapers
+#
+# Structure per site
+# ------------------
+# <domain>:
+#   name:               Human-readable store name
+#   platform:           woocommerce | shopify | html (BeautifulSoup fallback)
+#   country:            ISO 3166-1 alpha-2 (always AL here)
+#   scraping_priority:  1–10 (higher = scraped more frequently)
+#   categories:
+#     <category_slug>:
+#       category_path:  URL path for the catalogue page
+#       category_slug:  WooCommerce category slug (API scrapers only)
+#       collection_handle: Shopify collection handle (Shopify scrapers only)
+#   per_page:           Products per request (API scrapers)
+#   selectors:          CSS selector overrides (html scrapers only)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Elektroshtepiake (Home Appliances) ─────────────────────────────────────
+
+gotech.al:
+  name: "GoTech"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 8
+  per_page: 100
+  categories:
+    elektroshtepiake:
+      category_path: /product-category/elektroshtepiake-te-medha
+      category_slug: elektroshtepiake-te-medha
+    pajisje-gatimi:
+      category_slug: pajisje-gatimi
+    pajisje-ftohjeje:
+      category_slug: pajisje-ftohjeje
+    pajisje-larese-tharese:
+      category_slug: pajisje-larese-tharese
+    fshesa-me-korent:
+      category_slug: fshesa-me-korent
+    hekurosje:
+      category_slug: hekurosje
+    boliere:
+      category_slug: boliere
+    lavastovilje:
+      category_slug: lavastovilje
+    elektroshtepiake-te-vogla:
+      category_slug: elektroshtepiake-te-vogla
+    kondicioner:
+      category_slug: kondicionere
+    # Electronics subcategories — slugs verified from gotech.al WooCommerce API
+    telefona:
+      category_slug: celulare
+    tableta:
+      category_slug: tablet
+    smart-watches:
+      category_slug: smartwatch
+    kufje:
+      category_slug: pajisje-audio
+    kompjutera:
+      category_slug: desktop
+    printer-scanner:
+      category_slug: printer
+    bokse-muzike:
+      category_slug: bokse-bluetooth
+    aspiratore:
+      category_slug: pajisje-aspirimi
+    makine-qethje:
+      category_slug: makina-qethese
+    gaming:
+      category_slug: lojra
+    scooters:
+      category_slug: scooter
+    televizor:
+      category_slug: televizore
+      exclude_keywords:
+        - playstation
+        - ps4
+        - ps5
+        - xbox
+        - controller
+        - gamepad
+        - dualsense
+        - dualshock
+        - nintendo
+        - console
+
+globe.al:
+  name: "Globe"
+  platform: html
+  country: AL
+  scraping_priority: 8
+  per_page: 36
+  categories:
+    elektroshtepiake:
+      category_path: /categories/elektroshtëpiake
+    elektronike:
+      category_path: /categories/elektronike
+  selectors:
+    product_list:
+      - div.product-card
+      - li.product
+    name:
+      - h2.product-title a
+      - .product-name
+    price_generic:
+      - .product-price .price
+      - span.amount
+    price_sale:
+      - .sale-price
+    price_regular:
+      - .regular-price
+    image:
+      - img.product-img
+      - img[data-src]
+    pagination_next:
+      - a.pagination__next
+      - a[rel="next"]
+
+neptun.al:
+  name: "Neptun"
+  # Custom CMS — data-categorydetails JSON in HTML, paginated via JSON-LD nextPage
+  platform: html
+  country: AL
+  scraping_priority: 10
+  categories:
+    telefona:
+      category_path: /telefoni-celulare.nspx
+    tableta:
+      category_path: /tablet.nspx
+    laptop:
+      category_path: /laptop.nspx
+    gaming:
+      category_path: /gaming.nspx
+    televizor:
+      category_path: /televizor.nspx
+    smart-watches:
+      category_path: /smartwatch.nspx
+    printer-scanner:
+      category_path: /printer.nspx
+    pajisje-ftohjeje:
+      category_path: /frigorifer.nspx
+    pajisje-larese-tharese:
+      category_path: /larje-dhe-tharje.nspx
+    pajisje-gatimi:
+      category_path: /gatimi.nspx
+    aspiratore:
+      category_path: /aspirimi.nspx
+    boliere:
+      category_path: /boliere.nspx
+    kondicioner:
+      category_path: /kondicionere.nspx
+    dron:
+      category_path: /dron.nspx
+    kufje:
+      category_path: /KUFJE.nspx
+    bokse-muzike:
+      category_path: /bokse-bluetooth.nspx
+
+azaelectronics.com:
+  name: "Aza Electronics"
+  # OpenCart store — WooCommerce API not available, scrapes HTML
+  platform: opencart
+  country: AL
+  scraping_priority: 7
+  categories:
+    telefona:
+      category_path: /smartphone
+    laptop:
+      category_path: /laptop
+    tableta:
+      category_path: /tablet
+
+electromagic.al:
+  name: "Electromagic"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    elektroshtepiake: {}
+    pajisje-ftohjeje:
+      collection_handle: frigorifer
+    pajisje-larese-tharese:
+      collection_handle: larese-tharese
+    fshesa-me-korent:
+      collection_handle: fshese
+    aspiratore:
+      collection_handle: aspirator
+    hekurosje:
+      collection_handle: hekur
+    boliere:
+      collection_handle: bojler
+    lavastovilje:
+      collection_handle: lavastovilje
+    elektroshtepiake-te-vogla:
+      collection_handle: elektroshtepiake-te-vogla
+    kondicioner:
+      collection_handle: kondicioner
+
+ozone.al:
+  name: "Ozone"
+  platform: prestashop
+  country: AL
+  scraping_priority: 7
+  categories:
+    pajisje-gatimi:
+      category_path: /48-gatimi
+    pajisje-ftohjeje:
+      category_path: /15-frigorifer-ngrires
+    pajisje-larese-tharese:
+      category_path: /10-lavatrice-tharese
+    hekurosje:
+      category_path: /70-hekura-per-hekurosje
+    boliere:
+      category_path: /111-boliera
+    lavastovilje:
+      category_path: /61-larese-enesh
+    elektroshtepiake-te-vogla:
+      category_path: /69-elektroshtepiake-te-vogla
+    kondicioner:
+      category_path: /17-klima
+    televizor:
+      category_path: /16-televizor-audio
+
+novahome.al:
+  name: "Nova Home"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    elektroshtepiake: {}
+    pajisje-gatimi:
+      collection_handle: gatim
+    pajisje-ftohjeje:
+      collection_handle: frigorifer-banak
+    pajisje-larese-tharese:
+      collection_handle: lavatrice-tharese
+    fshesa-me-korent:
+      collection_handle: fshesa-me-korent
+    hekurosje:
+      collection_handle: hekur
+    lavastovilje:
+      collection_handle: lavastovilje
+    elektroshtepiake-te-vogla:
+      collection_handle: elektroshtepiake-te-vogla
+    kondicioner:
+      collection_handle: freskuese-kondicioner
+
+megateksa.com:
+  name: "Megateksa"
+  platform: html
+  country: AL
+  scraping_priority: 5
+  categories:
+    elektroshtepiake:
+      category_paths:
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/frigorifere
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/lavatrice-dhe-tharese
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/lavastovilje
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/furra
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/mikrovale
+    pajisje-ftohjeje:
+      category_paths:
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/frigorifere
+    pajisje-larese-tharese:
+      category_paths:
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/lavatrice-dhe-tharese
+    lavastovilje:
+      category_paths:
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/lavastovilje
+    pajisje-gatimi:
+      category_paths:
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/furra
+        - /sq/elektroshtepiake/elektroshtepiake-te-medha/mikrovale
+    fshesa-me-korent:
+      category_paths:
+        - /sq/elektroshtepiake/fshesa-me-korent/fshesa-me-vakum-me-depozite-plastike
+        - /sq/elektroshtepiake/fshesa-me-korent/fshesa-me-vakum-me-qese
+    televizor:
+      category_paths:
+        - /sq/elektroshtepiake/tv-dhe-audio/televizore
+    hekurosje:
+      category_paths:
+        - /sq/elektroshtepiake/elektroshtepiake-te-vogla/hekurosje
+
+sulollarigroup.com:
+  name: "Sulollari Group"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 6
+  per_page: 100
+  categories:
+    elektroshtepiake: {}
+    pajisje-gatimi:
+      category_slug: furra
+    pajisje-ftohjeje:
+      category_slug: frigorifer
+    pajisje-larese-tharese:
+      category_slug: lavatrice
+    aspiratore:
+      category_slug: aspirator
+    boliere:
+      category_slug: bolier-dushi
+    lavastovilje:
+      category_slug: lavastovilje
+    elektroshtepiake-te-vogla:
+      category_slug: elektroshtepiake-te-vogla
+    kondicioner:
+      category_slug: kondicionere
+
+elektrotek-al.com:
+  name: "Elektrotek"
+  platform: prestashop
+  country: AL
+  scraping_priority: 5
+  base_url: https://elektrotek-al.com/store
+  categories:
+    elektroshtepiake:
+      category_path: /122-elektroshtepiake-te-medha-
+    pajisje-gatimi:
+      category_path: /90-gatimi
+    pajisje-ftohjeje:
+      category_path: /34-frigorifere
+    pajisje-larese-tharese:
+      category_path: /199-lavatrice
+    lavastovilje:
+      category_path: /61-lavastovilje
+    kondicioner:
+      category_path: /73-kondicionere
+    laptop:
+      category_path: /26-laptop
+
+shpresa.al:
+  name: "Shpresa"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 7
+  per_page: 100
+  categories:
+    elektroshtepiake:
+      category_slug: elektroshtepiake
+    kufje:
+      category_slug: aksesore
+    kamera:
+      category_slug: camera
+      exclude_keywords:
+        - microphone
+        - headphone
+        - headset
+        - speaker
+    scooters:
+      category_slug: electric-scooters
+    dron:
+      category_slug: dron-kamera-gimbal
+      include_keywords:
+        - drone
+        - dron
+        - mavic
+        - avata
+        - potensic
+        - uav
+        - autel
+
+shopmania.al:
+  name: "Shopmania"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    elektroshtepiake:
+      subcategory_slugs:
+        - FRIGORIFERE-DHE-TRAJTIM-UJI-nCIeH
+        - LAVATRICE-LAVASTOVILJE-L52ew
+        - GATIMI--PJEKJA-VCLVv
+        - PERGATITJE-USHQIMI--KAFE-vGIbf
+        - PASTRIM--HEKUROSJE-3hvwP
+        - KONDICIONERE-DHE-TRAJTIM-AJRI-AMpW0
+        - BOLIERE--PANELE-DIELLORE-70cJi
+    elektronike:
+      subcategory_slugs:
+        - TELEVIZORE-DEKODERA-AKSESORE-hVw2W
+        - FOTO-VIDEO-AUDIO-Vpklt
+        - GAMING-fe4bq
+    telefona:
+      subcategory_slugs:
+        - SMARTPHONE--CELULARE-Cym2n
+    tableta:
+      subcategory_slugs:
+        - TABLET--IPAD-7ZoZ6
+    kompjutera:
+      subcategory_slugs:
+        - DESKTOP--PERIFERI-Ckgga
+        - PJESE-KOMPJUTERI-c098l
+    laptop:
+      subcategory_slugs:
+        - LAPTOP-Z1X8E
+    smart-watches:
+      subcategory_slugs:
+        - SMART-WATCHES-VzJai
+
+# ── Elektronike (Electronics) ──────────────────────────────────────────────
+
+# Phone-focused stores
+celular.al:
+  name: "Celular.al"
+  platform: html
+  country: AL
+  scraping_priority: 7
+  categories:
+    telefona:
+      category_path: /products
+
+bss.com.al:
+  name: "BSS"
+  platform: html
+  country: AL
+  scraping_priority: 5
+  categories:
+    telefona:
+      category_path: /products
+
+355store.al:
+  name: "355 Store"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 6
+  per_page: 100
+  categories:
+    telefona:
+      category_slug: smartphones
+
+smartphoneshop.al:
+  name: "Smartphone Shop"
+  # WooCommerce Store API verified working
+  platform: woocommerce
+  country: AL
+  scraping_priority: 7
+  per_page: 100
+  categories:
+    telefona:
+      category_slug: celulare
+    tableta:
+      category_slug: laptop
+    smart-watches:
+      category_slug: ora
+    kufje:
+      category_slug: kufje
+
+# Laptop/PC-focused stores
+redline.al:
+  name: "Redline"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 6
+  per_page: 100
+  categories:
+    laptop:
+      category_slug: laptop
+
+pcstore.al:
+  name: "PC Store"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    kompjutera:
+      category_paths:
+        - /product-category/computers/desktop/all-in-one-pc/
+        - /product-category/computers/desktop/brand-name/
+        - /product-category/computers/desktop/assembled-by-pc-store/
+        - /product-category/computers/desktop/workstation/
+    laptop:
+      category_paths:
+        - /product-category/computers/laptop/business-notebook/
+        - /product-category/computers/laptop/gaming-notebooks/
+        - /product-category/computers/laptop/mobile-worksation/
+        - /product-category/computers/laptop/notebook/
+        - /product-category/computers/laptop/ultrabook/
+    gaming:
+      category_paths:
+        - /product-category/computers/gaming-pc/
+        - /product-category/gaming-zone/
+    pajisje-rrjeti:
+      category_paths:
+        - /product-category/networking/nas/
+        - /product-category/networking/router/
+        - /product-category/networking/switch/
+        - /product-category/networking/wireless/
+
+computerpro.al:
+  name: "Computer Pro"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 5
+  per_page: 100
+  categories:
+    kompjutera:
+      category_slug: kompjutera
+    laptop:
+      category_slug: laptop
+
+american-pc.com:
+  name: "American PC"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 5
+  per_page: 100
+  categories:
+    # Verified slugs from american-pc.com WooCommerce API
+    kompjutera:
+      category_slug: pcs
+      # Their "pcs" WooCommerce category mixes in cameras, projectors, and streaming
+      # devices. These keywords are matched case-insensitively against the product title.
+      exclude_keywords:
+        - camera
+        - webcam
+        - dashcam
+        - instax
+        - projector
+        - fire tv
+        - android tv
+        - tv box
+        - tv stick
+        - roku
+        - chromecast
+        - streaming
+        - mirroring
+        - gimbal
+        - airtag
+    laptop:
+      category_slugs:
+        - laptop
+        - macbook
+        - apple-macbook
+    gaming:
+      category_slug: gaming-pcs
+    printer-scanner:
+      category_slug: printer
+    kamera:
+      category_slug: kamera
+      exclude_keywords:
+        - tripod
+        - stativ
+    pajisje-rrjeti:
+      category_slug: wifi-routers
+    kufje:
+      category_slug: kufje
+    tableta:
+      category_slug: tablet
+    telefona:
+      category_slug: smartphone
+    smart-watches:
+      category_slug: smartwatch
+    bokse-muzike:
+      category_slug: boks-muzike
+
+planetcomputers.al:
+  name: "Planet Computers"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    kompjutera:
+      category_path: /informatika/pc-desktop-computers.html
+    laptop:
+      category_path: /informatika/laptop.html
+
+lv4tech.com:
+  name: "LV4 Tech"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 5
+  per_page: 100
+  categories:
+    # kompjutera was mapped to "electronics" which is far too broad (captured cameras,
+    # shavers, software). Removed until a more specific category slug is verified.
+
+point-computers.com:
+  name: "Point Computers"
+  platform: html
+  country: AL
+  scraping_priority: 5
+  categories:
+    laptop:
+      category_path: /products
+
+technosoft.al:
+  name: "Technosoft"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    laptop:
+      category_path: /products
+
+# ── Shendeti dhe mireqenia (Health & Wellness) ─────────────────────────────
+
+halsa.al:
+  name: "Halsa"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    shendeti: {}
+
+farma-city.al:
+  name: "Farma City"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 6
+  per_page: 100
+  categories:
+    shendeti: {}
+
+farmacibonsai.al:
+  name: "Farmaci Bonsai"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 7
+  per_page: 100
+  categories:
+    shendeti: {}
+
+farmaon.al:
+  name: "Farma On"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 7
+  per_page: 100
+  categories:
+    shendeti: {}
+
+goldfarmaci.com:
+  name: "Gold Farmaci"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    shendeti:
+      collection_handle: all
+
+farmanet.com:
+  name: "Farmanet"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    shendeti:
+      category_path: /products
+
+ditenate.al:
+  name: "Dite Nate"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 7
+  per_page: 100
+  categories:
+    shendeti: {}
+
+farmavitta.al:
+  name: "Farma Vitta"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    shendeti:
+      category_path: /products
+
+supplementalbania.com:
+  name: "Supplement Albania"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    shendeti:
+      collection_handle: supplements
+
+bodyfit.al:
+  name: "Bodyfit"
+  platform: shopify
+  country: AL
+  scraping_priority: 5
+  categories:
+    shendeti: {}
+
+kosport.al:
+  name: "Ko Sport"
+  platform: html
+  country: AL
+  scraping_priority: 5
+  categories:
+    shendeti:
+      category_paths:
+        - /shop/sq/10-proteina
+        - /shop/sq/15-shtim-ne-peshe
+        - /shop/sq/16-aminoacide
+        - /shop/sq/44-tonifikim-muskular
+        - /shop/sq/45-energji-qendrueshmeri
+        - /shop/sq/46-shtesa-bimore
+        - /shop/sq/48-pije
+
+fitzone.al:
+  name: "Fitzone"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 5
+  per_page: 100
+  categories:
+    shendeti: {}
+
+herballine.al:
+  name: "Herballine"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 6
+  per_page: 100
+  categories:
+    shendeti: {}
+
+bioherbal.al:
+  name: "Bio Herbal"
+  platform: html
+  country: AL
+  scraping_priority: 5
+  categories:
+    floket:
+      category_name: "Kujdesi për flokët"
+    fytyra:
+      category_name: "Kujdesi për fytyrën"
+    trupi:
+      category_name: "Kujdesi për trupin"
+
+# ── Bukuria (Beauty) ───────────────────────────────────────────────────────
+
+glowyskinshop.com:
+  name: "Glowy Skin Shop"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    fytyra:
+      collection_handle: fytyra
+    floket:
+      collection_handle: floket
+    trupi:
+      collection_handle: lares-trupi
+    nena-dhe-femija:
+      collection_handle: kujdesi-per-femijet
+
+beautene.al:
+  name: "Beautene"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 7
+  per_page: 100
+  categories:
+    # Verified slugs from beautene.al WooCommerce API
+    fytyra:
+      category_slug: fytyra
+    floket:
+      category_slug: floket
+    trupi:
+      category_slug: kujdesi-per-trupin
+    makeup:
+      category_slug: make-up
+    mbrojtje-nga-dielli:
+      category_slug: mbrojtja-nga-dielli
+    nena-dhe-femija:
+      category_slug: kujdesi-per-femije
+
+greencosmetics.al:
+  name: "Green Cosmetics"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    # Verified handles from greencosmetics.al Shopify API
+    fytyra:
+      collection_handle: fytyra
+    floket:
+      collection_handle: floke
+    makeup:
+      collection_handle: makeup-buzet
+    trupi:
+      collection_handle: duart-kembet
+
+kfarma.al:
+  name: "K Farma"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    # Verified handles from kfarma.al Shopify API
+    fytyra:
+      collection_handle: fytyra
+    floket:
+      collection_handle: floket
+    trupi:
+      collection_handle: trupi
+    makeup:
+      collection_handle: makeup
+    mbrojtje-nga-dielli:
+      collection_handle: krem-dielli
+    nena-dhe-femija:
+      collection_handle: produkte-per-bebe-femije
+    suplemente-vitamina:
+      collection_handle: suplemente-ushqime
+
+skinsharedoctor.com:
+  name: "Skin Share Doctor"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    # Verified handles from skinsharedoctor.com Shopify API
+    fytyra:
+      collection_handle: te-gjitha-tipet-e-lekures
+    floket:
+      collection_handle: te-gjitha-produktet-e-flokeve
+    trupi:
+      collection_handle: te-gjitha-produktet-e-trupit
+    mbrojtje-nga-dielli:
+      collection_handle: spf
+
+lush.al:
+  name: "Lush Albania"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 5
+  per_page: 100
+  categories:
+    trupi:
+      category_slug: bath-body
+    floket:
+      category_slug: hair
+    fytyra:
+      category_slug: face
+
+koralsecrets.al:
+  name: "Koral Secrets"
+  platform: shopify
+  country: AL
+  scraping_priority: 6
+  categories:
+    fytyra:
+      collection_handle: fytyra
+    floket:
+      collection_handle: floket
+    trupi:
+      collection_handle: trupi
+
+notsalbania.com:
+  name: "Nots Albania"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 6
+  per_page: 100
+  categories:
+    # Verified slugs from notsalbania.com WooCommerce API
+    fytyra:
+      category_slug: face
+    floket:
+      category_slug: hair
+    trupi:
+      category_slug: body
+    makeup:
+      category_slug: makeup
+
+# ── Kepuce dhe Veshje (Shoes & Clothing) ───────────────────────────────────
+
+sportproal.com:
+  name: "Sport Pro"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    kepuce-dhe-veshje:
+      category_path: /shop/
+
+gosport.al:
+  name: "Go Sport"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    kepuce-dhe-veshje:
+      category_ku_ids:
+        - 1
+        - 2
+
+xsport.al:
+  name: "X Sport"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 5
+  per_page: 100
+  categories:
+    meshkuj-bluza:
+      category_slug: bluze-2
+    femra-bluza:
+      category_slug: bluze-3
+    meshkuj-veshje-jashme:
+      category_slug: xhakete-teke
+    meshkuj-pantallona:
+      category_slug: pantallona-te-shkurtra
+    meshkuj-kostume-banje:
+      category_slug: pantallona-plazhi
+    femra-kostume:
+      category_slug: kostum
+    # Shoes — scrape last so they override any broader category on shared products
+    meshkuj-atlete:
+      category_slug: atlete-2
+    femra-atlete:
+      category_slug: atlete-3
+
+macronstoretirana.com:
+  name: "Macron Store Tirana"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 6
+  per_page: 100
+  categories:
+    meshkuj-bluza:
+      category_slug: bluze
+    meshkuj-canta:
+      category_slug: cante
+    meshkuj-pantallona:
+      category_slug: pantallon
+
+intersport.com.al:
+  name: "Intersport Albania"
+  platform: html
+  country: AL
+  scraping_priority: 7
+  categories:
+    kepuce-dhe-veshje:
+      category_path: /products
+
+balkansport.com.al:
+  name: "Balkan Sport"
+  platform: html
+  country: AL
+  scraping_priority: 5
+  categories:
+    kepuce-dhe-veshje:
+      category_path: /products
+
+sportreality.al:
+  name: "Sport Reality"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    kepuce-dhe-veshje: {}
+
+sportvision.al:
+  name: "Sport Vision Albania"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    meshkuj-shapka-sandale:
+      category_paths:
+        - /shapka/meshkuj/te-rritur
+        - /shapka-me-gisht/meshkuj/te-rritur
+    femra-shapka-sandale:
+      category_paths:
+        - /shapka/femra+unisex/te-rritur
+        - /shapka-me-gisht/femra+unisex/te-rritur
+        - /sandale/femra+unisex/te-rritur
+    meshkuj-kostume-banje:
+      category_paths:
+        - /pantallona-te-shkurtra/notim/meshkuj/te-rritur
+        - /veshje/meshkuj+unisex/notim/te-rritur
+    femra-kostume-banje:
+      category_path: /veshje/femra+unisex/notim/te-rritur
+    meshkuj-canta:
+      category_paths:
+        - /cante-shpine/meshkuj+unisex/te-rritur
+        - /cante-e-vogel/meshkuj+unisex/te-rritur
+        - /cante-per-palester
+    femra-canta:
+      category_paths:
+        - /cante/femra+unisex/te-rritur
+        - /cante-shpine/femra+unisex/te-rritur
+        - /cante-e-vogel/femra+unisex/te-rritur
+    femije-canta:
+      category_path: /cante-shpine/adoleshente+foshnje+femije-te-vegjel
+    femra-valixhe:
+      category_path: /valixhe/femra+unisex/te-rritur
+    meshkuj-valixhe:
+      category_path: /valixhe/femra+unisex/te-rritur
+    femije-valixhe:
+      category_path: /valixhe/femra+unisex/te-rritur
+    femra-corape:
+      category_paths:
+        - /corape/femra+unisex/te-rritur
+        - /corape/femra+unisex/te-rritur/page-2
+        - /corape/femra+unisex/te-rritur/page-3
+    femije-corape:
+      category_path: /corape/adoleshente+foshnje+femije-te-vegjel
+    meshkuj-corape:
+      category_paths:
+        - /corape/meshkuj+unisex/te-rritur
+        - /corape/meshkuj+unisex/te-rritur/page-2
+    meshkuj-te-brendshme:
+      category_path: /veshje-te-brendshme-/meshkuj/te-rritur
+    femra-te-brendshme:
+      category_path: /veshje-te-brendshme-
+    femije-te-brendshme:
+      category_path: /veshje-te-brendshme-/adoleshente+foshnje+femije-te-vegjel
+    femra-funde:
+      category_path: /fund/femra+unisex/te-rritur
+    femije-kepuce-te-lehta:
+      category_path: /kepuce/adoleshente+foshnje+femije-te-vegjel
+    femije-shapka-sandale:
+      category_paths:
+        - /shapka/adoleshente+foshnje+femije-te-vegjel
+        - /shapka/adoleshente+foshnje+femije-te-vegjel/page-2
+        - /shapka-me-gisht/adoleshente+foshnje+femije-te-vegjel
+    femije-atlete:
+      category_path: /atlete/adoleshente+foshnje+femije-te-vegjel
+
+fga.al:
+  name: "Fashion Group Albania"
+  platform: woocommerce
+  country: AL
+  scraping_priority: 7
+  per_page: 100
+  categories:
+    femra-funde:
+      category_slug: femra-funde
+    femije-kepuce-te-lehta:
+      category_slug: femije-kepuce
+
+buzzsneakers.al:
+  name: "Buzz Sneakers"
+  platform: html
+  country: AL
+  scraping_priority: 6
+  categories:
+    kepuce-dhe-veshje: {}

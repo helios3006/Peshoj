@@ -1,0 +1,7 @@
+export { HeroSection } from './hero-section'
+export { CategoriesSection } from './categories-section'
+export { HowItWorksSection } from './how-it-works-section'
+export { StatisticsSection } from './statistics-section'
+export { TrendingProductsSection } from './trending-products-section'
+export { PriceDropsSection } from './price-drops-section'
+export { PopularSearchesSection } from './popular-searches-section'

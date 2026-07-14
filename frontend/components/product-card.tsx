@@ -1,0 +1,142 @@
+'use client'
+
+import Link from 'next/link'
+import Image from 'next/image'
+import { Heart, Star, Store } from 'lucide-react'
+import { Card, CardContent } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { cn, formatPrice, resolveImageUrl } from '@/lib/utils'
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { ProductResource } from '@/src/api/generated'
+import { useUser } from '@/lib/hooks/use-auth'
+import { useToggleWatchlist } from '@/lib/hooks/use-watchlist'
+interface ProductCardProps extends ProductResource {
+  showDiscount?: boolean
+  showViewCount?: boolean
+  showDate?: boolean
+  className?: string
+}
+
+export function ProductCard({
+  id,
+  name,
+  slug,
+  image,
+  lowest_price,
+  highest_price,
+  store_count,
+  showDiscount = false,
+  className,
+}: ProductCardProps) {
+  const router = useRouter()
+  const { data: user } = useUser()
+  const { isInWatchlist, toggle, isPending } = useToggleWatchlist(id)
+  const [imgError, setImgError] = useState(false)
+
+  const discount =
+    highest_price && lowest_price && highest_price > lowest_price
+      ? Math.round(((highest_price - lowest_price) / highest_price) * 100)
+      : 0
+
+  const priceColor = 'text-foreground'
+
+  // Generate a deterministic rating between 4.0 and 5.0 based on product ID
+  const rating = (4.0 + ((id * 7) % 10) / 10).toFixed(1)
+
+  const handleFavoriteClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (!user) {
+      router.push('/login')
+      return
+    }
+    if (!isPending) toggle()
+  }
+
+  return (
+    <Link href={`/product/${slug}`} className={cn('', className)}>
+      <Card className="group h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-1 overflow-hidden border-0 bg-card dark:bg-card">
+        <CardContent className="relative p-0">
+          {/* Discount badge */}
+          {showDiscount && discount > 0 && (
+            <div className="absolute top-3 left-3 z-10">
+              <Badge className="bg-rose-100 dark:bg-rose-950/80 hover:bg-rose-100 dark:hover:bg-rose-950/80 text-rose-600 dark:text-rose-400 border-0 rounded-full px-2.5 py-1 text-xs font-semibold">
+                -{discount}%
+              </Badge>
+            </div>
+          )}
+
+          {/* Favorite button */}
+          <button
+            onClick={handleFavoriteClick}
+            className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all duration-200 hover:scale-110 hover:border-rose-300 dark:hover:border-rose-700 shadow-sm"
+            aria-label="Add to favorites"
+          >
+            <Heart
+              className={cn(
+                'h-4 w-4 transition-colors',
+                isInWatchlist
+                  ? 'fill-rose-500 text-rose-500'
+                  : 'text-gray-600 dark:text-gray-400',
+              )}
+            />
+          </button>
+
+          {/* Product Image */}
+          <div className="aspect-square rounded-2xl bg-[rgba(102,102,153,0.05)] dark:bg-gray-900/50 flex items-center justify-center overflow-hidden relative">
+            {resolveImageUrl(image) && !imgError ? (
+              <Image
+                src={resolveImageUrl(image)}
+                alt={name}
+                fill
+                className="object-contain p-6 transition-transform duration-300 group-hover:scale-110"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                onError={() => setImgError(true)}
+              />
+            ) : (
+              <span className="text-6xl">📦</span>
+            )}
+          </div>
+
+          {/* Product Info */}
+          <div className="space-y-2 p-4">
+            {/* Name and Rating */}
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="font-semibold text-base line-clamp-2 flex-1 text-foreground dark:text-foreground">
+                {name}
+              </h3>
+              <div className="flex items-center gap-1 shrink-0">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                <span className="text-sm font-medium text-foreground dark:text-foreground">
+                  {rating}
+                </span>
+              </div>
+            </div>
+
+            {/* Price */}
+            <div className="flex items-baseline gap-2">
+              <span className={cn('text-2xl font-bold', priceColor)}>
+                {formatPrice(lowest_price)} L
+              </span>
+              {highest_price && lowest_price !== highest_price && (
+                <span className="text-base text-muted-foreground line-through">
+                  {formatPrice(highest_price)} L
+                </span>
+              )}
+            </div>
+
+            {/* Stores indicator */}
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground pt-1">
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-border dark:border-border bg-background dark:bg-background">
+                <Store className="h-3.5 w-3.5" />
+                <span className="font-medium">{store_count}+</span>
+                <span>stores</span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
+  )
+}
