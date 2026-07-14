@@ -8,6 +8,7 @@ import { CategoryLayout } from './category-layout'
 import { CategoryBreadcrumb } from './category-breadcrumb'
 import { SubcategoryCard } from './subcategory-card'
 import { HorizontalProductScroll } from '@/components/products/horizontal-product-scroll'
+import { ProductsGrid } from './category-products-view'
 import { CategoryResource } from '@/src/api/generated'
 
 function buildAncestors(category: CategoryResource): CategoryResource[] {
@@ -143,7 +144,7 @@ export function CategoryDetailView({ slug }: { slug: string }) {
         <CategoryChildren>{category.children}</CategoryChildren>
       )}
 
-      {/* Products Section */}
+      {/* Popular Products Section */}
       <div className="border-t pt-8">
         <h2 className="text-2xl font-bold mb-6">
           Popular products in {category.name}
@@ -154,6 +155,19 @@ export function CategoryDetailView({ slug }: { slug: string }) {
           isLoading={isLoadingProducts}
           showViewCount={true}
           emptyMessage="No products found in this category yet"
+        />
+      </div>
+
+      {/* All Products Section */}
+      <div className="border-t pt-8 mt-8">
+        <h2 className="text-2xl font-bold mb-6">
+          All products in {category.name}
+        </h2>
+
+        <ProductsGrid
+          categorySlug={slug}
+          categoryId={category.id ?? 0}
+          showFilters={false}
         />
       </div>
     </CategoryLayout>

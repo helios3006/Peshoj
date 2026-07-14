@@ -37,11 +37,13 @@ interface CategoryProductsViewProps {
   ancestors?: Array<{ name: string; slug: string }>
 }
 
-function ProductsGrid({
+export function ProductsGrid({
   categoryId,
+  showFilters = true,
 }: {
   categorySlug: string
   categoryId: number
+  showFilters?: boolean
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -141,40 +143,44 @@ function ProductsGrid({
 
   return (
     <div className="flex gap-8">
-      {/* Filter Sidebar - Desktop */}
-      <div className="hidden w-80 flex-shrink-0 lg:block">
-        <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
-          <ProductFilterPanel
-            filters={filterOptions}
-            facets={facets}
-            selectedFilters={selectedFilters}
-            onFilterChange={updateURL}
-            searchQuery={filterSearchQuery}
-            onSearchChange={setFilterSearchQuery}
-          />
-        </div>
-      </div>
-
-      {/* Filter Sheet - Mobile */}
-      <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
-        <SheetContent side="bottom" className="h-[85vh] overflow-y-auto">
-          <SheetHeader>
-            <SheetTitle>Filters</SheetTitle>
-          </SheetHeader>
-          <div className="mt-4">
-            <ProductFilterPanel
-              filters={filterOptions}
-              facets={facets}
-              selectedFilters={selectedFilters}
-              onFilterChange={(filters, value) => {
-                updateURL(filters, value)
-              }}
-              searchQuery={filterSearchQuery}
-              onSearchChange={setFilterSearchQuery}
-            />
+      {showFilters && (
+        <>
+          {/* Filter Sidebar - Desktop */}
+          <div className="hidden w-80 flex-shrink-0 lg:block">
+            <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
+              <ProductFilterPanel
+                filters={filterOptions}
+                facets={facets}
+                selectedFilters={selectedFilters}
+                onFilterChange={updateURL}
+                searchQuery={filterSearchQuery}
+                onSearchChange={setFilterSearchQuery}
+              />
+            </div>
           </div>
-        </SheetContent>
-      </Sheet>
+
+          {/* Filter Sheet - Mobile */}
+          <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
+            <SheetContent side="bottom" className="h-[85vh] overflow-y-auto">
+              <SheetHeader>
+                <SheetTitle>Filters</SheetTitle>
+              </SheetHeader>
+              <div className="mt-4">
+                <ProductFilterPanel
+                  filters={filterOptions}
+                  facets={facets}
+                  selectedFilters={selectedFilters}
+                  onFilterChange={(filters, value) => {
+                    updateURL(filters, value)
+                  }}
+                  searchQuery={filterSearchQuery}
+                  onSearchChange={setFilterSearchQuery}
+                />
+              </div>
+            </SheetContent>
+          </Sheet>
+        </>
+      )}
 
       {/* Products Grid */}
       <div className="flex-1">
@@ -219,15 +225,17 @@ function ProductsGrid({
 
           <div className="flex items-center gap-2">
             {/* Mobile Filter Button */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden"
-            >
-              <SlidersHorizontal className="mr-2 h-4 w-4" />
-              Filters
-            </Button>
+            {showFilters && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setMobileFiltersOpen(true)}
+                className="lg:hidden"
+              >
+                <SlidersHorizontal className="mr-2 h-4 w-4" />
+                Filters
+              </Button>
+            )}
 
             <div className="flex items-center gap-2">
               <span className="hidden text-sm text-muted-foreground sm:inline">
