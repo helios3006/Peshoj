@@ -26,9 +26,7 @@ export const metadata: Metadata = {
   description: 'Compare prices across different platforms',
 }
 
-export const revalidate = 3600
-export const dynamic =
-  process.env.SKIP_STATIC_GENERATION === 'true' ? 'force-dynamic' : 'auto'
+export const dynamic = 'force-dynamic'
 
 export default async function RootLayout({
   children,

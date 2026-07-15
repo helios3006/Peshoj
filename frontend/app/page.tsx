@@ -19,9 +19,7 @@ import { SafeSection } from './safe-section'
 import TrendingProductsSkeleton from '@/components/suspense/TrendingProductsSkeleton'
 import PriceDropsSkeleton from '@/components/suspense/PriceDropsSkeleton'
 
-export const revalidate = 300
-export const dynamic =
-  process.env.SKIP_STATIC_GENERATION === 'true' ? 'force-dynamic' : 'auto'
+export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
   const queryClient = new QueryClient({
