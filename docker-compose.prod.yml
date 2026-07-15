@@ -11,6 +11,7 @@ services:
       - ./backend:/var/www/html
       - /var/www/html/vendor
       - backend-storage:/var/www/html/storage
+      - product-images:/var/www/html/public/product-images
     environment:
       - APP_ENV=production
       - APP_DEBUG=false
@@ -30,6 +31,7 @@ services:
       - SCOUT_DRIVER=meilisearch
       - MEILISEARCH_HOST=http://meilisearch:7700
       - MEILISEARCH_KEY=${MEILISEARCH_KEY}
+      - SCRAPER_SECRET=${SCRAPER_SECRET}
     depends_on:
       - mysql
       - redis
@@ -49,6 +51,8 @@ services:
     container_name: price-comparison-frontend
     ports:
       - "3000:3000"
+    volumes:
+      - product-images:/app/public/product-images
     environment:
       - NODE_ENV=production
       - NEXT_PUBLIC_API_URL=http://demo.peshoj.com
@@ -101,6 +105,41 @@ services:
       - app-network
     restart: unless-stopped
 
+  # FlareSolverr — headless Chromium proxy for bypassing Cloudflare JS challenges
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: price-comparison-flaresolverr
+    environment:
+      - LOG_LEVEL=info
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Automated scraper — runs every SCRAPE_INTERVAL_SECONDS (default 1800 = 30 min)
+  scraper:
+    build:
+      context: ./scraper
+    container_name: price-comparison-scraper
+    volumes:
+      - ./scraper:/app
+      - product-images:/images
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=price_comparison
+      - DB_USERNAME=user
+      - DB_PASSWORD=${DB_PASSWORD}
+      - SCRAPER_SECRET=${SCRAPER_SECRET}
+      - SCRAPE_INTERVAL_SECONDS=1800
+      - FLARESOLVERR_URL=http://flaresolverr:8191/v1
+    depends_on:
+      - mysql
+      - backend
+      - flaresolverr
+    networks:
+      - app-network
+    restart: unless-stopped
+
 networks:
   app-network:
     driver: bridge
@@ -110,3 +149,4 @@ volumes:
   redis-data:
   meilisearch-data:
   backend-storage:
+  product-images:

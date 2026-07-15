@@ -162,6 +162,7 @@ nano .env.prod.local
 # - DB_PASSWORD
 # - MYSQL_ROOT_PASSWORD
 # - MEILISEARCH_KEY
+# - SCRAPER_SECRET (shared between the scraper and backend containers)
 
 # Create backend .env
 cd backend
