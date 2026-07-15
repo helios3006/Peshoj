@@ -13,6 +13,8 @@ export const metadata = {
 }
 
 export const revalidate = 3600
+export const dynamic =
+  process.env.SKIP_STATIC_GENERATION === 'true' ? 'force-dynamic' : 'auto'
 
 export default async function CategoriesPage() {
   const queryClient = new QueryClient({

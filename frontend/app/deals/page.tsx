@@ -6,6 +6,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tag } from 'lucide-react'
 
 export const revalidate = 300
+export const dynamic =
+  process.env.SKIP_STATIC_GENERATION === 'true' ? 'force-dynamic' : 'auto'
 
 const skeleton = (
   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

@@ -20,6 +20,8 @@ import TrendingProductsSkeleton from '@/components/suspense/TrendingProductsSkel
 import PriceDropsSkeleton from '@/components/suspense/PriceDropsSkeleton'
 
 export const revalidate = 300
+export const dynamic =
+  process.env.SKIP_STATIC_GENERATION === 'true' ? 'force-dynamic' : 'auto'
 
 export default async function HomePage() {
   const queryClient = new QueryClient({
