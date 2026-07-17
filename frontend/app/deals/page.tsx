@@ -5,7 +5,7 @@ import { SafeSection } from '@/app/safe-section'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tag } from 'lucide-react'
 
-export const revalidate = 300
+export const dynamic = 'force-dynamic'
 
 const skeleton = (
   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">

@@ -12,7 +12,7 @@ export const metadata = {
   description: 'Browse all product categories and find the best deals',
 }
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export default async function CategoriesPage() {
   const queryClient = new QueryClient({

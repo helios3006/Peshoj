@@ -5,7 +5,7 @@ import { SafeSection } from '@/app/safe-section'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TrendingUp } from 'lucide-react'
 
-export const revalidate = 300
+export const dynamic = 'force-dynamic'
 
 const skeleton = (
   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
@@ -35,9 +35,9 @@ export default async function TrendingPage() {
         <div className="mb-8">
           <div className="flex items-center gap-2 text-primary mb-2">
             <TrendingUp className="h-5 w-5" />
-            <span className="text-sm font-medium">Trending Now</span>
+            <span className="text-sm font-medium">Në Modë</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold">Most Searched Products</h1>
+          <h1 className="text-3xl md:text-4xl font-bold">Produktet më të kërkuara</h1>
         </div>
         <SafeSection fallback={skeleton}>
           <TrendingGrid />

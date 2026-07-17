@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   description: 'Compare prices across different platforms',
 }
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export default async function RootLayout({
   children,

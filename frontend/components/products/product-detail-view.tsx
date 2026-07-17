@@ -75,7 +75,7 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
           {/* Description */}
           {product.description && (
             <div className="border-t pt-6">
-              <h2 className="text-lg font-semibold mb-3">Description</h2>
+              <h2 className="text-lg font-semibold mb-3">Përshkrimi</h2>
               <p className="text-muted-foreground leading-relaxed">
                 {product.description}
               </p>

@@ -19,7 +19,7 @@ import { SafeSection } from './safe-section'
 import TrendingProductsSkeleton from '@/components/suspense/TrendingProductsSkeleton'
 import PriceDropsSkeleton from '@/components/suspense/PriceDropsSkeleton'
 
-export const revalidate = 300
+export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
   const queryClient = new QueryClient({

@@ -16,15 +16,15 @@ export function TrendingProductsSection() {
           <div>
             <div className="flex items-center gap-2 text-primary mb-2">
               <TrendingUp className="h-5 w-5" />
-              <span className="text-sm font-medium">Trending Now</span>
+              <span className="text-sm font-medium">Në Modë</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold">
-              Most Searched Products
+              Produktet më të kërkuara
             </h2>
           </div>
           <Button variant="ghost" className="hidden sm:flex gap-2" asChild>
             <Link href="/trending">
-              View all
+              Shiko të gjitha
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
@@ -35,7 +35,7 @@ export function TrendingProductsSection() {
         <div className="mt-6 sm:hidden">
           <Button variant="outline" className="w-full gap-2" asChild>
             <Link href="/trending">
-              View all trending
+              Shiko të gjitha në modë
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>

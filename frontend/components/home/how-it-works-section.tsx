@@ -3,21 +3,21 @@ import { Search, ArrowRightLeft, Bell } from 'lucide-react'
 const steps = [
   {
     icon: Search,
-    title: 'Search Products',
+    title: 'Kërko produktin',
     description:
       'Enter the product you are looking for in our search bar and browse through thousands of options.',
     step: '01',
   },
   {
     icon: ArrowRightLeft,
-    title: 'Compare Prices',
+    title: 'Krahaso cmimet',
     description:
       'See prices from multiple retailers side by side and find the best deal instantly.',
     step: '02',
   },
   {
     icon: Bell,
-    title: 'Set Price Alerts',
+    title: 'Njoftohu për uljet',
     description:
       'Get notified when prices drop. Never miss a deal on products you want.',
     step: '03',
@@ -29,10 +29,9 @@ export function HowItWorksSection() {
     <section className="py-10 md:py-14 bg-muted/30">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">How It Works</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Si Funksionon</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Finding the best price has never been easier. Just three simple
-            steps.
+            Gjetja e çmimit më të mirë nuk ka qenë kurrë kaq e lehtë. Thjesht tre hapa të thjeshtë.
           </p>
         </div>
 

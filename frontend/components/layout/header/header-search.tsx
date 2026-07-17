@@ -14,13 +14,13 @@ export function HeaderSearch() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex-1 max-w-xs">
+    <form onSubmit={handleSubmit} className="flex-1 max-w-[730px]">
       <div className="relative flex items-center h-10">
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Për çfarë po kërkon?"
+          placeholder="Kërko për produkt, kategori apo brand"
           className="w-full h-full pl-4 pr-24 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground"
         />
         <button

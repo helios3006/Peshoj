@@ -16,15 +16,15 @@ export function PriceDropsSection() {
           <div>
             <div className="flex items-center gap-2 text-green-600 mb-2">
               <TrendingDown className="h-5 w-5" />
-              <span className="text-sm font-medium">Price Drops</span>
+              <span className="text-sm font-medium">Uljet e cmimeve</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold">
-              Recent Price Drops
+              Uljet e fundit të cmimeve
             </h2>
           </div>
           <Button variant="ghost" className="hidden sm:flex gap-2" asChild>
             <Link href="/deals">
-              View all deals
+              Shiko të gjitha uljet
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
@@ -39,7 +39,7 @@ export function PriceDropsSection() {
         <div className="mt-6 sm:hidden">
           <Button variant="outline" className="w-full gap-2" asChild>
             <Link href="/deals">
-              View all deals
+              Shiko të gjitha uljet
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
