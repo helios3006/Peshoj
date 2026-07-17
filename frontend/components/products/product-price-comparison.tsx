@@ -34,16 +34,14 @@ export function ProductPriceComparison({ prices }: ProductPriceComparisonProps) 
       <CardHeader>
         <div className="flex items-start justify-between">
           <div>
-            <CardTitle className="text-2xl font-bold">Price Comparison</CardTitle>
-            <p className="text-sm text-muted-foreground mt-1">
-              {sortedPrices.length} store{sortedPrices.length !== 1 ? 's' : ''} available
-            </p>
+            <CardTitle className="text-2xl font-bold">Peshoj</CardTitle>
+            
           </div>
           
           {savingsPercentage > 0 && (
             <Badge className="bg-green-100 dark:bg-green-950/80 hover:bg-green-100 dark:hover:bg-green-950/80 text-green-600 dark:text-green-400 border-0 px-3 py-1.5">
               <TrendingDown className="h-3.5 w-3.5 mr-1" />
-              Save up to {savingsPercentage}%
+              Kurse deri në {savingsPercentage}%
             </Badge>
           )}
         </div>
@@ -123,11 +121,11 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
             {isAvailable ? (
               <Badge variant="outline" className="text-xs bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800">
                 <Package className="h-3 w-3 mr-1" />
-                In Stock
+                Në Stock
               </Badge>
             ) : (
               <Badge variant="outline" className="text-xs bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800">
-                Out of Stock
+                Jo në Stock
               </Badge>
             )}
 
@@ -165,7 +163,7 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
         {/* Savings or Discount Badge */}
         {isLowest ? (
           <Badge className="mt-1 bg-green-600 hover:bg-green-600 text-white">
-            Lowest Price
+            Cmimi më i ulët
           </Badge>
         ) : savingsFromLowest > 0 ? (
           <p className="text-xs text-muted-foreground mt-1">
@@ -181,7 +179,7 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
         rel="noopener noreferrer"
         className={cn(buttonVariants(), 'shrink-0')}
       >
-        Go to Store
+        Shih në {price.store?.name || 'Unknown Store'}
         <ExternalLink className="ml-2 h-4 w-4" />
       </a>
     </div>

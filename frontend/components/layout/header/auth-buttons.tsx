@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { User, ChevronDown, LogOut, Settings, Heart } from 'lucide-react'
+import { User, ChevronDown, LogOut, Settings, Heart, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -56,6 +56,18 @@ function WishlistButton() {
   )
 }
 
+function ShitButton() {
+  return (
+    <Link
+      href="/shit"
+      className="hidden sm:flex flex-col items-center gap-0.5 h-auto py-1 px-2 min-w-[52px] rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
+    >
+      <Sparkles className="h-5 w-5" />
+      <span className="text-[10px] leading-none">Shit</span>
+    </Link>
+  )
+}
+
 export function AuthButtons() {
   const { data: user, isLoading } = useUser()
   const logoutMutation = useLogout()
@@ -74,8 +86,6 @@ export function AuthButtons() {
 
   return (
     <div className="flex items-center">
-      <WishlistButton />
-
       {user ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -116,6 +126,9 @@ export function AuthButtons() {
       ) : (
         <NavIconButton icon={User} label="Regjistrohu" onClick={() => router.push('/register')} />
       )}
+
+      <WishlistButton />
+      <ShitButton />
     </div>
   )
 }

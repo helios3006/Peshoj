@@ -20,8 +20,6 @@ function buildAncestors(
   return ancestors
 }
 
-export const revalidate = 300
-
 export default async function CategoryProductsPage({ params }: PageProps) {
   const { slug } = await params
 

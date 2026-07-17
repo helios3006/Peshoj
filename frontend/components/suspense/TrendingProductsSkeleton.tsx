@@ -10,10 +10,10 @@ const TrendingProductsSkeleton = () => {
           <div>
             <div className="flex items-center gap-2 text-primary mb-2">
               <TrendingUp className="h-5 w-5" />
-              <span className="text-sm font-medium">Trending Now</span>
+              <span className="text-sm font-medium">Në Modë</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold">
-              Most Searched Products
+              Produktet më të kërkuara
             </h2>
           </div>
         </div>

@@ -8,29 +8,23 @@ const slides = [
   {
     id: 1,
     bg: 'bg-[#1a2b5e]',
-    headline: 'KRAHASONI ÇMIMET',
-    subtitle: 'Gjeni çmimin më të mirë në sekonda',
-    cta: 'Filloni tani',
+    headline: 'Pesho opsionet, zgjidh me te miren sot!',
+    cta: 'Kërko',
     href: '/categories',
-    emoji: '💻',
   },
   {
     id: 2,
     bg: 'bg-[#1e4d2b]',
-    headline: 'KURSENI ÇDO DITË',
-    subtitle: 'Mijëra produkte me çmime të ulëta',
-    cta: 'Shikoni oferta',
+    headline: 'Kurseni çdo ditë!',
+    cta: 'Kërko',
     href: '/deals',
-    emoji: '🛍️',
   },
   {
     id: 3,
     bg: 'bg-[#7c1d1d]',
-    headline: 'PRODUKTET TRENDING',
-    subtitle: 'Produktet më të kërkuara sot',
-    cta: 'Zbuloni tani',
+    headline: 'Ndiq trendin, kërko, pesho, bli!',
+    cta: 'Kërko',
     href: '/trending',
-    emoji: '🔥',
   },
 ]
 
@@ -45,7 +39,7 @@ export function HeroSection() {
     setCurrent((c) => (c - 1 + slides.length) % slides.length)
 
   useEffect(() => {
-    const timer = setInterval(next, 5000)
+    const timer = setInterval(next, 8000)
     return () => clearInterval(timer)
   }, [next])
 

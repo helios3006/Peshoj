@@ -10,10 +10,10 @@ const PriceDropsSkeleton = () => {
           <div>
             <div className="flex items-center gap-2 text-green-600 mb-2">
               <TrendingDown className="h-5 w-5" />
-              <span className="text-sm font-medium">Price Drops</span>
+              <span className="text-sm font-medium">Uljet e cmimeve</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold">
-              Recent Price Drops
+              Uljet e fundit të cmimeve
             </h2>
           </div>
         </div>

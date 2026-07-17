@@ -110,13 +110,13 @@ export function SimilarProducts({
     <section className="border-t pt-10 mt-8">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold">
-          Compare other {typeKeyword} prices
-        </h2>
+          Krahaso cmimet me produkte të ngjashme...
+        </h2>   
         <Link
           href={seeAllHref}
           className="flex items-center gap-1 text-sm text-primary hover:underline"
         >
-          See all results
+          Shiko të gjitha rezultatet
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

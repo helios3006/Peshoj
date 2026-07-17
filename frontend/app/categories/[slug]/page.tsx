@@ -16,8 +16,6 @@ export const metadata = {
   description: 'Browse products in this category',
 }
 
-export const revalidate = 300
-
 interface CategoryPageProps {
   params: Promise<{
     slug: string

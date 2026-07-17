@@ -12,8 +12,6 @@ export const metadata = {
   description: 'View detailed product information and compare prices',
 }
 
-export const revalidate = 60
-
 interface ProductPageProps {
   params: Promise<{
     slug: string

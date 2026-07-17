@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import {
-  Menu,
   ChevronDown,
   Refrigerator,
   Laptop,
@@ -102,7 +101,6 @@ export function KategoriteMenu() {
       onMouseLeave={() => setOpen(false)}
     >
       <button className="flex items-center gap-1.5 px-3 py-3 text-sm font-medium hover:text-primary transition-colors whitespace-nowrap shrink-0">
-        <Menu className="h-4 w-4" />
         Kategorite
         <ChevronDown className="h-3 w-3 ml-0.5" />
       </button>
