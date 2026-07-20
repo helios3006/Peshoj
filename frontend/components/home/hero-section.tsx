@@ -65,18 +65,12 @@ export function HeroSection() {
             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
               {slide.headline}
             </h1>
-            <p className="text-base md:text-xl opacity-90">{slide.subtitle}</p>
             <Link
               href={slide.href}
               className="inline-block mt-2 px-8 py-3 bg-white text-gray-900 font-semibold rounded-md hover:bg-white/90 transition-colors text-sm md:text-base"
             >
               {slide.cta}
             </Link>
-          </div>
-
-          {/* Decorative emoji */}
-          <div className="hidden lg:block absolute right-20 top-1/2 -translate-y-1/2 text-[100px] select-none pointer-events-none">
-            {slide.emoji}
           </div>
 
           {/* Next */}
