@@ -53,7 +53,7 @@ class ProductController extends Controller
         $products = Cache::remember('products.trending', 300, function () {
             return Product::with([
                 'category:id,name,slug',
-                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'original_price', 'store_id']),
                 'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                     ->where('is_primary', true)->orderBy('sort_order'),
             ])
@@ -75,7 +75,7 @@ class ProductController extends Controller
         $products = Cache::remember('products.price-drops', 300, function () {
             return Product::with([
                 'category:id,name,slug',
-                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'original_price', 'store_id']),
                 'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                     ->where('is_primary', true)->orderBy('sort_order'),
             ])
@@ -100,7 +100,7 @@ class ProductController extends Controller
         $products = Cache::remember('products.top-discounts', 300, function () {
             return Product::with([
                 'category:id,name,slug',
-                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'original_price', 'store_id']),
                 'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                     ->where('is_primary', true)->orderBy('sort_order'),
             ])
@@ -135,7 +135,7 @@ class ProductController extends Controller
 
             $listWith = [
                 'category:id,name,slug',
-                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'original_price', 'store_id']),
                 'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                     ->where('is_primary', true)->orderBy('sort_order'),
             ];
@@ -347,7 +347,7 @@ class ProductController extends Controller
 
         $products = Product::with([
             'category:id,name,slug',
-            'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'store_id']),
+            'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'original_price', 'store_id']),
             'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                 ->where('is_primary', true)->orderBy('sort_order'),
         ])

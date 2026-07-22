@@ -1,6 +1,8 @@
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { topDiscountsQueryOptions } from '@/lib/hooks/use-products'
+import { bannerQueryOptions } from '@/lib/hooks/use-banners'
 import { DealsGrid } from '@/components/products/deals-grid'
+import { PageBanner } from '@/components/banner/page-banner'
 import { SafeSection } from '@/app/safe-section'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tag } from 'lucide-react'
@@ -27,18 +29,22 @@ export default async function DealsPage() {
     },
   })
 
-  await queryClient.prefetchQuery(topDiscountsQueryOptions())
+  await Promise.all([
+    queryClient.prefetchQuery(topDiscountsQueryOptions()),
+    queryClient.prefetchQuery(bannerQueryOptions('deals')),
+  ])
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <main className="container mx-auto px-4 py-10 md:py-14">
+        <PageBanner page="deals" />
         <div className="mb-8">
           <div className="flex items-center gap-2 text-green-600 mb-2">
             <Tag className="h-5 w-5" />
-            <span className="text-sm font-medium">Best Deals</span>
+            <span className="text-sm font-medium">Ofertat më të mira</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold">Top Discounts</h1>
-          <p className="text-muted-foreground mt-2">Products with the highest price reductions</p>
+          <h1 className="text-3xl md:text-4xl font-bold">Uljet e mëdha</h1>
+          <p className="text-muted-foreground mt-2">Produktet me uljet më të mëdha</p>
         </div>
         <SafeSection fallback={skeleton}>
           <DealsGrid />

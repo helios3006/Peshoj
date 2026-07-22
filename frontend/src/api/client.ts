@@ -1,5 +1,6 @@
 import {
   AuthApi,
+  BannerApi,
   CategoryApi,
   Configuration,
   PriceAlertApi,
@@ -95,3 +96,5 @@ export const priceAlertsApi = new PriceAlertApi(
   undefined,
   axiosInstance,
 )
+
+export const bannersApi = new BannerApi(configuration, undefined, axiosInstance)

@@ -12,10 +12,10 @@ export function Header() {
         {/* Row 1: Logo | Kategorite | Search | Auth */}
         <div className="flex h-16 items-center gap-4">
           <Logo />
+          <ThemeToggle />
           <KategoriteMenu />
           <HeaderSearch />
           <div className="flex items-center gap-1 shrink-0 ml-auto">
-            <ThemeToggle />
             <AuthButtons />
             <MobileMenu />
           </div>

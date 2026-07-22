@@ -81,7 +81,7 @@ interface PriceRowProps {
 }
 
 function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
-  const hasDiscount = price.is_on_sale === 'true' && price.original_price && Number(price.original_price) > Number(price.price)
+  const hasDiscount = Boolean(price.is_on_sale) && price.original_price && Number(price.original_price) > Number(price.price)
   const isAvailable = price.is_available && price.stock_status !== 'out_of_stock'
 
 

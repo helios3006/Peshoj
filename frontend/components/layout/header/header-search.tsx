@@ -25,7 +25,7 @@ export function HeaderSearch() {
         />
         <button
           type="submit"
-          className="absolute right-0 h-full px-4 rounded-r-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors flex items-center gap-1.5"
+          className="absolute right-0 h-full px-4 rounded-r-md bg-[#1a2b5e] text-white text-sm font-medium hover:bg-[#1a2b5e]/90 transition-colors flex items-center gap-1.5"
         >
           <Search className="h-4 w-4" />
           <span className="hidden sm:inline">Kërko</span>

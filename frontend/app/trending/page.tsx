@@ -1,6 +1,8 @@
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import { trendingProductsQueryOptions } from '@/lib/hooks/use-products'
+import { bannerQueryOptions } from '@/lib/hooks/use-banners'
 import { TrendingGrid } from '@/components/products/trending-grid'
+import { PageBanner } from '@/components/banner/page-banner'
 import { SafeSection } from '@/app/safe-section'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TrendingUp } from 'lucide-react'
@@ -27,11 +29,15 @@ export default async function TrendingPage() {
     },
   })
 
-  await queryClient.prefetchQuery(trendingProductsQueryOptions())
+  await Promise.all([
+    queryClient.prefetchQuery(trendingProductsQueryOptions()),
+    queryClient.prefetchQuery(bannerQueryOptions('trending')),
+  ])
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <main className="container mx-auto px-4 py-10 md:py-14">
+        <PageBanner page="trending" />
         <div className="mb-8">
           <div className="flex items-center gap-2 text-primary mb-2">
             <TrendingUp className="h-5 w-5" />

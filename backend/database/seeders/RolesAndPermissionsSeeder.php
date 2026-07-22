@@ -14,7 +14,7 @@ class RolesAndPermissionsSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         // Create permissions for each resource
-        $resources = ['product', 'category', 'store', 'user', 'currency'];
+        $resources = ['product', 'category', 'store', 'user', 'currency', 'banner'];
         $actions = ['view', 'create', 'edit', 'delete'];
 
         foreach ($resources as $resource) {
@@ -36,6 +36,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'view_category', 'edit_category',
             'view_store', 'edit_store',
             'view_currency',
+            'view_banner', 'edit_banner',
         ]);
 
         $viewer = Role::firstOrCreate(['name' => 'viewer', 'guard_name' => 'web']);

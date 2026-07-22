@@ -1,8 +1,9 @@
 {
     "openapi": "3.1.0",
     "info": {
-        "title": "Laravel",
-        "version": "0.0.1"
+        "title": "\u00c7mimi - Albanian Price Comparison",
+        "version": "1.0.0",
+        "description": "API for the Albanian e-commerce price comparison platform. Browse products, categories, and compare prices across Albanian online stores."
     },
     "servers": [
         {
@@ -10,54 +11,6 @@
         }
     ],
     "paths": {
-        "/internal/reindex": {
-            "post": {
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "status": {
-                                            "type": "string",
-                                            "enum": [
-                                                "reindex started"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "status"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "type": "string",
-                                            "enum": [
-                                                "Unauthorized"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "error"
-                                    ]
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/register": {
             "post": {
                 "operationId": "auth.register",
@@ -349,6 +302,45 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/banners/{page}": {
+            "get": {
+                "operationId": "banner.show",
+                "summary": "Get the active banner for a page (e.g. \"deals\", \"trending\")",
+                "tags": [
+                    "Banner"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`BannerResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/BannerResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1322,6 +1314,54 @@
     },
     "components": {
         "schemas": {
+            "BannerResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "page": {
+                        "type": "string"
+                    },
+                    "image_url": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "subtitle": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cta_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cta_link": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "page",
+                    "image_url",
+                    "title",
+                    "subtitle",
+                    "cta_label",
+                    "cta_link"
+                ],
+                "title": "BannerResource"
+            },
             "CategoryResource": {
                 "type": "object",
                 "properties": {
@@ -1643,7 +1683,10 @@
                         ]
                     },
                     "is_on_sale": {
-                        "type": "string"
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "discount_percentage": {
                         "type": "string"
@@ -1728,12 +1771,8 @@
                     "highest_price": {
                         "type": "number"
                     },
-                    "specifications": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {}
+                    "discount_percentage": {
+                        "type": "string"
                     },
                     "store_count": {
                         "type": "number"
@@ -1758,7 +1797,7 @@
                     "image",
                     "lowest_price",
                     "highest_price",
-                    "specifications",
+                    "discount_percentage",
                     "store_count",
                     "view_count",
                     "created_at"
