@@ -222,31 +222,41 @@ docker exec -it price-comparison-backend php artisan scout:import "App\Models\Pr
 
 ## Useful Commands
 
+**Important:** always pass `--env-file .env.prod.local` to every `docker compose` invocation
+below. Omitting it silently blanks out `DB_PASSWORD`, `MEILISEARCH_KEY`, and
+`SCRAPER_SECRET` for any service that gets (re)created — this has caused real
+outages (Meilisearch refusing to start, Laravel losing its DB connection). Also
+note the server has Docker Compose v2 only: the command is `docker compose`
+(space), not `docker-compose` (hyphen) — the latter doesn't exist here.
+
 ```bash
 # View logs
-docker-compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml --env-file .env.prod.local logs -f
 
 # Restart services
-docker-compose -f docker-compose.prod.yml restart
+docker compose -f docker-compose.prod.yml --env-file .env.prod.local restart
 
 # Stop services
-docker-compose -f docker-compose.prod.yml down
+docker compose -f docker-compose.prod.yml --env-file .env.prod.local down
 
 # Update application
-git pull
-docker-compose -f docker-compose.prod.yml build
-docker-compose -f docker-compose.prod.yml up -d
+git pull origin main
+docker compose -f docker-compose.prod.yml --env-file .env.prod.local build
+docker compose -f docker-compose.prod.yml --env-file .env.prod.local up -d
 docker exec -it price-comparison-backend php artisan migrate --force
+
+# Config must be cleared before it's re-cached, or a stale/broken cached
+# config (e.g. from a deploy that ran without --env-file) keeps getting
+# re-serialized as-is instead of picking up the corrected environment.
 docker exec -it price-comparison-backend php artisan optimize:clear
+docker exec -it price-comparison-backend php artisan config:clear
 docker exec -it price-comparison-backend php artisan config:cache
 docker exec -it price-comparison-backend php artisan route:cache
 docker exec -it price-comparison-backend php artisan view:cache
 
-# Clear caches
-docker exec -it price-comparison-backend php artisan cache:clear
-docker exec -it price-comparison-backend php artisan config:clear
-docker exec -it price-comparison-backend php artisan route:clear
-docker exec -it price-comparison-backend php artisan view:clear
+# Octane/FrankenPHP keeps the app booted in memory across requests, so code
+# and config changes above aren't visible until workers are reloaded.
+docker exec -it price-comparison-backend php artisan octane:reload
 ```
 
 ## CloudPanel Notes
