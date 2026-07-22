@@ -1,13 +1,13 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\PriceAlertController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\StatisticsController;
 use App\Http\Controllers\Api\WatchlistController;
-use App\Http\Controllers\Api\PriceAlertController;
+use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 // Public Routes
@@ -23,6 +23,8 @@ Route::get('/products/top-discounts', [ProductController::class, 'topDiscounts']
 Route::get('/products/{slug}', [ProductController::class, 'show']);
 
 Route::get('/statistics', [StatisticsController::class, 'index']);
+
+Route::get('/banners/{page}', [BannerController::class, 'show']);
 
 // Auth Routes
 Route::post('/register', [AuthController::class, 'register']);
@@ -47,7 +49,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/price-alerts/{id}', [PriceAlertController::class, 'destroy']);
 });
 
-
 // Internal endpoint called by the scraper service after each scrape cycle
 Route::post('/internal/reindex', function (Request $request) {
     $secret = env('SCRAPER_SECRET', 'scraper-secret');
@@ -56,5 +57,6 @@ Route::post('/internal/reindex', function (Request $request) {
     }
     // Run in background so HTTP response returns immediately
     shell_exec('php -d memory_limit=1G artisan scout:import "App\Models\Product" --chunk=100 > /dev/null 2>&1 &');
+
     return response()->json(['status' => 'reindex started']);
 });

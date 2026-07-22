@@ -206,11 +206,6 @@ export function ProductsGrid({
         {/* Header with count and sort */}
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold text-foreground">
-              {searchResults.products?.length > 0
-                ? `${searchResults.products.length}+ products`
-                : 'No products'}
-            </h2>
             {searchParams.toString() && (
               <Button
                 variant="ghost"

@@ -10,7 +10,7 @@ Name | Type | Description | Notes
 **currency** | [**CurrencyResource**](CurrencyResource.md) |  | [optional] [default to undefined]
 **price** | **string** |  | [default to undefined]
 **original_price** | **string** |  | [default to undefined]
-**is_on_sale** | **string** |  | [default to undefined]
+**is_on_sale** | **number** |  | [default to undefined]
 **discount_percentage** | **string** |  | [default to undefined]
 **stock_status** | [**StockStatus**](StockStatus.md) |  | [default to undefined]
 **condition** | [**ProductCondition**](ProductCondition.md) |  | [default to undefined]

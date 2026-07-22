@@ -25,8 +25,9 @@ export function ProductCard({
   image,
   lowest_price,
   highest_price,
+  discount_percentage,
   store_count,
-  showDiscount = false,
+  showDiscount = true,
   className,
 }: ProductCardProps) {
   const router = useRouter()
@@ -34,10 +35,7 @@ export function ProductCard({
   const { isInWatchlist, toggle, isPending } = useToggleWatchlist(id)
   const [imgError, setImgError] = useState(false)
 
-  const discount =
-    highest_price && lowest_price && highest_price > lowest_price
-      ? Math.round(((highest_price - lowest_price) / highest_price) * 100)
-      : 0
+  const discount = discount_percentage ? Math.round(Number(discount_percentage)) : 0
 
   const priceColor = 'text-foreground'
 
