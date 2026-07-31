@@ -7,6 +7,7 @@ All URIs are relative to *http://localhost*
 |[**productIndex**](#productindex) | **GET** /products | Get all products with filters|
 |[**productPopularByCategory**](#productpopularbycategory) | **GET** /categories/{slug}/products/popular | Get popular products by category slug. Includes all descendant categories. Falls back to ancestors if the subtree has no products|
 |[**productPriceDrops**](#productpricedrops) | **GET** /products/price-drops | Get products with recent price drops|
+|[**productPriceHistory**](#productpricehistory) | **GET** /products/{slug}/price-history | Get the product\&#39;s price history, as the lowest price recorded across all stores per day, for use in a price-over-time chart|
 |[**productSearch**](#productsearch) | **GET** /products/search | Search and filter products with Meilisearch|
 |[**productShow**](#productshow) | **GET** /products/{slug} | Get single product with all details|
 |[**productTopDiscounts**](#producttopdiscounts) | **GET** /products/top-discounts | Get products with the highest discount percentage|
@@ -145,6 +146,56 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**200** | Array of &#x60;ProductResource&#x60; |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **productPriceHistory**
+> ProductPriceHistory200Response productPriceHistory()
+
+
+### Example
+
+```typescript
+import {
+    ProductApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ProductApi(configuration);
+
+let slug: string; // (default to undefined)
+
+const { status, data } = await apiInstance.productPriceHistory(
+    slug
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **slug** | [**string**] |  | defaults to undefined|
+
+
+### Return type
+
+**ProductPriceHistory200Response**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | Array of &#x60;PriceHistoryPointResource&#x60; |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -298,7 +349,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **productTopDiscounts**
-> ProductPopularByCategory200Response productTopDiscounts()
+> ProductIndex200Response productTopDiscounts()
 
 
 ### Example
@@ -312,16 +363,26 @@ import {
 const configuration = new Configuration();
 const apiInstance = new ProductApi(configuration);
 
-const { status, data } = await apiInstance.productTopDiscounts();
+let page: number; //Page number for pagination (default: 1) (optional) (default to undefined)
+let per_page: number; //Number of items per page (12-48, default: 24) (optional) (default to undefined)
+
+const { status, data } = await apiInstance.productTopDiscounts(
+    page,
+    per_page
+);
 ```
 
 ### Parameters
-This endpoint does not have any parameters.
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | Page number for pagination (default: 1) | (optional) defaults to undefined|
+| **per_page** | [**number**] | Number of items per page (12-48, default: 24) | (optional) defaults to undefined|
 
 
 ### Return type
 
-**ProductPopularByCategory200Response**
+**ProductIndex200Response**
 
 ### Authorization
 
@@ -336,12 +397,12 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**200** | Array of &#x60;ProductResource&#x60; |  -  |
+|**200** | Paginated set of &#x60;ProductResource&#x60; |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **productTrending**
-> ProductPopularByCategory200Response productTrending()
+> ProductIndex200Response productTrending()
 
 
 ### Example
@@ -355,16 +416,26 @@ import {
 const configuration = new Configuration();
 const apiInstance = new ProductApi(configuration);
 
-const { status, data } = await apiInstance.productTrending();
+let page: number; //Page number for pagination (default: 1) (optional) (default to undefined)
+let per_page: number; //Number of items per page (12-48, default: 24) (optional) (default to undefined)
+
+const { status, data } = await apiInstance.productTrending(
+    page,
+    per_page
+);
 ```
 
 ### Parameters
-This endpoint does not have any parameters.
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **page** | [**number**] | Page number for pagination (default: 1) | (optional) defaults to undefined|
+| **per_page** | [**number**] | Number of items per page (12-48, default: 24) | (optional) defaults to undefined|
 
 
 ### Return type
 
-**ProductPopularByCategory200Response**
+**ProductIndex200Response**
 
 ### Authorization
 
@@ -379,7 +450,7 @@ No authorization required
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-|**200** | Array of &#x60;ProductResource&#x60; |  -  |
+|**200** | Paginated set of &#x60;ProductResource&#x60; |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

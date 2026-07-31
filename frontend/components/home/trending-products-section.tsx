@@ -21,6 +21,9 @@ export function TrendingProductsSection() {
             <h2 className="text-3xl md:text-4xl font-bold">
               Produktet më të kërkuara
             </h2>
+            <p className="text-sm font-medium text-muted-foreground mt-2">
+              1000+ produkte
+            </p>
           </div>
           <Button variant="ghost" className="hidden sm:flex gap-2" asChild>
             <Link href="/trending">

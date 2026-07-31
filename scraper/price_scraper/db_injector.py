@@ -357,18 +357,27 @@ class DatabaseInjector:
                 if row is None:
                     raise
                 product_id = int(row[0])
+                update_values: dict[str, Any] = {
+                    "category_id": category_id,
+                    "updated_at": now,
+                }
+                if scraped.brand:
+                    update_values["brand"] = scraped.brand
                 session.execute(
                     update(self._products)
                     .where(self._products.c.id == product_id)
-                    .values(category_id=category_id, updated_at=now)
+                    .values(**update_values)
                 )
                 action = "updated"
         else:
             product_id = int(row[0])
+            update_values = {"category_id": category_id, "updated_at": now}
+            if scraped.brand:
+                update_values["brand"] = scraped.brand
             session.execute(
                 update(self._products)
                 .where(self._products.c.id == product_id)
-                .values(category_id=category_id, updated_at=now)
+                .values(**update_values)
             )
             action = "updated"
 

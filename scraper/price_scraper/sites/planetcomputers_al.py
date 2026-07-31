@@ -98,6 +98,11 @@ class PlanetComputersAlScraper(GlobeAlScraper):
 
         external_id = card.get("id") or url or name
 
+        out_of_stock_el = card.select_one(
+            "span.product-grid-item__stock-status--out-of-stock"
+        )
+        in_stock = out_of_stock_el is None
+
         return {
             "id": str(external_id),
             "name": name,
@@ -105,6 +110,6 @@ class PlanetComputersAlScraper(GlobeAlScraper):
             "original_price": original_price,
             "url": url,
             "image_url": image_url,
-            "in_stock": True,
+            "in_stock": in_stock,
             "sku": sku,
         }

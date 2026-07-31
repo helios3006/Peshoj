@@ -4,9 +4,17 @@ Scraper for shopmania.al — custom Albanian marketplace (NBSHOP platform).
 Products are listed at /search?subcategory=<SLUG> with ?page=N pagination
 (40 products per page). Multiple subcategory slugs can be configured per
 category via the subcategory_slugs list in sites.yaml.
+
+Stock status is NOT present on the listing/search page — it only appears
+on each product's own detail page as a disabled "Nuk Ka Gjendje" (out of
+stock) buy button. ``fetch_products`` therefore fetches the listing page
+and then concurrently fetches every product's detail page to check that
+marker; ``parse_response`` is a passthrough since the merge already
+happened.
 """
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import httpx
@@ -15,8 +23,10 @@ from bs4 import BeautifulSoup, Tag
 from ..base import BaseScraper, ScraperError
 from ..models import ScrapedProduct
 
+_OUT_OF_STOCK_MARKER = "Nuk Ka Gjendje"
 
-class ShopmaniaAlScraper(BaseScraper[str]):
+
+class ShopmaniaAlScraper(BaseScraper[list[dict[str, Any]]]):
     domain = "shopmania.al"
     platform = "html"
 
@@ -33,11 +43,11 @@ class ShopmaniaAlScraper(BaseScraper[str]):
         self._current_slug: str = self._subcategory_slugs[0] if self._subcategory_slugs else ""
         self._has_next_page: bool = True
 
-    async def fetch_products(self, page: int = 1) -> str:
+    async def fetch_products(self, page: int = 1) -> list[dict[str, Any]]:
         if not self._has_next_page and page > 1:
-            return ""
+            return []
         if not self._current_slug:
-            return ""
+            return []
 
         url = f"{self._BASE}/search"
         params: dict[str, Any] = {"subcategory": self._current_slug}
@@ -52,12 +62,7 @@ class ShopmaniaAlScraper(BaseScraper[str]):
         except httpx.RequestError as exc:
             raise ScraperError(f"Request error for {url}: {exc}") from exc
 
-        return response.text
-
-    def parse_response(self, raw_data: str) -> list[dict[str, Any]]:
-        if not raw_data:
-            return []
-        soup = BeautifulSoup(raw_data, "lxml")
+        soup = BeautifulSoup(response.text, "lxml")
 
         active_li = soup.select_one(".pagination .page-item.active")
         if active_li:
@@ -69,7 +74,32 @@ class ShopmaniaAlScraper(BaseScraper[str]):
         else:
             self._has_next_page = False
 
-        return [self._extract_card(c) for c in soup.select("div.product-box-2")]
+        cards = [self._extract_card(c) for c in soup.select("div.product-box-2")]
+        if not cards:
+            return []
+
+        stock_flags = await asyncio.gather(
+            *[self._check_in_stock(c["url"]) for c in cards],
+            return_exceptions=True,
+        )
+        for card, flag in zip(cards, stock_flags):
+            card["in_stock"] = flag if isinstance(flag, bool) else True
+
+        return cards
+
+    async def _check_in_stock(self, url: str) -> bool:
+        if not url:
+            return True
+        try:
+            response = await self.client.get(url)
+            response.raise_for_status()
+        except Exception as exc:
+            self._log.debug("Stock check failed for %s: %s", url, exc)
+            return True
+        return _OUT_OF_STOCK_MARKER not in response.text
+
+    def parse_response(self, raw_data: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return raw_data
 
     def _extract_card(self, card: Tag) -> dict[str, Any]:
         link_el = card.select_one("h2.product-title a")
@@ -110,7 +140,7 @@ class ShopmaniaAlScraper(BaseScraper[str]):
             source_domain=self.domain,
             product_url=raw["url"],
             image_url=raw.get("image_url"),
-            in_stock=True,
+            in_stock=raw.get("in_stock", True),
         )
 
     async def scrape(self, max_pages: int = 50) -> list[ScrapedProduct]:

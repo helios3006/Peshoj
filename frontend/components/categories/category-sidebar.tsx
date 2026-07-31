@@ -64,7 +64,7 @@ export function CategorySidebar({ currentSlug }: CategorySidebarProps) {
   const { data: categories } = useCategories()
 
   return (
-    <aside className="w-64 flex-shrink-0 hidden lg:block">
+    <aside>
       <nav className="space-y-1">
         <Link
           href="/"

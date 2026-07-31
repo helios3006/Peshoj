@@ -8,8 +8,12 @@ import { ProductHeader } from './product-header'
 import { ProductBreadcrumb } from './product-breadcrumb'
 import { ProductImageGallery } from './product-image-gallery'
 import { ProductPriceComparison } from './product-price-comparison'
+import { ProductReviews } from './product-reviews'
 import { ProductSpecifications } from './product-specifications'
 import { SimilarProducts } from './similar-products'
+import { ProductTabsNav } from './product-tabs-nav'
+import { ProductPriceHistory } from './product-price-history'
+import { AiDescription, ProductDetailsSection } from './product-details-section'
 
 interface ProductDetailViewProps {
   slug: string
@@ -43,6 +47,11 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
     )
   }
 
+  const lowestPrice =
+    product.prices && product.prices.length > 0
+      ? Math.min(...product.prices.map((p) => Number(p.price)))
+      : undefined
+
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Breadcrumb */}
@@ -51,55 +60,78 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
         productName={product.name}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
         {/* Left Column - Images */}
         <ProductImageGallery
           images={product.images || []}
           name={product.name}
+          productId={product.id}
+          viewCount={product.view_count}
         />
 
         {/* Right Column - Product Info */}
         <div className="space-y-6">
           <ProductHeader
+            id={product.id}
             name={product.name}
             brand={product.brand || ''}
             model={product.model || ''}
-            viewCount={product.view_count}
           />
 
           {/* Price Comparison */}
           {product.prices && product.prices.length > 0 && (
             <ProductPriceComparison prices={product.prices} />
           )}
-
-          {/* Description */}
-          {product.description && (
-            <div className="border-t pt-6">
-              <h2 className="text-lg font-semibold mb-3">Përshkrimi</h2>
-              <p className="text-muted-foreground leading-relaxed">
-                {product.description}
-              </p>
-            </div>
-          )}
         </div>
       </div>
 
-      {/* Specifications */}
-      {product.specifications &&
-        typeof product.specifications === 'object' &&
-        !Array.isArray(product.specifications) &&
-        Object.keys(product.specifications).length > 0 && (
-          <ProductSpecifications specifications={product.specifications} />
-        )}
+      <ProductTabsNav />
 
-      {/* Similar Products */}
-      <SimilarProducts
-        productName={product.name}
-        categoryId={product.category?.id}
-        categorySlug={product.category?.slug}
-        currentProductId={product.id}
-        currentBrand={product.brand}
-      />
+      <div className="space-y-12">
+        {/* Prices — related products to compare against this one */}
+        <section id="prices" className="scroll-mt-32">
+          <SimilarProducts
+            productName={product.name}
+            categoryId={product.category?.id}
+            categorySlug={product.category?.slug}
+            currentProductId={product.id}
+            currentBrand={product.brand}
+          />
+        </section>
+
+        {/* Reviews */}
+        <ProductReviews slug={product.slug} productName={product.name} />
+
+        {/* Price history */}
+        <section id="price-history" className="scroll-mt-32">
+          <ProductPriceHistory slug={product.slug} currentLowestPrice={lowestPrice} />
+        </section>
+
+        {/* Product details */}
+        <section id="product-details" className="scroll-mt-32">
+          <ProductDetailsSection
+            productName={product.name}
+            description={product.description}
+            shortDescription={product.short_description}
+            aiDescription={product.ai_description as unknown as AiDescription | null}
+            lowestPrice={lowestPrice}
+            storeCount={product.prices?.length}
+            categoryName={product.category?.name}
+            categorySlug={product.category?.slug}
+          />
+        </section>
+
+        {/* Features */}
+        <ProductSpecifications
+          specifications={
+            product.specifications &&
+            typeof product.specifications === 'object' &&
+            !Array.isArray(product.specifications)
+              ? product.specifications
+              : {}
+          }
+        />
+      </div>
     </div>
   )
 }

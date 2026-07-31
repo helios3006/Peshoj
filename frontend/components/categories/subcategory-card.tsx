@@ -9,10 +9,7 @@ interface SubcategoryCardProps {
 
 export function SubcategoryCard({ subcategory }: SubcategoryCardProps) {
   const childrenCount = subcategory.children?.length || 0
-  const hasChildren = childrenCount > 0
-  const linkHref = hasChildren
-    ? `/categories/${subcategory.slug}`
-    : `/categories/${subcategory.slug}/products`
+  const linkHref = `/categories/${subcategory.slug}`
 
   return (
     <Card className="w-full max-w-full overflow-hidden hover:shadow-md transition-shadow border-border/50 dark:border-border bg-card dark:bg-card">
@@ -49,10 +46,7 @@ export function SubcategoryCard({ subcategory }: SubcategoryCardProps) {
           {subcategory.children && subcategory.children.length > 0 && (
             <ul className="space-y-2.5 mb-4">
               {subcategory.children.slice(0, 5).map((child) => {
-                const childHasChildren = (child.children?.length || 0) > 0
-                const childLinkHref = childHasChildren
-                  ? `/categories/${child.slug}`
-                  : `/categories/${child.slug}/products`
+                const childLinkHref = `/categories/${child.slug}`
 
                 return (
                   <li key={child.id}>

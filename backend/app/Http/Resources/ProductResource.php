@@ -19,10 +19,15 @@ class ProductResource extends JsonResource
     public function toArray(Request $request): array
     {
         $allPrices = $this->prices;
-        $lowestPriceEntry = $allPrices->sortBy('price')->first();
-        $lowestPrice = (float) $allPrices->min('price');
-        $highestPrice =  (float) $allPrices->max('price');
-        $storeCount = (float) $allPrices->unique('store_id')->count();
+        $availablePrices = $allPrices->where('is_available', true);
+        // Prefer prices from stores that actually have it in stock; only
+        // fall back to unavailable rows if the product is out of stock
+        // everywhere, so the page still shows its last known price.
+        $pricesForDisplay = $availablePrices->isNotEmpty() ? $availablePrices : $allPrices;
+        $lowestPriceEntry = $pricesForDisplay->sortBy('price')->first();
+        $lowestPrice = (float) $pricesForDisplay->min('price');
+        $highestPrice =  (float) $pricesForDisplay->max('price');
+        $storeCount = (float) $availablePrices->unique('store_id')->count();
 
         return [
             'id' => $this->id,

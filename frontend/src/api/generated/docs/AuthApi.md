@@ -4,13 +4,67 @@ All URIs are relative to *http://localhost*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
+|[**authForgotPassword**](#authforgotpassword) | **POST** /forgot-password | |
 |[**authLogin**](#authlogin) | **POST** /login | |
 |[**authLogout**](#authlogout) | **POST** /logout | |
 |[**authRegister**](#authregister) | **POST** /register | |
+|[**authResetPassword**](#authresetpassword) | **POST** /reset-password | |
 |[**authUpdateEmail**](#authupdateemail) | **PUT** /user/email | |
 |[**authUpdatePassword**](#authupdatepassword) | **PUT** /user/password | |
 |[**authUpdatePhone**](#authupdatephone) | **PUT** /user/phone | |
 |[**authUser**](#authuser) | **GET** /user | |
+
+# **authForgotPassword**
+> AuthForgotPassword200Response authForgotPassword(forgot_password_request)
+
+
+### Example
+
+```typescript
+import {
+    AuthApi,
+    Configuration,
+    ForgotPasswordRequest
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AuthApi(configuration);
+
+let forgot_password_request: ForgotPasswordRequest; //
+
+const { status, data } = await apiInstance.authForgotPassword(
+    forgot_password_request
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **forgot_password_request** | **ForgotPasswordRequest**|  | |
+
+
+### Return type
+
+**AuthForgotPassword200Response**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
+|**422** | Validation error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **authLogin**
 > AuthLogin200Response authLogin(login_request)
@@ -156,6 +210,58 @@ No authorization required
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 |**201** |  |  -  |
+|**422** | Validation error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **authResetPassword**
+> AuthResetPassword200Response authResetPassword(reset_password_request)
+
+
+### Example
+
+```typescript
+import {
+    AuthApi,
+    Configuration,
+    ResetPasswordRequest
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AuthApi(configuration);
+
+let reset_password_request: ResetPasswordRequest; //
+
+const { status, data } = await apiInstance.authResetPassword(
+    reset_password_request
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **reset_password_request** | **ResetPasswordRequest**|  | |
+
+
+### Return type
+
+**AuthResetPassword200Response**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** |  |  -  |
 |**422** | Validation error |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

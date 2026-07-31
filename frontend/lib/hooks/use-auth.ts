@@ -2,8 +2,10 @@ import axios from 'axios'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { authApi } from '@/src/api/client'
 import type {
+  ForgotPasswordRequest,
   LoginRequest,
   RegisterRequest,
+  ResetPasswordRequest,
   UpdateEmailRequest,
   UpdatePasswordRequest,
   UpdatePhoneRequest,
@@ -64,6 +66,26 @@ export function useRegister() {
     },
     onSuccess: (data) => {
       queryClient.setQueryData(authKeys.user, data.user)
+    },
+  })
+}
+
+// Hook to request a password reset link
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: async (data: ForgotPasswordRequest) => {
+      const response = await authApi.authForgotPassword({ forgot_password_request: data })
+      return response.data
+    },
+  })
+}
+
+// Hook to reset password using a token from the reset email
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: async (data: ResetPasswordRequest) => {
+      const response = await authApi.authResetPassword({ reset_password_request: data })
+      return response.data
     },
   })
 }

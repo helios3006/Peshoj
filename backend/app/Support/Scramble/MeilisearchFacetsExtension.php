@@ -17,7 +17,24 @@ class MeilisearchFacetsExtension extends OperationExtension
     public function handle(Operation $operation, RouteInfo $routeInfo)
 {
     $method = $routeInfo->methodName();
-    if (!Str::contains($routeInfo->className(), 'ProductController') || $method !== 'search') {
+    if (!Str::contains($routeInfo->className(), 'ProductController')) {
+        return;
+    }
+
+    if ($method === 'topDiscounts' || $method === 'trending') {
+        $operation->addParameters([
+            Parameter::make('page', 'query')
+                ->description('Page number for pagination (default: 1)')
+                ->setSchema(Schema::fromType(new NumberType())),
+            Parameter::make('per_page', 'query')
+                ->description('Number of items per page (12-48, default: 24)')
+                ->setSchema(Schema::fromType(new NumberType())),
+        ]);
+
+        return;
+    }
+
+    if ($method !== 'search') {
         return;
     }
 

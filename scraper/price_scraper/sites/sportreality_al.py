@@ -4,9 +4,19 @@ Scraper for sportreality.al and buzzsneakers.al — shared custom platform.
 All products are server-rendered on /produkte in one batch (~120 items).
 Product data lives in HTML data-* attributes on the product card element.
 The ?page=N param is a no-op — the server always returns the same set.
+
+Stock status: the page also embeds a schema.org JSON-LD ItemList keyed by
+product URL, which we use for the real ``availability`` field. Note that
+``[data-productid]`` matches ~5 DOM nodes per product (grid/list views,
+etc.), so the "~120 items" figure above is DOM nodes, not unique products
+— the real catalogue per page is much smaller and the JSON-LD block has
+covered every unique product seen in testing. Any product URL missing
+from the block still defaults to True as a safe fallback.
 """
 from __future__ import annotations
 
+import json
+import re
 from typing import Any
 from urllib.parse import urljoin
 
@@ -15,6 +25,32 @@ from bs4 import BeautifulSoup, Tag
 
 from ..base import BaseScraper, ScraperError
 from ..models import ScrapedProduct
+
+_JSONLD_RE = re.compile(
+    r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+    re.DOTALL,
+)
+
+
+def _parse_availability_by_url(html: str) -> dict[str, bool]:
+    """Map product URL -> in_stock, from the embedded schema.org ItemList (partial coverage)."""
+    result: dict[str, bool] = {}
+    for block in _JSONLD_RE.finditer(html):
+        try:
+            data = json.loads(block.group(1))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        main_entity = data.get("mainEntity") if isinstance(data, dict) else None
+        if not isinstance(main_entity, dict):
+            continue
+        for item in main_entity.get("itemListElement", []):
+            url = item.get("url")
+            offers = item.get("offers")
+            if not url or not isinstance(offers, dict):
+                continue
+            availability = offers.get("availability", "")
+            result[url] = "OutOfStock" not in availability
+    return result
 
 
 class SportrealityAlScraper(BaseScraper[str]):
@@ -51,9 +87,15 @@ class SportrealityAlScraper(BaseScraper[str]):
         if not raw_data:
             return []
         soup = BeautifulSoup(raw_data, "lxml")
-        return [self._extract_card(c) for c in soup.select("[data-productid]")]
+        availability = _parse_availability_by_url(raw_data)
+        return [
+            self._extract_card(c, availability)
+            for c in soup.select("[data-productid]")
+        ]
 
-    def _extract_card(self, card: Tag) -> dict[str, Any]:
+    def _extract_card(
+        self, card: Tag, availability: dict[str, bool]
+    ) -> dict[str, Any]:
         name = card.get("data-productname", "") or ""
         price = card.get("data-productprice", "0") or "0"
         prev_price = card.get("data-productprevprice") or None
@@ -80,6 +122,7 @@ class SportrealityAlScraper(BaseScraper[str]):
             "url": url,
             "image_url": image_url,
             "brand": brand,
+            "in_stock": availability.get(url, True),
         }
 
     def normalize_data(self, raw: dict[str, Any]) -> ScrapedProduct:
@@ -92,6 +135,6 @@ class SportrealityAlScraper(BaseScraper[str]):
             source_domain=self.domain,
             product_url=raw["url"],
             image_url=raw.get("image_url"),
-            in_stock=True,
+            in_stock=raw.get("in_stock", True),
             brand=raw.get("brand"),
         )

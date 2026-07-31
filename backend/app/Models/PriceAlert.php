@@ -46,14 +46,19 @@ class PriceAlert extends Model
         'user_id',
         'product_id',
         'target_price',
-        'notification_sent_at',
+        'condition',
         'is_active',
+        'is_triggered',
+        'triggered_at',
+        'notified_at',
     ];
 
     protected $casts = [
         'target_price' => 'decimal:2',
-        'notification_sent_at' => 'datetime',
         'is_active' => 'boolean',
+        'is_triggered' => 'boolean',
+        'triggered_at' => 'datetime',
+        'notified_at' => 'datetime',
     ];
 
     /**
@@ -85,7 +90,7 @@ class PriceAlert extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)
-            ->whereNull('notification_sent_at');
+            ->where('is_triggered', false);
     }
 
     /**
@@ -105,7 +110,8 @@ class PriceAlert extends Model
     public function markAsTriggered(): void
     {
         $this->update([
-            'notification_sent_at' => now(),
+            'is_triggered' => true,
+            'triggered_at' => now(),
             'is_active' => false,
         ]);
     }

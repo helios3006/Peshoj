@@ -107,7 +107,7 @@ export function SimilarProducts({
     : `/search?q=${encodeURIComponent(typeKeyword)}`
 
   return (
-    <section className="border-t pt-10 mt-8">
+    <section id="similar-products" className="scroll-mt-32">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-semibold">
           Krahaso cmimet me produkte të ngjashme...

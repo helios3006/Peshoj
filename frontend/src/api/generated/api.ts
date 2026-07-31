@@ -23,6 +23,16 @@ import type { RequestArgs } from './base';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, BaseAPI, RequiredError, operationServerMap } from './base';
 
+export interface AuthForgotPassword200Response {
+    'message': AuthForgotPassword200ResponseMessageEnum;
+}
+
+export const AuthForgotPassword200ResponseMessageEnum = {
+    IfThatEmailExistsAPasswordResetLinkHasBeenSent: 'If that email exists, a password reset link has been sent.'
+} as const;
+
+export type AuthForgotPassword200ResponseMessageEnum = typeof AuthForgotPassword200ResponseMessageEnum[keyof typeof AuthForgotPassword200ResponseMessageEnum];
+
 export interface AuthLogin200Response {
     'message': AuthLogin200ResponseMessageEnum;
     'user': UserResource;
@@ -54,6 +64,16 @@ export const AuthRegister201ResponseMessageEnum = {
 } as const;
 
 export type AuthRegister201ResponseMessageEnum = typeof AuthRegister201ResponseMessageEnum[keyof typeof AuthRegister201ResponseMessageEnum];
+
+export interface AuthResetPassword200Response {
+    'message': AuthResetPassword200ResponseMessageEnum;
+}
+
+export const AuthResetPassword200ResponseMessageEnum = {
+    PasswordHasBeenResetSuccessfully: 'Password has been reset successfully.'
+} as const;
+
+export type AuthResetPassword200ResponseMessageEnum = typeof AuthResetPassword200ResponseMessageEnum[keyof typeof AuthResetPassword200ResponseMessageEnum];
 
 export interface AuthUpdatePassword200Response {
     'message': AuthUpdatePassword200ResponseMessageEnum;
@@ -105,6 +125,9 @@ export interface CurrencyResource {
     'name': string;
     'symbol': string;
 }
+export interface ForgotPasswordRequest {
+    'email': string;
+}
 export interface InlineObject {
     /**
      * Errors overview.
@@ -144,7 +167,7 @@ export interface PriceAlertResource {
     'product'?: ProductDetailResource;
     'target_price': string;
     'is_active': boolean;
-    'is_triggered': number;
+    'is_triggered': boolean;
     'triggered_at': string | null;
     'created_at': string | null;
     'updated_at': string | null;
@@ -155,6 +178,10 @@ export interface PriceAlertStore201Response {
 export interface PriceAlertStoreRequest {
     'product_id': number;
     'target_price': number;
+}
+export interface PriceHistoryPointResource {
+    'date': string;
+    'price': string;
 }
 
 export const ProductCondition = {
@@ -171,10 +198,12 @@ export interface ProductDetailResource {
     'name': string;
     'slug': string;
     'description': string | null;
+    'short_description': string;
     'brand': string | null;
     'model': string | null;
     'sku': string | null;
     'specifications': Array<any> | null;
+    'ai_description': Array<any> | null;
     'category'?: CategoryResource;
     'images'?: Array<ProductImageResource>;
     'prices'?: Array<ProductPriceResource>;
@@ -233,6 +262,9 @@ export interface ProductIndex200ResponseMetaLinksInner {
 export interface ProductPopularByCategory200Response {
     'data': Array<ProductResource>;
 }
+export interface ProductPriceHistory200Response {
+    'data': Array<PriceHistoryPointResource>;
+}
 export interface ProductPriceResource {
     'id': number;
     'store'?: StoreResource;
@@ -268,6 +300,66 @@ export interface ProductResourceCategory {
     'name': string;
     'slug': string;
 }
+export interface ProductReviewDestroy200Response {
+    'message': ProductReviewDestroy200ResponseMessageEnum;
+}
+
+export const ProductReviewDestroy200ResponseMessageEnum = {
+    ReviewDeleted: 'Review deleted'
+} as const;
+
+export type ProductReviewDestroy200ResponseMessageEnum = typeof ProductReviewDestroy200ResponseMessageEnum[keyof typeof ProductReviewDestroy200ResponseMessageEnum];
+
+export interface ProductReviewIndex200Response {
+    'data': Array<ProductReviewIndex200ResponseDataInner>;
+    'summary': ProductReviewIndex200ResponseSummary;
+    'my_review': ProductReviewIndex200ResponseDataInner;
+    'current_page': number;
+    'last_page': number;
+    'per_page': number;
+    'total': number;
+}
+export interface ProductReviewIndex200ResponseDataInner {
+    'id': number;
+    'rating': number;
+    'comment': string | null;
+    'pros': string | null;
+    'cons': string | null;
+    'user_name': string;
+    'is_mine': boolean;
+    'created_at': string;
+    'updated_at': string;
+}
+export interface ProductReviewIndex200ResponseSummary {
+    'average': number;
+    'count': number;
+    'breakdown': Array<ProductReviewIndex200ResponseSummaryBreakdownInner>;
+}
+export interface ProductReviewIndex200ResponseSummaryBreakdownInner {
+    'rating': number;
+    'count': number;
+    'percentage': number;
+}
+export interface ProductReviewResource {
+    'id': number;
+    'rating': number;
+    'comment': string | null;
+    'pros': string | null;
+    'cons': string | null;
+    'user_name'?: string;
+    'is_mine': boolean;
+    'created_at': string | null;
+    'updated_at': string | null;
+}
+export interface ProductReviewStore200Response {
+    'data': ProductReviewResource;
+}
+export interface ProductReviewStoreRequest {
+    'rating': number;
+    'comment'?: string | null;
+    'pros'?: string | null;
+    'cons'?: string | null;
+}
 export interface ProductSearch200Response {
     'products': Array<ProductResource>;
     'filters': { [key: string]: { [key: string]: number; }; };
@@ -287,6 +379,12 @@ export interface ProductShow200Response {
 }
 export interface RegisterRequest {
     'name': string;
+    'email': string;
+    'password': string;
+    'password_confirmation': string;
+}
+export interface ResetPasswordRequest {
+    'token': string;
     'email': string;
     'password': string;
     'password_confirmation': string;
@@ -372,6 +470,40 @@ export interface WatchlistStoreRequest {
  */
 export const AuthApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @param {ForgotPasswordRequest} forgot_password_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authForgotPassword: async (forgot_password_request: ForgotPasswordRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'forgot_password_request' is not null or undefined
+            assertParamExists('authForgotPassword', 'forgot_password_request', forgot_password_request)
+            const localVarPath = `/forgot-password`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(forgot_password_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @param {LoginRequest} login_request 
@@ -463,6 +595,40 @@ export const AuthApiAxiosParamCreator = function (configuration?: Configuration)
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(register_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {ResetPasswordRequest} reset_password_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authResetPassword: async (reset_password_request: ResetPasswordRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'reset_password_request' is not null or undefined
+            assertParamExists('authResetPassword', 'reset_password_request', reset_password_request)
+            const localVarPath = `/reset-password`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(reset_password_request, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -609,6 +775,18 @@ export const AuthApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @param {ForgotPasswordRequest} forgot_password_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authForgotPassword(forgot_password_request: ForgotPasswordRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthForgotPassword200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authForgotPassword(forgot_password_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthApi.authForgotPassword']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {LoginRequest} login_request 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -640,6 +818,18 @@ export const AuthApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.authRegister(register_request, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['AuthApi.authRegister']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {ResetPasswordRequest} reset_password_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authResetPassword(reset_password_request: ResetPasswordRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AuthResetPassword200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authResetPassword(reset_password_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthApi.authResetPassword']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -700,6 +890,15 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
     return {
         /**
          * 
+         * @param {AuthApiAuthForgotPasswordRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authForgotPassword(requestParameters: AuthApiAuthForgotPasswordRequest, options?: RawAxiosRequestConfig): AxiosPromise<AuthForgotPassword200Response> {
+            return localVarFp.authForgotPassword(requestParameters.forgot_password_request, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {AuthApiAuthLoginRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -723,6 +922,15 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
          */
         authRegister(requestParameters: AuthApiAuthRegisterRequest, options?: RawAxiosRequestConfig): AxiosPromise<AuthRegister201Response> {
             return localVarFp.authRegister(requestParameters.register_request, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {AuthApiAuthResetPasswordRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authResetPassword(requestParameters: AuthApiAuthResetPasswordRequest, options?: RawAxiosRequestConfig): AxiosPromise<AuthResetPassword200Response> {
+            return localVarFp.authResetPassword(requestParameters.reset_password_request, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -763,6 +971,13 @@ export const AuthApiFactory = function (configuration?: Configuration, basePath?
 };
 
 /**
+ * Request parameters for authForgotPassword operation in AuthApi.
+ */
+export interface AuthApiAuthForgotPasswordRequest {
+    readonly forgot_password_request: ForgotPasswordRequest
+}
+
+/**
  * Request parameters for authLogin operation in AuthApi.
  */
 export interface AuthApiAuthLoginRequest {
@@ -774,6 +989,13 @@ export interface AuthApiAuthLoginRequest {
  */
 export interface AuthApiAuthRegisterRequest {
     readonly register_request: RegisterRequest
+}
+
+/**
+ * Request parameters for authResetPassword operation in AuthApi.
+ */
+export interface AuthApiAuthResetPasswordRequest {
+    readonly reset_password_request: ResetPasswordRequest
 }
 
 /**
@@ -803,6 +1025,16 @@ export interface AuthApiAuthUpdatePhoneRequest {
 export class AuthApi extends BaseAPI {
     /**
      * 
+     * @param {AuthApiAuthForgotPasswordRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public authForgotPassword(requestParameters: AuthApiAuthForgotPasswordRequest, options?: RawAxiosRequestConfig) {
+        return AuthApiFp(this.configuration).authForgotPassword(requestParameters.forgot_password_request, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @param {AuthApiAuthLoginRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -828,6 +1060,16 @@ export class AuthApi extends BaseAPI {
      */
     public authRegister(requestParameters: AuthApiAuthRegisterRequest, options?: RawAxiosRequestConfig) {
         return AuthApiFp(this.configuration).authRegister(requestParameters.register_request, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {AuthApiAuthResetPasswordRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public authResetPassword(requestParameters: AuthApiAuthResetPasswordRequest, options?: RawAxiosRequestConfig) {
+        return AuthApiFp(this.configuration).authResetPassword(requestParameters.reset_password_request, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1494,6 +1736,40 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * 
+         * @summary Get the product\'s price history, as the lowest price recorded across all stores per day, for use in a price-over-time chart
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productPriceHistory: async (slug: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'slug' is not null or undefined
+            assertParamExists('productPriceHistory', 'slug', slug)
+            const localVarPath = `/products/{slug}/price-history`
+                .replace(`{${"slug"}}`, encodeURIComponent(String(slug)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
          * @summary Search and filter products with Meilisearch
          * @param {string} [q] Search query
@@ -1645,10 +1921,12 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary Get products with the highest discount percentage
+         * @param {number} [page] Page number for pagination (default: 1)
+         * @param {number} [per_page] Number of items per page (12-48, default: 24)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productTopDiscounts: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        productTopDiscounts: async (page?: number, per_page?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/products/top-discounts`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1660,6 +1938,14 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (per_page !== undefined) {
+                localVarQueryParameter['per_page'] = per_page;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -1675,10 +1961,12 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
         /**
          * 
          * @summary Get trending products (most viewed)
+         * @param {number} [page] Page number for pagination (default: 1)
+         * @param {number} [per_page] Number of items per page (12-48, default: 24)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productTrending: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        productTrending: async (page?: number, per_page?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/products/trending`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -1690,6 +1978,14 @@ export const ProductApiAxiosParamCreator = function (configuration?: Configurati
             const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
+
+            if (page !== undefined) {
+                localVarQueryParameter['page'] = page;
+            }
+
+            if (per_page !== undefined) {
+                localVarQueryParameter['per_page'] = per_page;
+            }
 
             localVarHeaderParameter['Accept'] = 'application/json';
 
@@ -1749,6 +2045,19 @@ export const ProductApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 
+         * @summary Get the product\'s price history, as the lowest price recorded across all stores per day, for use in a price-over-time chart
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productPriceHistory(slug: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPriceHistory200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productPriceHistory(slug, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductApi.productPriceHistory']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
          * @summary Search and filter products with Meilisearch
          * @param {string} [q] Search query
@@ -1793,11 +2102,13 @@ export const ProductApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary Get products with the highest discount percentage
+         * @param {number} [page] Page number for pagination (default: 1)
+         * @param {number} [per_page] Number of items per page (12-48, default: 24)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async productTopDiscounts(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPopularByCategory200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.productTopDiscounts(options);
+        async productTopDiscounts(page?: number, per_page?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductIndex200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productTopDiscounts(page, per_page, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProductApi.productTopDiscounts']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -1805,11 +2116,13 @@ export const ProductApiFp = function(configuration?: Configuration) {
         /**
          * 
          * @summary Get trending products (most viewed)
+         * @param {number} [page] Page number for pagination (default: 1)
+         * @param {number} [per_page] Number of items per page (12-48, default: 24)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async productTrending(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductPopularByCategory200Response>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.productTrending(options);
+        async productTrending(page?: number, per_page?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductIndex200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productTrending(page, per_page, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProductApi.productTrending']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -1852,6 +2165,16 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.productPriceDrops(options).then((request) => request(axios, basePath));
         },
         /**
+         * 
+         * @summary Get the product\'s price history, as the lowest price recorded across all stores per day, for use in a price-over-time chart
+         * @param {ProductApiProductPriceHistoryRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productPriceHistory(requestParameters: ProductApiProductPriceHistoryRequest, options?: RawAxiosRequestConfig): AxiosPromise<ProductPriceHistory200Response> {
+            return localVarFp.productPriceHistory(requestParameters.slug, options).then((request) => request(axios, basePath));
+        },
+        /**
          * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
          * @summary Search and filter products with Meilisearch
          * @param {ProductApiProductSearchRequest} requestParameters Request parameters.
@@ -1874,20 +2197,22 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
         /**
          * 
          * @summary Get products with the highest discount percentage
+         * @param {ProductApiProductTopDiscountsRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productTopDiscounts(options?: RawAxiosRequestConfig): AxiosPromise<ProductPopularByCategory200Response> {
-            return localVarFp.productTopDiscounts(options).then((request) => request(axios, basePath));
+        productTopDiscounts(requestParameters: ProductApiProductTopDiscountsRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ProductIndex200Response> {
+            return localVarFp.productTopDiscounts(requestParameters.page, requestParameters.per_page, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary Get trending products (most viewed)
+         * @param {ProductApiProductTrendingRequest} requestParameters Request parameters.
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        productTrending(options?: RawAxiosRequestConfig): AxiosPromise<ProductPopularByCategory200Response> {
-            return localVarFp.productTrending(options).then((request) => request(axios, basePath));
+        productTrending(requestParameters: ProductApiProductTrendingRequest = {}, options?: RawAxiosRequestConfig): AxiosPromise<ProductIndex200Response> {
+            return localVarFp.productTrending(requestParameters.page, requestParameters.per_page, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -1896,6 +2221,13 @@ export const ProductApiFactory = function (configuration?: Configuration, basePa
  * Request parameters for productPopularByCategory operation in ProductApi.
  */
 export interface ProductApiProductPopularByCategoryRequest {
+    readonly slug: string
+}
+
+/**
+ * Request parameters for productPriceHistory operation in ProductApi.
+ */
+export interface ProductApiProductPriceHistoryRequest {
     readonly slug: string
 }
 
@@ -1997,6 +2329,36 @@ export interface ProductApiProductShowRequest {
 }
 
 /**
+ * Request parameters for productTopDiscounts operation in ProductApi.
+ */
+export interface ProductApiProductTopDiscountsRequest {
+    /**
+     * Page number for pagination (default: 1)
+     */
+    readonly page?: number
+
+    /**
+     * Number of items per page (12-48, default: 24)
+     */
+    readonly per_page?: number
+}
+
+/**
+ * Request parameters for productTrending operation in ProductApi.
+ */
+export interface ProductApiProductTrendingRequest {
+    /**
+     * Page number for pagination (default: 1)
+     */
+    readonly page?: number
+
+    /**
+     * Number of items per page (12-48, default: 24)
+     */
+    readonly per_page?: number
+}
+
+/**
  * ProductApi - object-oriented interface
  */
 export class ProductApi extends BaseAPI {
@@ -2032,6 +2394,17 @@ export class ProductApi extends BaseAPI {
     }
 
     /**
+     * 
+     * @summary Get the product\'s price history, as the lowest price recorded across all stores per day, for use in a price-over-time chart
+     * @param {ProductApiProductPriceHistoryRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productPriceHistory(requestParameters: ProductApiProductPriceHistoryRequest, options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productPriceHistory(requestParameters.slug, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
      * ⚠️ Cannot generate request documentation: Undefined array key \"params\"
      * @summary Search and filter products with Meilisearch
      * @param {ProductApiProductSearchRequest} requestParameters Request parameters.
@@ -2056,21 +2429,289 @@ export class ProductApi extends BaseAPI {
     /**
      * 
      * @summary Get products with the highest discount percentage
+     * @param {ProductApiProductTopDiscountsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public productTopDiscounts(options?: RawAxiosRequestConfig) {
-        return ProductApiFp(this.configuration).productTopDiscounts(options).then((request) => request(this.axios, this.basePath));
+    public productTopDiscounts(requestParameters: ProductApiProductTopDiscountsRequest = {}, options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productTopDiscounts(requestParameters.page, requestParameters.per_page, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
      * 
      * @summary Get trending products (most viewed)
+     * @param {ProductApiProductTrendingRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public productTrending(options?: RawAxiosRequestConfig) {
-        return ProductApiFp(this.configuration).productTrending(options).then((request) => request(this.axios, this.basePath));
+    public productTrending(requestParameters: ProductApiProductTrendingRequest = {}, options?: RawAxiosRequestConfig) {
+        return ProductApiFp(this.configuration).productTrending(requestParameters.page, requestParameters.per_page, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * ProductReviewApi - axios parameter creator
+ */
+export const ProductReviewApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Delete the current user\'s review
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productReviewDestroy: async (id: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('productReviewDestroy', 'id', id)
+            const localVarPath = `/reviews/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Get reviews for a product, with a rating summary and the current user\'s own review (if any)
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productReviewIndex: async (slug: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'slug' is not null or undefined
+            assertParamExists('productReviewIndex', 'slug', slug)
+            const localVarPath = `/products/{slug}/reviews`
+                .replace(`{${"slug"}}`, encodeURIComponent(String(slug)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary Create or update the current user\'s review for a product
+         * @param {string} slug 
+         * @param {ProductReviewStoreRequest} product_review_store_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productReviewStore: async (slug: string, product_review_store_request: ProductReviewStoreRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'slug' is not null or undefined
+            assertParamExists('productReviewStore', 'slug', slug)
+            // verify required parameter 'product_review_store_request' is not null or undefined
+            assertParamExists('productReviewStore', 'product_review_store_request', product_review_store_request)
+            const localVarPath = `/products/{slug}/reviews`
+                .replace(`{${"slug"}}`, encodeURIComponent(String(slug)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(product_review_store_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * ProductReviewApi - functional programming interface
+ */
+export const ProductReviewApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = ProductReviewApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Delete the current user\'s review
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productReviewDestroy(id: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductReviewDestroy200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productReviewDestroy(id, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductReviewApi.productReviewDestroy']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Get reviews for a product, with a rating summary and the current user\'s own review (if any)
+         * @param {string} slug 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productReviewIndex(slug: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductReviewIndex200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productReviewIndex(slug, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductReviewApi.productReviewIndex']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary Create or update the current user\'s review for a product
+         * @param {string} slug 
+         * @param {ProductReviewStoreRequest} product_review_store_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async productReviewStore(slug: string, product_review_store_request: ProductReviewStoreRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ProductReviewStore200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.productReviewStore(slug, product_review_store_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ProductReviewApi.productReviewStore']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * ProductReviewApi - factory interface
+ */
+export const ProductReviewApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = ProductReviewApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Delete the current user\'s review
+         * @param {ProductReviewApiProductReviewDestroyRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productReviewDestroy(requestParameters: ProductReviewApiProductReviewDestroyRequest, options?: RawAxiosRequestConfig): AxiosPromise<ProductReviewDestroy200Response> {
+            return localVarFp.productReviewDestroy(requestParameters.id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Get reviews for a product, with a rating summary and the current user\'s own review (if any)
+         * @param {ProductReviewApiProductReviewIndexRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productReviewIndex(requestParameters: ProductReviewApiProductReviewIndexRequest, options?: RawAxiosRequestConfig): AxiosPromise<ProductReviewIndex200Response> {
+            return localVarFp.productReviewIndex(requestParameters.slug, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary Create or update the current user\'s review for a product
+         * @param {ProductReviewApiProductReviewStoreRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        productReviewStore(requestParameters: ProductReviewApiProductReviewStoreRequest, options?: RawAxiosRequestConfig): AxiosPromise<ProductReviewStore200Response> {
+            return localVarFp.productReviewStore(requestParameters.slug, requestParameters.product_review_store_request, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for productReviewDestroy operation in ProductReviewApi.
+ */
+export interface ProductReviewApiProductReviewDestroyRequest {
+    readonly id: number
+}
+
+/**
+ * Request parameters for productReviewIndex operation in ProductReviewApi.
+ */
+export interface ProductReviewApiProductReviewIndexRequest {
+    readonly slug: string
+}
+
+/**
+ * Request parameters for productReviewStore operation in ProductReviewApi.
+ */
+export interface ProductReviewApiProductReviewStoreRequest {
+    readonly slug: string
+
+    readonly product_review_store_request: ProductReviewStoreRequest
+}
+
+/**
+ * ProductReviewApi - object-oriented interface
+ */
+export class ProductReviewApi extends BaseAPI {
+    /**
+     * 
+     * @summary Delete the current user\'s review
+     * @param {ProductReviewApiProductReviewDestroyRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productReviewDestroy(requestParameters: ProductReviewApiProductReviewDestroyRequest, options?: RawAxiosRequestConfig) {
+        return ProductReviewApiFp(this.configuration).productReviewDestroy(requestParameters.id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Get reviews for a product, with a rating summary and the current user\'s own review (if any)
+     * @param {ProductReviewApiProductReviewIndexRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productReviewIndex(requestParameters: ProductReviewApiProductReviewIndexRequest, options?: RawAxiosRequestConfig) {
+        return ProductReviewApiFp(this.configuration).productReviewIndex(requestParameters.slug, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Create or update the current user\'s review for a product
+     * @param {ProductReviewApiProductReviewStoreRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public productReviewStore(requestParameters: ProductReviewApiProductReviewStoreRequest, options?: RawAxiosRequestConfig) {
+        return ProductReviewApiFp(this.configuration).productReviewStore(requestParameters.slug, requestParameters.product_review_store_request, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

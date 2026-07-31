@@ -18,6 +18,8 @@ const productKeys = {
   byCategory: (categorySlug: string) =>
     [...productKeys.all, 'category', categorySlug] as const,
   detail: (slug: string) => [...productKeys.all, slug] as const,
+  priceHistory: (slug: string) =>
+    [...productKeys.all, slug, 'price-history'] as const,
 }
 
 // Query options for reuse in SSR
@@ -41,15 +43,47 @@ export const priceDropsQueryOptions = () =>
     staleTime: 5 * 60 * 1000, // 5 minutes
   })
 
-export const topDiscountsQueryOptions = () =>
-  queryOptions({
-    queryKey: [...productKeys.all, 'top-discounts'] as const,
-    queryFn: async () => {
-      const response = await productsApi.productTopDiscounts()
-      return response.data.data
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  })
+export const topDiscountsInfiniteQueryOptions = () => ({
+  queryKey: [...productKeys.all, 'top-discounts-infinite'] as const,
+  queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
+    const response = await productsApi.productTopDiscounts({
+      page: pageParam,
+      per_page: 24,
+    })
+    return response.data
+  },
+  initialPageParam: 1,
+  getNextPageParam: (lastPage: { meta?: { current_page?: number; last_page?: number } }) => {
+    const currentPage = lastPage.meta?.current_page
+    const lastPageNum = lastPage.meta?.last_page
+    if (currentPage && lastPageNum && currentPage < lastPageNum) {
+      return currentPage + 1
+    }
+    return undefined
+  },
+  staleTime: 5 * 60 * 1000, // 5 minutes
+})
+
+export const trendingInfiniteQueryOptions = () => ({
+  queryKey: [...productKeys.all, 'trending-infinite'] as const,
+  queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
+    const response = await productsApi.productTrending({
+      page: pageParam,
+      per_page: 24,
+    })
+    return response.data
+  },
+  initialPageParam: 1,
+  getNextPageParam: (lastPage: { meta?: { current_page?: number; last_page?: number } }) => {
+    const currentPage = lastPage.meta?.current_page
+    const lastPageNum = lastPage.meta?.last_page
+    if (currentPage && lastPageNum && currentPage < lastPageNum) {
+      return currentPage + 1
+    }
+    return undefined
+  },
+  staleTime: 5 * 60 * 1000, // 5 minutes
+})
 
 export const categoryProductsQueryOptions = (categorySlug: string) =>
   queryOptions({
@@ -91,9 +125,14 @@ export function useProducts(filters?: {
   })
 }
 
-// Hook to get trending products
+// Hook to get trending products (small teaser row, e.g. homepage)
 export function useTrendingProducts() {
   return useSuspenseQuery(trendingProductsQueryOptions())
+}
+
+// Hook to get trending products (paginated, infinite scroll / load more)
+export function useTrendingInfinite() {
+  return useSuspenseInfiniteQuery(trendingInfiniteQueryOptions())
 }
 
 // Hook to get price drops
@@ -101,9 +140,9 @@ export function usePriceDrops() {
   return useSuspenseQuery(priceDropsQueryOptions())
 }
 
-// Hook to get top discounts
-export function useTopDiscounts() {
-  return useSuspenseQuery(topDiscountsQueryOptions())
+// Hook to get top discounts (paginated, infinite scroll / load more)
+export function useTopDiscountsInfinite() {
+  return useSuspenseInfiniteQuery(topDiscountsInfiniteQueryOptions())
 }
 
 // Hook to get popular products by category
@@ -111,10 +150,48 @@ export function useCategoryProducts(categorySlug: string) {
   return useQuery(categoryProductsQueryOptions(categorySlug))
 }
 
+// Brand facet counts scoped to a category (and all its subcategories).
+// Only fetches filter metadata, not products (per_page kept at the API minimum).
+export const categoryBrandsQueryOptions = (categoryId: number) =>
+  queryOptions({
+    queryKey: [...productKeys.all, 'category-brands', categoryId] as const,
+    queryFn: async () => {
+      const response = await productsApi.productSearch({
+        category_id: [String(categoryId)],
+        per_page: 12,
+      })
+      return response.data.filters?.brand || {}
+    },
+    enabled: categoryId > 0,
+    staleTime: 5 * 60 * 1000,
+  })
+
+export function useCategoryBrands(categoryId: number) {
+  return useQuery(categoryBrandsQueryOptions(categoryId))
+}
+
 // Hook to get single product
 export function useProduct(slug: string) {
   return useQuery({
     ...productQueryOptions(slug),
+    enabled: !!slug,
+  })
+}
+
+export const priceHistoryQueryOptions = (slug: string) =>
+  queryOptions({
+    queryKey: productKeys.priceHistory(slug),
+    queryFn: async () => {
+      const response = await productsApi.productPriceHistory({ slug })
+      return response.data.data ?? []
+    },
+    staleTime: 5 * 60 * 1000,
+  })
+
+// Hook to get a product's daily lowest-price history, for the price history chart
+export function usePriceHistory(slug: string) {
+  return useQuery({
+    ...priceHistoryQueryOptions(slug),
     enabled: !!slug,
   })
 }
