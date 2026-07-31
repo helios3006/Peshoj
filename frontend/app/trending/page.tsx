@@ -1,5 +1,5 @@
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
-import { trendingProductsQueryOptions } from '@/lib/hooks/use-products'
+import { trendingInfiniteQueryOptions } from '@/lib/hooks/use-products'
 import { bannerQueryOptions } from '@/lib/hooks/use-banners'
 import { TrendingGrid } from '@/components/products/trending-grid'
 import { PageBanner } from '@/components/banner/page-banner'
@@ -10,10 +10,15 @@ import { TrendingUp } from 'lucide-react'
 export const dynamic = 'force-dynamic'
 
 const skeleton = (
-  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-    {[...Array(20)].map((_, i) => (
-      <Skeleton key={i} className="h-80 rounded-xl" />
-    ))}
+  <div className="flex gap-8">
+    <div className="hidden w-72 flex-shrink-0 lg:block">
+      <Skeleton className="h-80 rounded-lg" />
+    </div>
+    <div className="grid flex-1 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+      {[...Array(24)].map((_, i) => (
+        <Skeleton key={i} className="h-80 rounded-xl" />
+      ))}
+    </div>
   </div>
 )
 
@@ -30,7 +35,7 @@ export default async function TrendingPage() {
   })
 
   await Promise.all([
-    queryClient.prefetchQuery(trendingProductsQueryOptions()),
+    queryClient.prefetchInfiniteQuery(trendingInfiniteQueryOptions()),
     queryClient.prefetchQuery(bannerQueryOptions('trending')),
   ])
 
@@ -38,6 +43,7 @@ export default async function TrendingPage() {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <main className="container mx-auto px-4 py-10 md:py-14">
         <PageBanner page="trending" />
+        <p className="text-sm font-medium text-muted-foreground mb-2">1000+ produkte</p>
         <div className="mb-8">
           <div className="flex items-center gap-2 text-primary mb-2">
             <TrendingUp className="h-5 w-5" />

@@ -13,10 +13,6 @@ export function ProductSpecifications({ specifications }: ProductSpecificationsP
     ([, value]) => value !== null && value !== undefined && value !== ''
   )
 
-  if (specs.length === 0) {
-    return null
-  }
-
   // Format the value for display
   const formatValue = (value: unknown): string => {
     if (typeof value === 'boolean') {
@@ -40,30 +36,38 @@ export function ProductSpecifications({ specifications }: ProductSpecificationsP
   }
 
   return (
-    <Card className="border-border">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Laptop className="h-5 w-5" />
-          Specifications
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-          {specs.map(([key, value]) => (
-            <div
-              key={key}
-              className="flex items-start justify-between py-3 border-b border-border last:border-0"
-            >
-              <span className="text-sm font-medium text-muted-foreground shrink-0 w-1/2">
-                {formatKey(key)}
-              </span>
-              <span className="text-sm text-foreground text-right w-1/2 wrap-break-word">
-                {formatValue(value)}
-              </span>
+    <section id="features" className="scroll-mt-32">
+      <Card className="border-border">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Laptop className="h-5 w-5" />
+            Veçoritë
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {specs.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Nuk ka ende veçori të disponueshme për këtë produkt.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+              {specs.map(([key, value]) => (
+                <div
+                  key={key}
+                  className="flex items-start justify-between py-3 border-b border-border last:border-0"
+                >
+                  <span className="text-sm font-medium text-muted-foreground shrink-0 w-1/2">
+                    {formatKey(key)}
+                  </span>
+                  <span className="text-sm text-foreground text-right w-1/2 wrap-break-word">
+                    {formatValue(value)}
+                  </span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+          )}
+        </CardContent>
+      </Card>
+    </section>
   )
 }

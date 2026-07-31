@@ -507,7 +507,9 @@ american-pc.com:
   categories:
     # Verified slugs from american-pc.com WooCommerce API
     kompjutera:
-      category_slug: pcs
+      category_slugs:
+        - pcs
+        - aio
       # Their "pcs" WooCommerce category mixes in cameras, projectors, and streaming
       # devices. These keywords are matched case-insensitively against the product title.
       exclude_keywords:

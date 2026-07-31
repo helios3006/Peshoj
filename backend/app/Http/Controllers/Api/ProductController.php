@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\PriceHistoryPointResource;
 use App\Http\Resources\ProductDetailResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Category;
+use App\Models\PriceHistory;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use Illuminate\Http\Request;
@@ -48,21 +50,21 @@ class ProductController extends Controller
     /**
      * Get trending products (most viewed)
      */
-    public function trending(): AnonymousResourceCollection
+    public function trending(Request $request): AnonymousResourceCollection
     {
-        $products = Cache::remember('products.trending', 300, function () {
-            return Product::with([
-                'category:id,name,slug',
-                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'original_price', 'store_id']),
-                'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
-                    ->where('is_primary', true)->orderBy('sort_order'),
-            ])
-                ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
-                ->active()
-                ->orderBy('view_count', 'desc')
-                ->limit(8)
-                ->get();
-        });
+        $page = max(1, (int) $request->get('page', 1));
+        $perPage = min(48, max(12, (int) $request->get('per_page', 24)));
+
+        $products = Product::with([
+            'category:id,name,slug',
+            'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'original_price', 'store_id']),
+            'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
+                ->where('is_primary', true)->orderBy('sort_order'),
+        ])
+            ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
+            ->active()
+            ->orderBy('view_count', 'desc')
+            ->paginate($perPage, ['*'], 'page', $page);
 
         return ProductResource::collection($products);
     }
@@ -95,28 +97,29 @@ class ProductController extends Controller
     /**
      * Get products with the highest discount percentage
      */
-    public function topDiscounts(): AnonymousResourceCollection
+    public function topDiscounts(Request $request): AnonymousResourceCollection
     {
-        $products = Cache::remember('products.top-discounts', 300, function () {
-            return Product::with([
-                'category:id,name,slug',
-                'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'original_price', 'store_id']),
-                'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
-                    ->where('is_primary', true)->orderBy('sort_order'),
-            ])
-                ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
-                ->active()
-                ->whereHas('prices', function ($q) {
-                    $q->where('is_on_sale', true);
-                })
-                ->orderByDesc(
-                    ProductPrice::selectRaw('MAX((original_price - price) / original_price * 100)')
-                        ->whereColumn('product_id', 'products.id')
-                        ->where('is_on_sale', true)
-                )
-                ->limit(20)
-                ->get();
-        });
+        $page = max(1, (int) $request->get('page', 1));
+        $perPage = min(48, max(12, (int) $request->get('per_page', 24)));
+
+        $products = Product::with([
+            'category:id,name,slug',
+            'prices' => fn ($q) => $q->select(['id', 'product_id', 'price', 'original_price', 'store_id']),
+            'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
+                ->where('is_primary', true)->orderBy('sort_order'),
+        ])
+            ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
+            ->active()
+            ->whereHas('prices', function ($q) {
+                $q->where('is_on_sale', true)->where('is_available', true);
+            })
+            ->orderByDesc(
+                ProductPrice::selectRaw('MAX((original_price - price) / original_price * 100)')
+                    ->whereColumn('product_id', 'products.id')
+                    ->where('is_on_sale', true)
+                    ->where('is_available', true)
+            )
+            ->paginate($perPage, ['*'], 'page', $page);
 
         return ProductResource::collection($products);
     }
@@ -303,7 +306,7 @@ class ProductController extends Controller
             $facetDistributions[$facet] = $mergedFacets;
         }
 
-        unset($facetDistributions['lowest_price'], $facetDistributions['category_id']);
+        unset($facetDistributions['lowest_price'], $facetDistributions['category_id'], $facetDistributions['is_active']);
 
         // 6. Calculate price ranges from the category-only query (unfiltered)
         $categoryPrices = collect($priceRangeResults['hits'])->pluck('lowest_price')->filter()->values();
@@ -450,5 +453,31 @@ class ProductController extends Controller
         $product->increment('view_count');
 
         return new ProductDetailResource($product);
+    }
+
+    /**
+     * Get the product's price history, as the lowest price recorded across all
+     * stores per day, for use in a price-over-time chart.
+     *
+     * @response AnonymousResourceCollection<PriceHistoryPointResource>
+     */
+    public function priceHistory(string $slug): AnonymousResourceCollection
+    {
+        $daily = Cache::remember("product.price-history.{$slug}", 600, function () use ($slug) {
+            $product = Product::where('slug', $slug)->active()->firstOrFail();
+
+            return PriceHistory::query()
+                ->whereHas('productPrice', fn ($q) => $q->where('product_id', $product->id))
+                ->orderBy('recorded_at')
+                ->get(['price', 'recorded_at'])
+                ->groupBy(fn (PriceHistory $history) => $history->recorded_at->toDateString())
+                ->map(fn ($group) => (object) [
+                    'date' => $group->first()->recorded_at->toDateString(),
+                    'price' => (float) $group->min('price'),
+                ])
+                ->values();
+        });
+
+        return PriceHistoryPointResource::collection($daily);
     }
 }

@@ -4,17 +4,34 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { ProductImageResource } from '@/src/api/generated'
 import { cn, resolveImageUrl } from '@/lib/utils'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useUser } from '@/lib/hooks/use-auth'
+import { useToggleWatchlist } from '@/lib/hooks/use-watchlist'
+import { useAuthModal } from '@/components/providers/auth-modal-provider'
 
 interface ProductImageGalleryProps {
   images: ProductImageResource[]
   name: string
+  productId: number
+  viewCount?: number
 }
 
-export function ProductImageGallery({ images, name }: ProductImageGalleryProps) {
+export function ProductImageGallery({ images, name, productId, viewCount = 0 }: ProductImageGalleryProps) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [failedUrls, setFailedUrls] = useState<Set<string>>(new Set())
+
+  const { data: user } = useUser()
+  const { open: openAuthModal } = useAuthModal()
+  const { isInWatchlist, toggle, isPending } = useToggleWatchlist(productId)
+
+  const handleFavoriteClick = () => {
+    if (!user) {
+      openAuthModal()
+      return
+    }
+    if (!isPending) toggle()
+  }
 
   const validImages = images
     .map(img => ({ ...img, url: resolveImageUrl(img.url as unknown as string) }))
@@ -50,6 +67,30 @@ export function ProductImageGallery({ images, name }: ProductImageGalleryProps) 
     <div className="space-y-4">
       {/* Main Image */}
       <div className="relative aspect-square rounded-2xl bg-gray-50 dark:bg-gray-900/50 border border-border overflow-hidden group">
+        {/* View Count */}
+        {viewCount > 0 && (
+          <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-lime-200 dark:bg-lime-900/80 text-xs font-semibold text-lime-900 dark:text-lime-200 shadow-sm">
+            <Eye className="h-3.5 w-3.5" />
+            <span>{viewCount.toLocaleString()} shikime</span>
+          </div>
+        )}
+
+        {/* Favorite button */}
+        <button
+          onClick={handleFavoriteClick}
+          className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all duration-200 hover:scale-110 hover:border-rose-300 dark:hover:border-rose-700 shadow-sm"
+          aria-label="Shto në të preferuarat"
+        >
+          <Heart
+            className={cn(
+              'h-4 w-4 transition-colors',
+              isInWatchlist
+                ? 'fill-rose-500 text-rose-500'
+                : 'text-gray-600 dark:text-gray-400',
+            )}
+          />
+        </button>
+
         {failedUrls.has(validImages[selectedIndex].url) ? (
           <div className="w-full h-full flex items-center justify-center">
             <span className="text-8xl">📦</span>

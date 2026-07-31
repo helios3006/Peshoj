@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useUser, useLogout } from '@/lib/hooks/use-auth'
 import { useWatchlist } from '@/lib/hooks/use-watchlist'
+import { useAuthModal } from '@/components/providers/auth-modal-provider'
 import { useRouter } from 'next/navigation'
 
 function NavIconButton({
@@ -72,6 +73,7 @@ export function AuthButtons() {
   const { data: user, isLoading } = useUser()
   const logoutMutation = useLogout()
   const router = useRouter()
+  const { open: openAuthModal } = useAuthModal()
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, { onSuccess: () => router.push('/') })
@@ -124,7 +126,7 @@ export function AuthButtons() {
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
-        <NavIconButton icon={User} label="Regjistrohu" onClick={() => router.push('/register')} />
+        <NavIconButton icon={User} label="Kycu" onClick={openAuthModal} />
       )}
 
       <WishlistButton />

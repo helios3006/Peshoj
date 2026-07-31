@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Auth\UpdateEmailRequest;
 use App\Http\Requests\Auth\UpdatePasswordRequest;
 use App\Http\Requests\Auth\UpdatePhoneRequest;
@@ -14,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -51,6 +54,40 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Login successful',
             'user' => new UserResource(Auth::user()),
+        ]);
+    }
+
+    public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
+    {
+        Password::sendResetLink($request->only('email'));
+
+        return response()->json([
+            'message' => 'If that email exists, a password reset link has been sent.',
+        ]);
+    }
+
+    public function resetPassword(ResetPasswordRequest $request): JsonResponse
+    {
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->update(['password' => Hash::make($password)]);
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            $message = match ($status) {
+                Password::INVALID_TOKEN => 'This password reset link is invalid or has expired.',
+                Password::INVALID_USER => 'We could not find an account with that email.',
+                Password::RESET_THROTTLED => 'Please wait before retrying.',
+                default => 'Unable to reset password.',
+            };
+
+            throw ValidationException::withMessages(['email' => [$message]]);
+        }
+
+        return response()->json([
+            'message' => 'Password has been reset successfully.',
         ]);
     }
 

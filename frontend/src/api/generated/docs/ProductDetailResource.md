@@ -9,10 +9,12 @@ Name | Type | Description | Notes
 **name** | **string** |  | [default to undefined]
 **slug** | **string** |  | [default to undefined]
 **description** | **string** |  | [default to undefined]
+**short_description** | **string** |  | [default to undefined]
 **brand** | **string** |  | [default to undefined]
 **model** | **string** |  | [default to undefined]
 **sku** | **string** |  | [default to undefined]
 **specifications** | **Array&lt;any&gt;** |  | [default to undefined]
+**ai_description** | **Array&lt;any&gt;** |  | [default to undefined]
 **category** | [**CategoryResource**](CategoryResource.md) |  | [optional] [default to undefined]
 **images** | [**Array&lt;ProductImageResource&gt;**](ProductImageResource.md) |  | [optional] [default to undefined]
 **prices** | [**Array&lt;ProductPriceResource&gt;**](ProductPriceResource.md) |  | [optional] [default to undefined]
@@ -28,10 +30,12 @@ const instance: ProductDetailResource = {
     name,
     slug,
     description,
+    short_description,
     brand,
     model,
     sku,
     specifications,
+    ai_description,
     category,
     images,
     prices,

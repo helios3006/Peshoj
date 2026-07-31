@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\PriceAlertController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProductReviewController;
 use App\Http\Controllers\Api\StatisticsController;
 use App\Http\Controllers\Api\WatchlistController;
 use App\Http\Controllers\Auth\AuthController;
@@ -21,6 +22,8 @@ Route::get('/products/trending', [ProductController::class, 'trending']);
 Route::get('/products/price-drops', [ProductController::class, 'priceDrops']);
 Route::get('/products/top-discounts', [ProductController::class, 'topDiscounts']);
 Route::get('/products/{slug}', [ProductController::class, 'show']);
+Route::get('/products/{slug}/price-history', [ProductController::class, 'priceHistory']);
+Route::get('/products/{slug}/reviews', [ProductReviewController::class, 'index']);
 
 Route::get('/statistics', [StatisticsController::class, 'index']);
 
@@ -29,6 +32,8 @@ Route::get('/banners/{page}', [BannerController::class, 'show']);
 // Auth Routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 
 // Protected Routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -47,6 +52,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/price-alerts', [PriceAlertController::class, 'index']);
     Route::post('/price-alerts', [PriceAlertController::class, 'store']);
     Route::delete('/price-alerts/{id}', [PriceAlertController::class, 'destroy']);
+
+    // Product Reviews
+    Route::post('/products/{slug}/reviews', [ProductReviewController::class, 'store']);
+    Route::delete('/reviews/{id}', [ProductReviewController::class, 'destroy']);
 });
 
 // Internal endpoint called by the scraper service after each scrape cycle
@@ -57,6 +66,8 @@ Route::post('/internal/reindex', function (Request $request) {
     }
     // Run in background so HTTP response returns immediately
     shell_exec('php -d memory_limit=1G artisan scout:import "App\Models\Product" --chunk=100 > /dev/null 2>&1 &');
+    // Prices just changed — check whether any price alerts should fire
+    shell_exec('php artisan price-alerts:check > /dev/null 2>&1 &');
 
     return response()->json(['status' => 'reindex started']);
 });

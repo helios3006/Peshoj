@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use Anthropic\Client as AnthropicClient;
 use App\Models\User;
 use Dedoc\Scramble\Scramble;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -19,7 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(AnthropicClient::class, function () {
+            return new AnthropicClient(apiKey: config('services.anthropic.api_key'));
+        });
     }
 
     /**
@@ -45,6 +49,14 @@ class AppServiceProvider extends ServiceProvider
         Scramble::routes(function (Route $route) {
             return str_starts_with($route->uri(), 'api/')
                 && ! str_starts_with($route->uri(), 'api/internal');
+        });
+
+        // API-only app: point the built-in reset notification at the
+        // frontend's reset page instead of a (nonexistent) Blade view.
+        ResetPassword::createUrlUsing(function (User $notifiable, string $token) {
+            return config('app.frontend_url')
+                .'/reset-password?token='.$token
+                .'&email='.urlencode($notifiable->getEmailForPasswordReset());
         });
     }
 }

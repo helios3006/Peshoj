@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { ProductFilterPanel } from '@/components/products/product-filter-panel'
@@ -40,40 +40,52 @@ interface CategoryProductsViewProps {
 export function ProductsGrid({
   categoryId,
   showFilters = true,
+  discountThreshold = null,
 }: {
   categorySlug: string
   categoryId: number
   showFilters?: boolean
+  discountThreshold?: number | null
 }) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  // Build search params from URL
-  const buildSearchParams = (): Omit<
+  // Build search params from URL — memoized so the query key stays
+  // referentially/structurally stable across renders that don't actually
+  // change the URL (an unstable object here caused a refetch-loop).
+  const searchParamsString = searchParams.toString()
+  const searchParamsForQuery = useMemo((): Omit<
     ProductApiProductSearchRequest,
     'page'
   > => {
-    const params = buildSearchParamsFromURL(searchParams, undefined, {
+    return buildSearchParamsFromURL(searchParams, undefined, {
       q: searchParams.get('q') || undefined,
       category_id: [String(categoryId)],
       sort: [searchParams.get('sort') || 'popular'],
       per_page: 24,
     }) as Omit<ProductApiProductSearchRequest, 'page'>
-
-    return params
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParamsString, categoryId])
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useProductSearchInfinite(buildSearchParams())
+    useProductSearchInfinite(searchParamsForQuery)
 
   // Flatten all products from all pages
   const allProducts = data?.pages.flatMap((page) => page.products || []) || []
 
   // Use first page for filters and metadata
   const firstPage = data?.pages[0]
+  const displayProducts =
+    discountThreshold === null
+      ? allProducts
+      : allProducts.filter(
+          (product) =>
+            Math.round(Number(product.discount_percentage) || 0) >=
+            discountThreshold,
+        )
   const searchResults = {
-    products: allProducts,
+    products: displayProducts,
     filters: firstPage?.filters || {},
     price_ranges: firstPage?.price_ranges || { min: 0, max: 0 },
     total: firstPage?.total || 0,
@@ -206,6 +218,9 @@ export function ProductsGrid({
         {/* Header with count and sort */}
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-muted-foreground">
+              1000+ produkte
+            </span>
             {searchParams.toString() && (
               <Button
                 variant="ghost"
@@ -266,7 +281,7 @@ export function ProductsGrid({
             </div>
 
             {/* Load more section */}
-            {hasNextPage && (
+            {discountThreshold === null && hasNextPage && (
               <div className="mt-12 flex flex-col items-center gap-4">
                 <p className="text-sm text-muted-foreground">
                   You&apos;ve viewed {allProducts.length} out of{' '}
@@ -309,7 +324,7 @@ export function ProductsGrid({
           <Button
             onClick={scrollToTop}
             size="icon"
-            className="fixed bottom-8 right-8 z-50 h-12 w-12 rounded-full shadow-lg"
+            className="fixed bottom-24 right-8 z-50 h-12 w-12 rounded-full shadow-lg"
             aria-label="Scroll to top"
           >
             <ArrowUp className="h-5 w-5" />

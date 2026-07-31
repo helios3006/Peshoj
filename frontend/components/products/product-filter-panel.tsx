@@ -1,7 +1,7 @@
 'use client'
 
 import { Search, ChevronDown, ChevronUp } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
@@ -40,7 +40,7 @@ interface FilterSectionProps {
   onToggle: (key: string, value: string) => void
 }
 
-function FilterSection({
+export function FilterSection({
   title,
   options,
   selectedValues,
@@ -53,8 +53,18 @@ function FilterSection({
 
   if (!options || options.length === 0) return null
 
+  // Hide options with no matching products, unless already selected
+  // (keeps a selected-but-now-empty option visible so it can be deselected).
+  const visibleOptions = options.filter((option) => {
+    const value = String(option)
+    if (selectedValues.includes(value)) return true
+    return (facetCounts?.[value] ?? 0) > 0
+  })
+
+  if (visibleOptions.length === 0) return null
+
   // Sort options: selected ones first, then alphabetically
-  const sortedOptions = [...options].sort((a, b) => {
+  const sortedOptions = [...visibleOptions].sort((a, b) => {
     const aValue = String(a)
     const bValue = String(b)
     const aSelected = selectedValues.includes(aValue)
@@ -105,7 +115,7 @@ function FilterSection({
                     id={`${filterKey}-${value}`}
                     checked={isChecked}
                     onCheckedChange={() => onToggle(filterKey, value)}
-                    disabled={count === 0}
+                    disabled={count === 0 && !isChecked}
                   />
                   <Label
                     htmlFor={`${filterKey}-${value}`}
@@ -128,7 +138,7 @@ function FilterSection({
               onClick={() => setShowAll(!showAll)}
               className="text-sm font-medium text-primary hover:underline"
             >
-              {showAll ? `Show less` : `Show all ${options.length}`}
+              {showAll ? `Show less` : `Show all ${visibleOptions.length}`}
             </button>
           )}
         </div>
@@ -145,50 +155,71 @@ export function ProductFilterPanel({
   searchQuery,
   onSearchChange,
 }: FilterPanelProps) {
+  const priceMin = Number(filters.price_range?.min) ?? 0
+  const priceMax = Number(filters.price_range?.max) ?? 10000
+
+  // Pending (not-yet-applied) selections — only pushed to the parent
+  // via onFilterChange when "Apliko Filtrat" is pressed.
+  const [pendingFilters, setPendingFilters] = useState<
+    Record<string, string[]>
+  >(() => extractFacetSelections(selectedFilters))
   const [priceRange, setPriceRange] = useState<number[]>([
-    selectedFilters.price_min ?? Number(filters.price_range?.min) ?? 0,
-    selectedFilters.price_max ?? Number(filters.price_range?.max) ?? 10000,
+    selectedFilters.price_min ?? priceMin,
+    selectedFilters.price_max ?? priceMax,
   ])
 
-  const handleFilterToggle = (key: string, value: string) => {
-    const currentValues = (selectedFilters[
-      key as keyof typeof selectedFilters
-    ] || []) as string[]
-    const newValues = currentValues.includes(value)
-      ? currentValues.filter((v) => v !== value)
-      : [...currentValues, value]
+  // Keep pending state in sync when the applied filters change from
+  // outside this component (e.g. browser back/forward, or after Clear).
+  useEffect(() => {
+    setPendingFilters(extractFacetSelections(selectedFilters))
+    setPriceRange([
+      selectedFilters.price_min ?? priceMin,
+      selectedFilters.price_max ?? priceMax,
+    ])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedFilters])
 
-    onFilterChange(key, newValues.length > 0 ? newValues : undefined)
+  const handleFilterToggle = (key: string, value: string) => {
+    setPendingFilters((prev) => {
+      const currentValues = prev[key] || []
+      const newValues = currentValues.includes(value)
+        ? currentValues.filter((v) => v !== value)
+        : [...currentValues, value]
+      return { ...prev, [key]: newValues }
+    })
   }
 
   const handlePriceChange = (values: number[]) => {
     setPriceRange(values)
   }
 
-  const applyPriceFilter = () => {
-    onFilterChange({
+  const handleApplyFilters = () => {
+    const updates: Record<string, unknown> = {
       price_min: priceRange[0],
       price_max: priceRange[1],
-    })
+    }
+
+    if (facets) {
+      Object.keys(facets).forEach((key) => {
+        const values = pendingFilters[key]
+        updates[key] = values && values.length > 0 ? values : undefined
+      })
+    }
+
+    onFilterChange(updates)
   }
 
   const handleClearFilters = () => {
+    setPendingFilters({})
+    setPriceRange([priceMin, priceMax])
+
     clearAllFilters(
       (updates) => {
-        // Apply all updates at once
-        Object.entries(updates).forEach(([key, value]) => {
-          onFilterChange(key, value)
-        })
+        onFilterChange(updates)
       },
       facets,
       () => onSearchChange(''),
     )
-
-    // Reset price range slider
-    setPriceRange([
-      Number(filters.price_range?.min) ?? 0,
-      Number(filters.price_range?.max) ?? 10000,
-    ])
   }
 
   return (
@@ -196,7 +227,7 @@ export function ProductFilterPanel({
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-lg font-semibold text-card-foreground">Filter</h2>
         <Button variant="ghost" size="sm" onClick={handleClearFilters}>
-          Clear all filters
+          Fshi Filtrat
         </Button>
       </div>
 
@@ -227,7 +258,6 @@ export function ProductFilterPanel({
               step={10}
               value={priceRange}
               onValueChange={handlePriceChange}
-              onValueCommit={applyPriceFilter}
               className="w-full"
             />
             <div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -258,13 +288,30 @@ export function ProductFilterPanel({
                 key={facetKey}
                 title={formatFacetTitle(facetKey)}
                 options={options}
-                selectedValues={(selectedFilters[facetKey] || []) as string[]}
+                selectedValues={pendingFilters[facetKey] || []}
                 filterKey={facetKey}
                 facetCounts={facetOptions}
                 onToggle={handleFilterToggle}
               />
             )
           })}
+
+      <Button className="mt-4 w-full" onClick={handleApplyFilters}>
+        Apliko Filtrat
+      </Button>
     </div>
   )
+}
+
+function extractFacetSelections(
+  selectedFilters: SelectedFilters,
+): Record<string, string[]> {
+  const result: Record<string, string[]> = {}
+  Object.entries(selectedFilters).forEach(([key, value]) => {
+    if (key === 'price_min' || key === 'price_max') return
+    if (Array.isArray(value)) {
+      result[key] = value
+    }
+  })
+  return result
 }

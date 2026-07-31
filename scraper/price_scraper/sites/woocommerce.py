@@ -147,12 +147,20 @@ class WooCommerceScraper(BaseScraper[dict[str, Any]]):
         images: list[dict] = raw.get("images", [])
         image_url: str | None = images[0].get("src") if images else None
 
-        stock_status: str = raw.get("stock_status", "instock")
-        in_stock = stock_status in ("instock", "onbackorder")
+        # The Store API v1 product list does not include a `stock_status`
+        # string field — only `is_in_stock` / `is_on_backorder` booleans.
+        # (A prior version of this code checked a `stock_status` key that
+        # never exists here, so it silently defaulted to "in stock" always.)
+        in_stock = bool(raw.get("is_in_stock", True)) or bool(
+            raw.get("is_on_backorder", False)
+        )
 
         external_id = str(raw.get("id", ""))
         description_raw = raw.get("short_description") or raw.get("description", "")
         description = re.sub(r"<[^>]+>", "", description_raw).strip() or None
+
+        brands: list[dict] = raw.get("brands") or []
+        brand = brands[0].get("name") if brands else None
 
         return ScrapedProduct(
             id=f"{self.domain}:{external_id}",
@@ -166,4 +174,5 @@ class WooCommerceScraper(BaseScraper[dict[str, Any]]):
             in_stock=in_stock,
             sku=raw.get("sku") or None,
             description=description,
+            brand=brand,
         )

@@ -31,6 +31,7 @@ use Laravel\Scout\Searchable;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\Category $category
  * @property-read string $thumbnail_url
+ * @property-read string $short_description
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductImage> $images
  * @property-read int|null $images_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductPrice> $prices
@@ -74,12 +75,16 @@ class Product extends Model
         'specifications',
         'is_active',
         'view_count',
+        'ai_description',
+        'ai_description_generated_at',
     ];
 
     protected $casts = [
         'specifications' => 'array',
         'is_active' => 'boolean',
         'view_count' => 'integer',
+        'ai_description' => 'array',
+        'ai_description_generated_at' => 'datetime',
     ];
 
     /**
@@ -153,6 +158,16 @@ class Product extends Model
     }
 
     /**
+     * Get reviews for this product
+     *
+     * @return HasMany<ProductReview, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    /**
      * Scope to only get active products
      *
      * @param  Builder<Product>  $query
@@ -194,6 +209,82 @@ class Product extends Model
     }
 
     /**
+     * A short blurb for the product. Uses the scraped description when it's
+     * substantial enough, otherwise falls back to a summary built from
+     * brand/model/category/specifications so every product has something to show.
+     */
+    public function getShortDescriptionAttribute(): string
+    {
+        $description = trim(strip_tags((string) $this->description));
+
+        if (mb_strlen($description) >= 30) {
+            return $this->truncateDescription($description, 180);
+        }
+
+        return $this->buildFallbackDescription($description);
+    }
+
+    private function truncateDescription(string $text, int $maxLength): string
+    {
+        if (mb_strlen($text) <= $maxLength) {
+            return $text;
+        }
+
+        $truncated = mb_substr($text, 0, $maxLength);
+        $lastSpace = mb_strrpos($truncated, ' ');
+        if ($lastSpace !== false) {
+            $truncated = mb_substr($truncated, 0, $lastSpace);
+        }
+
+        return rtrim($truncated, ' ,.').'…';
+    }
+
+    private function buildFallbackDescription(string $existing): string
+    {
+        $intro = array_filter([
+            $this->brand && $this->model ? "{$this->brand} {$this->model}" : $this->brand ?? $this->model,
+            $this->category->name ? "nga kategoria {$this->category->name}" : null,
+        ]);
+
+        $summary = trim(implode(' ', $intro));
+        $summary = $summary === '' ? '' : "{$summary}.";
+
+        $specs = $this->formatTopSpecifications();
+        if ($specs !== '') {
+            $summary = trim("{$summary} {$specs}");
+        }
+
+        if ($existing !== '') {
+            $summary = trim($existing.($summary !== '' ? " — {$summary}" : ''));
+        }
+
+        return $summary !== '' ? $summary : "Zbulo më shumë detaje për {$this->name} te specifikimet më poshtë.";
+    }
+
+    private function formatTopSpecifications(): string
+    {
+        if (! is_array($this->specifications) || $this->specifications === []) {
+            return '';
+        }
+
+        $entries = [];
+        foreach ($this->specifications as $key => $value) {
+            if ($value === null || $value === '' || is_array($value)) {
+                continue;
+            }
+
+            $label = ucfirst(str_replace('_', ' ', (string) $key));
+            $entries[] = "{$label}: {$value}";
+
+            if (count($entries) >= 3) {
+                break;
+            }
+        }
+
+        return implode(', ', $entries);
+    }
+
+    /**
      * Get the lowest price for this product
      */
     public function getLowestPriceAttribute(): ?float
@@ -214,32 +305,32 @@ class Product extends Model
      *
      * @return array<string, mixed>
      */
-   public function toSearchableArray(): array
-{
-    $array = [
-        'id' => (int) $this->id,
-        'name' => $this->name,
-        'description' => $this->description,
-        'model' => $this->model,
-        'sku' => $this->sku,
-        'category_id' => (int) $this->category_id,
-        'brand' => $this->brand,
-        // Use a very high number for products without prices so they sort to the end
-        'lowest_price' => $this->lowest_price !== null ? (float) $this->lowest_price : 9999999.99,
-        'is_active' => (bool) $this->is_active,
-        'view_count' => (int) $this->view_count,
-        'created_at' => $this->created_at->timestamp,
-    ];
+    public function toSearchableArray(): array
+    {
+        $array = [
+            'id' => (int) $this->id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'model' => $this->model,
+            'sku' => $this->sku,
+            'category_id' => (int) $this->category_id,
+            'brand' => $this->brand,
+            // Use a very high number for products without prices so they sort to the end
+            'lowest_price' => $this->lowest_price !== null ? (float) $this->lowest_price : 9999999.99,
+            'is_active' => (bool) $this->is_active,
+            'view_count' => (int) $this->view_count,
+            'created_at' => $this->created_at->timestamp,
+        ];
 
-    // Flatten all specs: "ram" => "16GB" becomes its own field in the index
-    if ($this->specifications) {
-        foreach ($this->specifications as $key => $value) {
-            $array[$key] = $value;
+        // Flatten all specs: "ram" => "16GB" becomes its own field in the index
+        if ($this->specifications) {
+            foreach ($this->specifications as $key => $value) {
+                $array[$key] = $value;
+            }
         }
-    }
 
-    return $array;
-}
+        return $array;
+    }
 
     /**
      * Get the Scout index name for the model.

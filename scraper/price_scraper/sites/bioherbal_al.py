@@ -83,12 +83,15 @@ class BioherbalAlScraper(BaseScraper[str]):
         if image_url:
             image_url = urljoin(self._BASE + "/", image_url)
 
+        in_stock = card.select_one(".sold-out") is None
+
         return {
             "id": href or name,
             "name": name,
             "price": price,
             "url": url,
             "image_url": image_url or None,
+            "in_stock": in_stock,
         }
 
     def normalize_data(self, raw: dict[str, Any]) -> ScrapedProduct:
@@ -100,5 +103,5 @@ class BioherbalAlScraper(BaseScraper[str]):
             source_domain=self.domain,
             product_url=raw["url"],
             image_url=raw.get("image_url"),
-            in_stock=True,
+            in_stock=raw.get("in_stock", True),
         )

@@ -3,7 +3,9 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { QueryProvider } from '@/components/providers/query-provider'
 import { ThemeProvider } from '@/components/providers/theme-provider'
+import { AuthModalProvider } from '@/components/providers/auth-modal-provider'
 import { Header, Footer } from '@/components/layout'
+import { FloatingWidget } from '@/components/my-products/floating-widget'
 import {
   dehydrate,
   HydrationBoundary,
@@ -58,11 +60,14 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <QueryProvider>
-            <HydrationBoundary state={dehydrate(queryClient)}>
-              <Header />
-            </HydrationBoundary>
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <AuthModalProvider>
+              <HydrationBoundary state={dehydrate(queryClient)}>
+                <Header />
+              </HydrationBoundary>
+              <main className="flex-1">{children}</main>
+              <Footer />
+              <FloatingWidget />
+            </AuthModalProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>

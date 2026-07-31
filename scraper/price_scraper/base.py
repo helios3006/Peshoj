@@ -27,6 +27,7 @@ from tenacity import (
 )
 
 from .models import ScrapedProduct
+from .utils.brand import extract_brand_from_title
 
 RawData = TypeVar("RawData")
 
@@ -159,7 +160,10 @@ class BaseScraper(ABC, Generic[RawData]):
 
             for item in items:
                 try:
-                    results.append(self.normalize_data(item))
+                    product = self.normalize_data(item)
+                    if not product.brand:
+                        product.brand = extract_brand_from_title(product.title)
+                    results.append(product)
                 except Exception as exc:
                     self._log.debug(
                         "Skipping item from %s: %s — %s",

@@ -1,15 +1,22 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useCategory } from '@/lib/hooks/use-categories'
-import { useCategoryProducts } from '@/lib/hooks/use-products'
+import {
+  useCategoryProducts,
+  useCategoryBrands,
+} from '@/lib/hooks/use-products'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CategoryLayout } from './category-layout'
 import { CategoryBreadcrumb } from './category-breadcrumb'
 import { SubcategoryCard } from './subcategory-card'
 import { HorizontalProductScroll } from '@/components/products/horizontal-product-scroll'
 import { ProductsGrid } from './category-products-view'
+import { DealsFilterPanel } from '@/components/products/deals-filter-panel'
 import { CategoryResource } from '@/src/api/generated'
+import { SafeSection } from '@/app/safe-section'
 
 function buildAncestors(category: CategoryResource): CategoryResource[] {
   const ancestors: CategoryResource[] = []
@@ -105,6 +112,26 @@ export function CategoryDetailView({ slug }: { slug: string }) {
   const { data: category, isLoading } = useCategory(slug)
   const { data: products, isLoading: isLoadingProducts } =
     useCategoryProducts(slug)
+  const { data: brandFacets } = useCategoryBrands(category?.id ?? 0)
+  const [selectedThreshold, setSelectedThreshold] = useState<number | null>(
+    null,
+  )
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const selectedBrands = searchParams.getAll('brand')
+
+  const handleBrandToggle = (brand: string) => {
+    const params = new URLSearchParams(searchParams.toString())
+    const current = params.getAll('brand')
+    params.delete('brand')
+    const next = current.includes(brand)
+      ? current.filter((b) => b !== brand)
+      : [...current, brand]
+    next.forEach((b) => params.append('brand', b))
+    const query = params.toString()
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false })
+  }
 
   if (isLoading) {
     return <CategoryDetailSkeleton />
@@ -135,7 +162,18 @@ export function CategoryDetailView({ slug }: { slug: string }) {
   ]
 
   return (
-    <CategoryLayout currentSlug={slug}>
+    <CategoryLayout
+      currentSlug={slug}
+      sidebarFooter={
+        <DealsFilterPanel
+          selected={selectedThreshold}
+          onSelect={setSelectedThreshold}
+          brands={brandFacets}
+          selectedBrands={selectedBrands}
+          onBrandToggle={handleBrandToggle}
+        />
+      }
+    >
       <CategoryBreadcrumb items={breadcrumbItems} />
 
       <h1 className="text-4xl font-bold mb-8">{category.name}</h1>
@@ -164,11 +202,14 @@ export function CategoryDetailView({ slug }: { slug: string }) {
           All products in {category.name}
         </h2>
 
-        <ProductsGrid
-          categorySlug={slug}
-          categoryId={category.id ?? 0}
-          showFilters={false}
-        />
+        <SafeSection fallback={<ProductsGridSkeleton />}>
+          <ProductsGrid
+            categorySlug={slug}
+            categoryId={category.id ?? 0}
+            showFilters={false}
+            discountThreshold={selectedThreshold}
+          />
+        </SafeSection>
       </div>
     </CategoryLayout>
   )
@@ -185,5 +226,15 @@ function CategoryDetailSkeleton() {
         ))}
       </div>
     </CategoryLayout>
+  )
+}
+
+function ProductsGridSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-4">
+      {[...Array(8)].map((_, i) => (
+        <Skeleton key={i} className="h-64 rounded-lg" />
+      ))}
+    </div>
   )
 }
