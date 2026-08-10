@@ -46,6 +46,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .models import ScrapedProduct
+from .utils.product_matcher import CandidateProduct, find_matching_product
 from .utils.slug import slugify
 
 logger = logging.getLogger(__name__)
@@ -318,7 +319,24 @@ class DatabaseInjector:
             select(self._products.c.id).where(self._products.c.slug == slug)
         ).first()
 
-        if row is None:
+        fuzzy_match_id = (
+            self._find_fuzzy_match(session, scraped, category_id)
+            if row is None
+            else None
+        )
+
+        if row is None and fuzzy_match_id is not None:
+            product_id = fuzzy_match_id
+            update_values = {"category_id": category_id, "updated_at": now}
+            if scraped.brand:
+                update_values["brand"] = scraped.brand
+            session.execute(
+                update(self._products)
+                .where(self._products.c.id == product_id)
+                .values(**update_values)
+            )
+            action = "updated"
+        elif row is None:
             sp = session.begin_nested()
             try:
                 result = session.execute(
@@ -399,6 +417,38 @@ class DatabaseInjector:
 
         return action
 
+    def _find_fuzzy_match(
+        self, session: Session, scraped: ScrapedProduct, category_id: int
+    ) -> int | None:
+        """
+        Fall back to fuzzy matching (see utils/product_matcher.py) when no
+        product exists with this exact slug — different stores often scrape
+        slightly different titles for the same physical product. Only
+        attempted when a brand is known: it both scopes the DB query (so a
+        large category isn't scanned in full on every miss) and is the
+        strongest guard against wrongly merging two different products, so
+        skipping it for brand-less items is a deliberate trade-off, not an
+        oversight.
+        """
+        if not scraped.brand:
+            return None
+
+        candidate_rows = session.execute(
+            select(
+                self._products.c.id,
+                self._products.c.name,
+                self._products.c.brand,
+            ).where(
+                self._products.c.category_id == category_id,
+                self._products.c.brand == scraped.brand,
+            )
+        ).all()
+        candidates = [
+            CandidateProduct(id=r.id, title=r.name, brand=r.brand)
+            for r in candidate_rows
+        ]
+        return find_matching_product(scraped.title, scraped.brand, candidates)
+
     def _upsert_price(
         self,
         session: Session,
@@ -428,6 +478,7 @@ class DatabaseInjector:
                     price=scraped.price,
                     original_price=scraped.original_price,
                     product_url=scraped.product_url,
+                    description=scraped.description,
                     stock_status=stock_status,
                     condition="new",
                     is_available=scraped.in_stock,
@@ -446,6 +497,7 @@ class DatabaseInjector:
                 price=scraped.price,
                 original_price=scraped.original_price,
                 product_url=scraped.product_url,
+                description=scraped.description,
                 stock_status=stock_status,
                 is_available=scraped.in_stock,
                 last_checked_at=now,

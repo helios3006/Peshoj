@@ -35,6 +35,11 @@ class StoresTable
                 TextColumn::make('scraping_priority')
                     ->numeric()
                     ->sortable(),
+                TextColumn::make('click_logs_count')
+                    ->label('Clicks')
+                    ->counts('clickLogs')
+                    ->numeric()
+                    ->sortable(),
                 TextColumn::make('last_scraped_at')
                     ->dateTime()
                     ->sortable(),

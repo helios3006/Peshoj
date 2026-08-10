@@ -29,6 +29,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read int|null $price_histories_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductPrice> $productPrices
  * @property-read int|null $product_prices_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ClickLog> $clickLogs
+ * @property-read int|null $click_logs_count
+ *
  * @method static Builder<static>|Store active()
  * @method static Builder<static>|Store byPriority()
  * @method static Builder<static>|Store newModelQuery()
@@ -48,6 +51,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @method static Builder<static>|Store whereSlug($value)
  * @method static Builder<static>|Store whereUpdatedAt($value)
  * @method static Builder<static>|Store whereWebsiteUrl($value)
+ *
  * @mixin \Eloquent
  */
 class Store extends Model
@@ -92,6 +96,15 @@ class Store extends Model
     public function priceHistories(): HasMany
     {
         return $this->hasMany(PriceHistory::class);
+    }
+
+    /**
+     * Outbound clicks to this store (see ClickLog / ClickTrackingController).
+     * @return HasMany<ClickLog, $this>
+     */
+    public function clickLogs(): HasMany
+    {
+        return $this->hasMany(ClickLog::class);
     }
 
     /**

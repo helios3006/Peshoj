@@ -172,9 +172,11 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
         ) : null}
       </div>
 
-      {/* Go to Store Button */}
+      {/* Go to Store Button — routes through the backend's click-tracking
+          redirect (logs the click, sets an attribution cookie, then sends
+          the browser on to the store) rather than linking directly. */}
       <a
-        href={price.product_url || price.store?.website_url || '#'}
+        href={`${process.env.NEXT_PUBLIC_API_URL}/go/${price.id}`}
         target="_blank"
         rel="noopener noreferrer"
         className={cn(buttonVariants(), 'shrink-0')}

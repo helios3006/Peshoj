@@ -1,6 +1,7 @@
 'use client'
 
 import { useProduct } from '@/lib/hooks/use-products'
+import { resolveImageUrl } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent } from '@/components/ui/card'
 import { AlertCircle } from 'lucide-react'
@@ -76,11 +77,25 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
             name={product.name}
             brand={product.brand || ''}
             model={product.model || ''}
+            imageUrl={resolveImageUrl(
+              (product.images?.find((img) => img.is_primary) ?? product.images?.[0])?.url as unknown as string
+            )}
+            currentPrice={lowestPrice}
           />
 
-          {/* Price Comparison */}
-          {product.prices && product.prices.length > 0 && (
-            <ProductPriceComparison prices={product.prices} />
+          {/* Short description */}
+          {product.short_description && (
+            <div>
+              <p className="line-clamp-4 text-base leading-relaxed text-muted-foreground">
+                {product.short_description}
+              </p>
+              <a
+                href="#product-details"
+                className="text-base font-medium text-primary hover:underline"
+              >
+                Lexo më shumë
+              </a>
+            </div>
           )}
         </div>
       </div>
@@ -88,8 +103,12 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
       <ProductTabsNav />
 
       <div className="space-y-12">
-        {/* Prices — related products to compare against this one */}
-        <section id="prices" className="scroll-mt-32">
+        {/* Prices — the store-by-store price list for this exact product */}
+        <section id="prices" className="scroll-mt-32 space-y-12">
+          {product.prices && product.prices.length > 0 && (
+            <ProductPriceComparison prices={product.prices} />
+          )}
+
           <SimilarProducts
             productName={product.name}
             categoryId={product.category?.id}

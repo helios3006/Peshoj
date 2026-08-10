@@ -19,7 +19,7 @@ class ProductDetailResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name,
+            'name' => $this->display_name,
             'slug' => $this->slug,
             'description' => $this->description,
             'short_description' => $this->short_description,
