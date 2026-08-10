@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Separator } from '@/components/ui/separator'
+import { Logo } from '@/components/layout/header/logo'
 
 const categories = [
   { name: 'Elektroshtepiake', href: '/categories/elektroshtepiake' },
@@ -29,12 +30,9 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
-                <span className="text-lg font-bold text-primary-foreground">P</span>
-              </div>
-              <span className="text-xl font-bold">Peshoj</span>
-            </Link>
+            <div className="mb-4">
+              <Logo textClassName="text-xl font-bold" />
+            </div>
             <p className="text-sm text-muted-foreground">
               Find the best prices across thousands of products. Compare, save, and shop smarter.
             </p>
