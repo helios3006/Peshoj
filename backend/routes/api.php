@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\PartnerWebhookController;
 use App\Http\Controllers\Api\PriceAlertController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductReviewController;
 use App\Http\Controllers\Api\StatisticsController;
+use App\Http\Controllers\Api\StoreRegistrationController;
 use App\Http\Controllers\Api\WatchlistController;
 use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Http\Request;
@@ -29,6 +31,8 @@ Route::get('/statistics', [StatisticsController::class, 'index']);
 
 Route::get('/banners/{page}', [BannerController::class, 'show']);
 
+Route::post('/store-registrations', [StoreRegistrationController::class, 'store']);
+
 // Auth Routes
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -51,6 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Price Alerts
     Route::get('/price-alerts', [PriceAlertController::class, 'index']);
     Route::post('/price-alerts', [PriceAlertController::class, 'store']);
+    Route::put('/price-alerts/{id}', [PriceAlertController::class, 'update']);
     Route::delete('/price-alerts/{id}', [PriceAlertController::class, 'destroy']);
 
     // Product Reviews
@@ -71,3 +76,8 @@ Route::post('/internal/reindex', function (Request $request) {
 
     return response()->json(['status' => 'reindex started']);
 });
+
+// Price/stock push updates from partner stores on a direct API + webhook
+// integration (as opposed to being scraped). See PartnerWebhookController.
+Route::post('/webhooks/stores/{store:slug}/prices', [PartnerWebhookController::class, 'handlePriceUpdate'])
+    ->middleware('partner.webhook.signature');

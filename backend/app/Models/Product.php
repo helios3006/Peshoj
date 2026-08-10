@@ -32,6 +32,7 @@ use Laravel\Scout\Searchable;
  * @property-read \App\Models\Category $category
  * @property-read string $thumbnail_url
  * @property-read string $short_description
+ * @property-read string $display_name
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductImage> $images
  * @property-read int|null $images_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductPrice> $prices
@@ -209,12 +210,65 @@ class Product extends Model
     }
 
     /**
-     * A short blurb for the product. Uses the scraped description when it's
-     * substantial enough, otherwise falls back to a summary built from
-     * brand/model/category/specifications so every product has something to show.
+     * Listing condition/grade markers stores commonly tack onto a title in
+     * parentheses ("(USED)", "(ESIM)", "(A+++)") — these describe a specific
+     * store's listing, not the product itself, and read poorly as part of a
+     * canonical product name once several stores' listings are merged into
+     * one page. Condition is already surfaced per-store in the price list
+     * (see ProductPrice::$condition / PriceRow in the frontend). Public so
+     * RegenerateProductSlugs can pre-filter candidates by the same list.
+     */
+    public const array NAME_CONDITION_MARKERS = [
+        'used', 'new', 'esim', 'e-sim', 'refurbished', 'renewed', 'reconditioned',
+        'vitrine', 'a+++', 'a++', 'a+',
+    ];
+
+    /**
+     * The product name for display. Prefers the AI-generated clean title
+     * (see ProductCopywriterService) — just product type + brand + model,
+     * with storage/color/RAM/capacity/SKU-code clutter stripped (e.g.
+     * "FURRE HOTPOINT HAO 455C B 71 LT" -> "FURRE HOTPOINT HAO") — since a
+     * regex can't reliably tell "model" from "spec clutter" across every
+     * category the catalog covers. Falls back to the raw name with just
+     * trailing parenthetical condition markers stripped (e.g. "SAMSUNG S25
+     * ULTRA (USED)" -> "SAMSUNG S25 ULTRA") for products without an AI title
+     * yet.
+     */
+    public function getDisplayNameAttribute(): string
+    {
+        $aiTitle = trim((string) ($this->ai_description['title'] ?? ''));
+        if ($aiTitle !== '') {
+            return $aiTitle;
+        }
+
+        $markers = implode('|', array_map(
+            fn (string $marker) => preg_quote($marker, '/'),
+            self::NAME_CONDITION_MARKERS
+        ));
+        $pattern = '/[\(\[]\s*('.$markers.')\s*[\)\]]/i';
+        $cleaned = preg_replace($pattern, '', $this->name) ?? $this->name;
+        $cleaned = trim(preg_replace('/\s+/', ' ', $cleaned) ?? $cleaned);
+
+        return $cleaned !== '' ? $cleaned : $this->name;
+    }
+
+    /**
+     * A short blurb for the product. Prefers the AI-generated intro (see
+     * ProductCopywriterService) — a general, model-level sentence in the
+     * style of "The Apple iPhone 17 Pro Max, 256GB Silver features a
+     * 6.7-inch display..." — since scraped descriptions are usually either
+     * missing or store-specific listing text, not this kind of copy. Falls
+     * back to the scraped description when it's substantial enough, then to
+     * a summary built from brand/model/category/specifications so every
+     * product has something to show.
      */
     public function getShortDescriptionAttribute(): string
     {
+        $aiIntro = trim((string) ($this->ai_description['intro'] ?? ''));
+        if ($aiIntro !== '') {
+            return $aiIntro;
+        }
+
         $description = trim(strip_tags((string) $this->description));
 
         if (mb_strlen($description) >= 30) {

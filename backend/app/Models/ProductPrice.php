@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Cache;
  * @property numeric $price
  * @property numeric|null $original_price
  * @property string $product_url
+ * @property string|null $description
  * @property string $stock_status
  * @property string $condition
  * @property bool $is_available
@@ -64,6 +65,7 @@ class ProductPrice extends Model
         'price',
         'original_price',
         'product_url',
+        'description',
         'stock_status',
         'condition',
         'is_available',

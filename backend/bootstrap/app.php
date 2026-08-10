@@ -14,18 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-
-        // The app always sits behind Nginx, which terminates TLS and forwards
-        // over plain HTTP internally. Without trusting it, Laravel can't see
-        // the original request was HTTPS, so it generates http:// URLs for
-        // assets (Filament, etc.), which get blocked as mixed content.
-        $middleware->trustProxies(
-            at: '*',
-            headers: Request::HEADER_X_FORWARDED_FOR
-                | Request::HEADER_X_FORWARDED_HOST
-                | Request::HEADER_X_FORWARDED_PORT
-                | Request::HEADER_X_FORWARDED_PROTO,
-        );
+        $middleware->alias([
+            'partner.webhook.signature' => \App\Http\Middleware\VerifyPartnerWebhookSignature::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

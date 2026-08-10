@@ -299,6 +299,44 @@ class TestInjectStats:
 
 
 class TestUpsertPrice:
+    def test_insert_saves_store_description(self):
+        """Regression: each store's own description is now captured on the
+        product_prices row (distinct from products.description, which only
+        ever holds the first-scraped store's text) so
+        ProductCopywriterService can synthesize from multiple sources."""
+        injector = _make_bare_injector()
+        for tbl in ("product_prices", "price_histories"):
+            injector._meta.tables[tbl] = MagicMock()
+
+        session = _session_returning(None)  # no existing row -> insert path
+        product = _product(description="Official Samsung Galaxy S24, sealed box.")
+
+        insert_mock = _chainable_mock()
+        with patch(_SA_PATCH["select"], return_value=_chainable_mock()), \
+             patch(_SA_PATCH["insert"], return_value=insert_mock):
+            injector._upsert_price(session, product, 1, 2, 1, _now())
+
+        insert_mock.values.assert_called_once()
+        assert insert_mock.values.call_args.kwargs["description"] == (
+            "Official Samsung Galaxy S24, sealed box."
+        )
+
+    def test_update_saves_store_description(self):
+        injector = _make_bare_injector()
+        for tbl in ("product_prices", "price_histories"):
+            injector._meta.tables[tbl] = MagicMock()
+
+        session = _session_returning((10, 89999.00))  # existing row -> update path
+        product = _product(price=89999.00, description="Updated listing text.")
+
+        update_mock = _chainable_mock()
+        with patch(_SA_PATCH["select"], return_value=_chainable_mock()), \
+             patch(_SA_PATCH["update"], return_value=update_mock):
+            injector._upsert_price(session, product, 1, 2, 1, _now())
+
+        update_mock.values.assert_called_once()
+        assert update_mock.values.call_args.kwargs["description"] == "Updated listing text."
+
     def test_price_history_recorded_on_price_change(self):
         injector = _make_bare_injector()
         for tbl in ("product_prices", "price_histories"):
@@ -438,3 +476,73 @@ class TestUpsertImage:
             injector._upsert_image(session, 1, "https://cdn/new.jpg", _now())
 
         assert call_count[0] == 2  # SELECT + UPDATE
+
+
+# ── _find_fuzzy_match ─────────────────────────────────────────────────────
+
+
+class _Row:
+    """Stand-in for a SQLAlchemy Row — supports the `.id`/`.name`/`.brand`
+    attribute access `_find_fuzzy_match` uses."""
+
+    def __init__(self, id: int, name: str, brand: str | None):
+        self.id = id
+        self.name = name
+        self.brand = brand
+
+
+class TestFindFuzzyMatch:
+    def test_skips_query_when_scraped_has_no_brand(self):
+        injector = _make_bare_injector()
+        injector._meta.tables["products"] = MagicMock()
+        session = MagicMock()
+
+        result = injector._find_fuzzy_match(
+            session, _product(title="Samsung Galaxy S24", brand=None), category_id=1
+        )
+
+        assert result is None
+        session.execute.assert_not_called()
+
+    def test_returns_matching_candidate_id(self):
+        injector = _make_bare_injector()
+        injector._meta.tables["products"] = MagicMock()
+
+        rows = [
+            _Row(1, 'Samsung Galaxy S25 Ultra 6.9" Dynamic AMOLED 2 512GB Titanium Gray', "Samsung"),
+        ]
+        result_mock = MagicMock()
+        result_mock.all.return_value = rows
+        session = MagicMock()
+        session.execute.return_value = result_mock
+
+        scraped = _product(
+            title="CELULAR Samsung Galaxy S25 Ultra 512GB", brand="Samsung"
+        )
+
+        with patch(_SA_PATCH["select"], return_value=_chainable_mock()):
+            result = injector._find_fuzzy_match(session, scraped, category_id=1)
+
+        assert result == 1
+
+    def test_returns_none_when_no_candidate_is_a_confident_match(self):
+        injector = _make_bare_injector()
+        injector._meta.tables["products"] = MagicMock()
+
+        rows = [
+            _Row(1, "Samsung Galaxy S24 Ultra 512GB Titanium Gray", "Samsung"),
+        ]
+        result_mock = MagicMock()
+        result_mock.all.return_value = rows
+        session = MagicMock()
+        session.execute.return_value = result_mock
+
+        # Same brand/storage, but a different generation (S25 vs S24) — must not merge.
+        scraped = _product(
+            title="Samsung Galaxy S25 Ultra 512GB Titanium Gray", brand="Samsung"
+        )
+
+        with patch(_SA_PATCH["select"], return_value=_chainable_mock()):
+            result = injector._find_fuzzy_match(session, scraped, category_id=1)
+
+        assert result is None

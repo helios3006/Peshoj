@@ -504,6 +504,85 @@
                 }
             }
         },
+        "/webhooks/stores/{store}/prices": {
+            "post": {
+                "operationId": "partnerWebhook.handlePriceUpdate",
+                "tags": [
+                    "PartnerWebhook"
+                ],
+                "parameters": [
+                    {
+                        "name": "store",
+                        "in": "path",
+                        "required": true,
+                        "description": "The store slug",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PartnerWebhookRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "inserted": {
+                                            "type": "integer",
+                                            "enum": [
+                                                0
+                                            ]
+                                        },
+                                        "updated": {
+                                            "type": "integer",
+                                            "enum": [
+                                                0
+                                            ]
+                                        },
+                                        "skipped": {
+                                            "type": "integer",
+                                            "enum": [
+                                                0
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "inserted",
+                                        "updated",
+                                        "skipped"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/price-alerts": {
             "get": {
                 "operationId": "priceAlert.index",
@@ -549,20 +628,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "product_id": {
-                                        "type": "integer"
-                                    },
-                                    "target_price": {
-                                        "type": "number",
-                                        "minimum": 0
-                                    }
-                                },
-                                "required": [
-                                    "product_id",
-                                    "target_price"
-                                ]
+                                "$ref": "#/components/schemas/PriceAlertStoreRequest"
                             }
                         }
                     }
@@ -596,6 +662,59 @@
             }
         },
         "/price-alerts/{id}": {
+            "put": {
+                "operationId": "priceAlert.update",
+                "summary": "Update an existing price alert (target price / drop threshold, mode, condition).\nReactivates the alert if it had already fired",
+                "tags": [
+                    "PriceAlert"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PriceAlertUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PriceAlertResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PriceAlertResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
             "delete": {
                 "operationId": "priceAlert.destroy",
                 "summary": "Delete price alert",
@@ -1906,6 +2025,55 @@
                 }
             }
         },
+        "/store-registrations": {
+            "post": {
+                "operationId": "storeRegistration.store",
+                "summary": "Submit a store's application to join Peshoj as a listed seller.\nPublic endpoint \u2014 reviewed by staff in the Filament admin",
+                "tags": [
+                    "StoreRegistration"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreRegistrationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Aplikimi u d\u00ebrgua me sukses."
+                                            ]
+                                        },
+                                        "id": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "id"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/watchlist": {
             "get": {
                 "operationId": "watchlist.index",
@@ -2237,6 +2405,92 @@
                 ],
                 "title": "LoginRequest"
             },
+            "PartnerWebhookRequest": {
+                "type": "object",
+                "description": "Validates PriceComparison's own webhook contract for partner price/stock\npush updates \u2014 partners are asked to conform to this shape rather than\neach shipping their native format, so PartnerWebhookController and\nPartnerProductSyncService stay store-agnostic. Signature verification\nhappens earlier, in VerifyPartnerWebhookSignature.",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "sku": {
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "title": {
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "price": {
+                                    "type": "number",
+                                    "minimum": 0
+                                },
+                                "original_price": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ],
+                                    "minimum": 0
+                                },
+                                "currency": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "minLength": 3,
+                                    "maxLength": 3
+                                },
+                                "product_url": {
+                                    "type": "string",
+                                    "maxLength": 2048
+                                },
+                                "category_slug": {
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "brand": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 255
+                                },
+                                "description": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "stock_status": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "enum": [
+                                        "in_stock",
+                                        "out_of_stock",
+                                        "limited_stock",
+                                        "unknown"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "sku",
+                                "title",
+                                "price",
+                                "product_url",
+                                "category_slug"
+                            ]
+                        },
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "items"
+                ],
+                "title": "PartnerWebhookRequest"
+            },
             "PriceAlertResource": {
                 "type": "object",
                 "properties": {
@@ -2248,6 +2502,24 @@
                     },
                     "target_price": {
                         "type": "string"
+                    },
+                    "condition": {
+                        "type": "string"
+                    },
+                    "alert_type": {
+                        "$ref": "#/components/schemas/PriceAlertType"
+                    },
+                    "min_price_reduction": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "starting_price": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "is_active": {
                         "type": "boolean"
@@ -2280,6 +2552,10 @@
                 "required": [
                     "id",
                     "target_price",
+                    "condition",
+                    "alert_type",
+                    "min_price_reduction",
+                    "starting_price",
                     "is_active",
                     "is_triggered",
                     "triggered_at",
@@ -2287,6 +2563,80 @@
                     "updated_at"
                 ],
                 "title": "PriceAlertResource"
+            },
+            "PriceAlertStoreRequest": {
+                "type": "object",
+                "properties": {
+                    "product_id": {
+                        "type": "integer"
+                    },
+                    "alert_type": {
+                        "type": "string",
+                        "enum": [
+                            "target_price",
+                            "price_drop"
+                        ]
+                    },
+                    "condition": {
+                        "type": "string",
+                        "enum": [
+                            "below",
+                            "below_or_equal"
+                        ]
+                    },
+                    "target_price": {
+                        "type": "number",
+                        "minimum": 0
+                    },
+                    "min_price_reduction": {
+                        "type": "number",
+                        "minimum": 0.01
+                    }
+                },
+                "required": [
+                    "product_id",
+                    "alert_type"
+                ],
+                "title": "PriceAlertStoreRequest"
+            },
+            "PriceAlertType": {
+                "type": "string",
+                "enum": [
+                    "target_price",
+                    "price_drop"
+                ],
+                "title": "PriceAlertType"
+            },
+            "PriceAlertUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "alert_type": {
+                        "type": "string",
+                        "enum": [
+                            "target_price",
+                            "price_drop"
+                        ]
+                    },
+                    "condition": {
+                        "type": "string",
+                        "enum": [
+                            "below",
+                            "below_or_equal"
+                        ]
+                    },
+                    "target_price": {
+                        "type": "number",
+                        "minimum": 0
+                    },
+                    "min_price_reduction": {
+                        "type": "number",
+                        "minimum": 0.01
+                    }
+                },
+                "required": [
+                    "alert_type"
+                ],
+                "title": "PriceAlertUpdateRequest"
             },
             "PriceHistoryPointResource": {
                 "type": "object",
@@ -2752,6 +3102,56 @@
                 ],
                 "title": "StockStatus"
             },
+            "StoreRegistrationRequest": {
+                "type": "object",
+                "properties": {
+                    "store_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "website_url": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "contact_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "contact_email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 255
+                    },
+                    "contact_phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "category": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "message": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 2000
+                    }
+                },
+                "required": [
+                    "store_name",
+                    "website_url",
+                    "contact_name",
+                    "contact_email"
+                ],
+                "title": "StoreRegistrationRequest"
+            },
             "StoreResource": {
                 "type": "object",
                 "properties": {
@@ -2963,6 +3363,25 @@
             },
             "AuthenticationException": {
                 "description": "Unauthenticated",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
                 "content": {
                     "application/json": {
                         "schema": {

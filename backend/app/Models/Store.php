@@ -19,12 +19,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $is_active
  * @property int $scraping_priority
  * @property string|null $last_scraped_at
+ * @property string $integration_type
+ * @property string|null $api_base_url
+ * @property string|null $api_key
+ * @property string|null $webhook_secret
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PriceHistory> $priceHistories
  * @property-read int|null $price_histories_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ProductPrice> $productPrices
  * @property-read int|null $product_prices_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ClickLog> $clickLogs
+ * @property-read int|null $click_logs_count
+ *
  * @method static Builder<static>|Store active()
  * @method static Builder<static>|Store byPriority()
  * @method static Builder<static>|Store newModelQuery()
@@ -44,6 +51,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @method static Builder<static>|Store whereSlug($value)
  * @method static Builder<static>|Store whereUpdatedAt($value)
  * @method static Builder<static>|Store whereWebsiteUrl($value)
+ *
  * @mixin \Eloquent
  */
 class Store extends Model
@@ -58,12 +66,18 @@ class Store extends Model
         'tracking_code',
         'is_active',
         'priority',
+        'integration_type',
+        'api_base_url',
+        'api_key',
+        'webhook_secret',
     ];
 
     protected $casts = [
         'commission_rate' => 'decimal:2',
         'is_active' => 'boolean',
         'priority' => 'integer',
+        'api_key' => 'encrypted',
+        'webhook_secret' => 'encrypted',
     ];
 
     /**
@@ -82,6 +96,15 @@ class Store extends Model
     public function priceHistories(): HasMany
     {
         return $this->hasMany(PriceHistory::class);
+    }
+
+    /**
+     * Outbound clicks to this store (see ClickLog / ClickTrackingController).
+     * @return HasMany<ClickLog, $this>
+     */
+    public function clickLogs(): HasMany
+    {
+        return $this->hasMany(ClickLog::class);
     }
 
     /**

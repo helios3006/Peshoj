@@ -10,6 +10,8 @@ use App\Models\Category;
 use App\Models\PriceHistory;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\ProductSlugRedirect;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
@@ -439,15 +441,30 @@ class ProductController extends Controller
     public function show(string $slug): ProductDetailResource
     {
         $product = Cache::remember("product.detail.{$slug}", 600, function () use ($slug) {
-            return Product::with([
+            $query = fn () => Product::with([
                 'category:id,name,slug',
                 'prices' => fn ($q) => $q->with(['store:id,name,logo_url', 'currency:id,code,symbol'])
                     ->orderBy('price', 'asc'),
                 'images' => fn ($q) => $q->orderBy('sort_order'),
-            ])
-                ->where('slug', $slug)
-                ->active()
-                ->firstOrFail();
+            ])->active();
+
+            $product = $query()->where('slug', $slug)->first();
+
+            if ($product === null) {
+                // Slugs are regenerated when a product's display name
+                // changes (see RegenerateProductSlugs) — an old URL should
+                // still resolve to the same product rather than 404ing.
+                $redirect = ProductSlugRedirect::where('old_slug', $slug)->first();
+                if ($redirect !== null) {
+                    $product = $query()->where('id', $redirect->product_id)->first();
+                }
+            }
+
+            if ($product === null) {
+                throw new ModelNotFoundException;
+            }
+
+            return $product;
         });
 
         $product->increment('view_count');

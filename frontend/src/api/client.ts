@@ -7,6 +7,7 @@ import {
   ProductApi,
   ProductReviewApi,
   StatisticsApi,
+  StoreRegistrationApi,
   WatchlistApi,
 } from './generated'
 import axios from 'axios'
@@ -101,6 +102,12 @@ export const priceAlertsApi = new PriceAlertApi(
 export const bannersApi = new BannerApi(configuration, undefined, axiosInstance)
 
 export const productReviewsApi = new ProductReviewApi(
+  configuration,
+  undefined,
+  axiosInstance,
+)
+
+export const storeRegistrationApi = new StoreRegistrationApi(
   configuration,
   undefined,
   axiosInstance,

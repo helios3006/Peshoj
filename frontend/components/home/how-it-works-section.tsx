@@ -5,21 +5,21 @@ const steps = [
     icon: Search,
     title: 'Kërko produktin',
     description:
-      'Enter the product you are looking for in our search bar and browse through thousands of options.',
+      'Vendos produktin që kërkon në shiritin e kërkimit dhe shfleto mes mijëra opsioneve.',
     step: '01',
   },
   {
     icon: ArrowRightLeft,
     title: 'Krahaso cmimet',
     description:
-      'See prices from multiple retailers side by side and find the best deal instantly.',
+      'Shiko çmimet nga dyqane të ndryshme krah për krah dhe gjej ofertën më të mirë menjëherë.',
     step: '02',
   },
   {
     icon: Bell,
     title: 'Njoftohu për uljet',
     description:
-      'Get notified when prices drop. Never miss a deal on products you want.',
+      'Merr njoftim kur çmimet ulen. Mos humb asnjë ofertë për produktet që dëshiron.',
     step: '03',
   },
 ]
