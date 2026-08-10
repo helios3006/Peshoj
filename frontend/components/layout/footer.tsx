@@ -34,7 +34,7 @@ export function Footer() {
               <Logo textClassName="text-xl font-bold" />
             </div>
             <p className="text-sm text-muted-foreground">
-              Find the best prices across thousands of products. Compare, save, and shop smarter.
+              Gjej çmimet më të mira në mijëra produkte. Krahaso, kurse dhe blej më mençur.
             </p>
           </div>
 
