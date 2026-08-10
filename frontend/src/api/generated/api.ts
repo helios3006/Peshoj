@@ -149,6 +149,62 @@ export interface LoginRequest {
     'password': string;
     'remember'?: boolean;
 }
+export interface PartnerWebhookHandlePriceUpdate200Response {
+    'status': PartnerWebhookHandlePriceUpdate200ResponseStatusEnum;
+    'inserted': PartnerWebhookHandlePriceUpdate200ResponseInsertedEnum;
+    'updated': PartnerWebhookHandlePriceUpdate200ResponseUpdatedEnum;
+    'skipped': PartnerWebhookHandlePriceUpdate200ResponseSkippedEnum;
+}
+
+export const PartnerWebhookHandlePriceUpdate200ResponseStatusEnum = {
+    Ok: 'ok'
+} as const;
+
+export type PartnerWebhookHandlePriceUpdate200ResponseStatusEnum = typeof PartnerWebhookHandlePriceUpdate200ResponseStatusEnum[keyof typeof PartnerWebhookHandlePriceUpdate200ResponseStatusEnum];
+export const PartnerWebhookHandlePriceUpdate200ResponseInsertedEnum = {
+    NUMBER_0: 0
+} as const;
+
+export type PartnerWebhookHandlePriceUpdate200ResponseInsertedEnum = typeof PartnerWebhookHandlePriceUpdate200ResponseInsertedEnum[keyof typeof PartnerWebhookHandlePriceUpdate200ResponseInsertedEnum];
+export const PartnerWebhookHandlePriceUpdate200ResponseUpdatedEnum = {
+    NUMBER_0: 0
+} as const;
+
+export type PartnerWebhookHandlePriceUpdate200ResponseUpdatedEnum = typeof PartnerWebhookHandlePriceUpdate200ResponseUpdatedEnum[keyof typeof PartnerWebhookHandlePriceUpdate200ResponseUpdatedEnum];
+export const PartnerWebhookHandlePriceUpdate200ResponseSkippedEnum = {
+    NUMBER_0: 0
+} as const;
+
+export type PartnerWebhookHandlePriceUpdate200ResponseSkippedEnum = typeof PartnerWebhookHandlePriceUpdate200ResponseSkippedEnum[keyof typeof PartnerWebhookHandlePriceUpdate200ResponseSkippedEnum];
+
+/**
+ * Validates PriceComparison\'s own webhook contract for partner price/stock push updates — partners are asked to conform to this shape rather than each shipping their native format, so PartnerWebhookController and PartnerProductSyncService stay store-agnostic. Signature verification happens earlier, in VerifyPartnerWebhookSignature.
+ */
+export interface PartnerWebhookRequest {
+    'items': Array<PartnerWebhookRequestItemsInner>;
+}
+export interface PartnerWebhookRequestItemsInner {
+    'sku': string;
+    'title': string;
+    'price': number;
+    'original_price'?: number | null;
+    'currency'?: string | null;
+    'product_url': string;
+    'category_slug': string;
+    'brand'?: string | null;
+    'description'?: string | null;
+    'stock_status'?: PartnerWebhookRequestItemsInnerStockStatusEnum | null;
+}
+
+export const PartnerWebhookRequestItemsInnerStockStatusEnum = {
+    InStock: 'in_stock',
+    OutOfStock: 'out_of_stock',
+    LimitedStock: 'limited_stock',
+    Unknown: 'unknown'
+} as const;
+
+export type PartnerWebhookRequestItemsInnerStockStatusEnum = typeof PartnerWebhookRequestItemsInnerStockStatusEnum[keyof typeof PartnerWebhookRequestItemsInnerStockStatusEnum];
+
 export interface PriceAlertDestroy200Response {
     'message': PriceAlertDestroy200ResponseMessageEnum;
 }
@@ -166,19 +222,71 @@ export interface PriceAlertResource {
     'id': number;
     'product'?: ProductDetailResource;
     'target_price': string;
+    'condition': string;
+    'alert_type': PriceAlertType;
+    'min_price_reduction': string | null;
+    'starting_price': string | null;
     'is_active': boolean;
     'is_triggered': boolean;
     'triggered_at': string | null;
     'created_at': string | null;
     'updated_at': string | null;
 }
+
+
 export interface PriceAlertStore201Response {
     'data': PriceAlertResource;
 }
 export interface PriceAlertStoreRequest {
     'product_id': number;
-    'target_price': number;
+    'alert_type': PriceAlertStoreRequestAlertTypeEnum;
+    'condition'?: PriceAlertStoreRequestConditionEnum;
+    'target_price'?: number;
+    'min_price_reduction'?: number;
 }
+
+export const PriceAlertStoreRequestAlertTypeEnum = {
+    TargetPrice: 'target_price',
+    PriceDrop: 'price_drop'
+} as const;
+
+export type PriceAlertStoreRequestAlertTypeEnum = typeof PriceAlertStoreRequestAlertTypeEnum[keyof typeof PriceAlertStoreRequestAlertTypeEnum];
+export const PriceAlertStoreRequestConditionEnum = {
+    Below: 'below',
+    BelowOrEqual: 'below_or_equal'
+} as const;
+
+export type PriceAlertStoreRequestConditionEnum = typeof PriceAlertStoreRequestConditionEnum[keyof typeof PriceAlertStoreRequestConditionEnum];
+
+
+export const PriceAlertType = {
+    TargetPrice: 'target_price',
+    PriceDrop: 'price_drop'
+} as const;
+
+export type PriceAlertType = typeof PriceAlertType[keyof typeof PriceAlertType];
+
+
+export interface PriceAlertUpdateRequest {
+    'alert_type': PriceAlertUpdateRequestAlertTypeEnum;
+    'condition'?: PriceAlertUpdateRequestConditionEnum;
+    'target_price'?: number;
+    'min_price_reduction'?: number;
+}
+
+export const PriceAlertUpdateRequestAlertTypeEnum = {
+    TargetPrice: 'target_price',
+    PriceDrop: 'price_drop'
+} as const;
+
+export type PriceAlertUpdateRequestAlertTypeEnum = typeof PriceAlertUpdateRequestAlertTypeEnum[keyof typeof PriceAlertUpdateRequestAlertTypeEnum];
+export const PriceAlertUpdateRequestConditionEnum = {
+    Below: 'below',
+    BelowOrEqual: 'below_or_equal'
+} as const;
+
+export type PriceAlertUpdateRequestConditionEnum = typeof PriceAlertUpdateRequestConditionEnum[keyof typeof PriceAlertUpdateRequestConditionEnum];
+
 export interface PriceHistoryPointResource {
     'date': string;
     'price': string;
@@ -408,6 +516,26 @@ export const StockStatus = {
 
 export type StockStatus = typeof StockStatus[keyof typeof StockStatus];
 
+
+export interface StoreRegistrationRequest {
+    'store_name': string;
+    'website_url': string;
+    'contact_name': string;
+    'contact_email': string;
+    'contact_phone'?: string | null;
+    'category'?: string | null;
+    'message'?: string | null;
+}
+export interface StoreRegistrationStore201Response {
+    'message': StoreRegistrationStore201ResponseMessageEnum;
+    'id': number;
+}
+
+export const StoreRegistrationStore201ResponseMessageEnum = {
+    AplikimiUDrguaMeSukses: 'Aplikimi u dërgua me sukses.'
+} as const;
+
+export type StoreRegistrationStore201ResponseMessageEnum = typeof StoreRegistrationStore201ResponseMessageEnum[keyof typeof StoreRegistrationStore201ResponseMessageEnum];
 
 export interface StoreResource {
     'id': number;
@@ -1392,6 +1520,121 @@ export class CategoryApi extends BaseAPI {
 
 
 /**
+ * PartnerWebhookApi - axios parameter creator
+ */
+export const PartnerWebhookApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @param {string} store The store slug
+         * @param {PartnerWebhookRequest} partner_webhook_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        partnerWebhookHandlePriceUpdate: async (store: string, partner_webhook_request: PartnerWebhookRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'store' is not null or undefined
+            assertParamExists('partnerWebhookHandlePriceUpdate', 'store', store)
+            // verify required parameter 'partner_webhook_request' is not null or undefined
+            assertParamExists('partnerWebhookHandlePriceUpdate', 'partner_webhook_request', partner_webhook_request)
+            const localVarPath = `/webhooks/stores/{store}/prices`
+                .replace(`{${"store"}}`, encodeURIComponent(String(store)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(partner_webhook_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * PartnerWebhookApi - functional programming interface
+ */
+export const PartnerWebhookApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = PartnerWebhookApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @param {string} store The store slug
+         * @param {PartnerWebhookRequest} partner_webhook_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async partnerWebhookHandlePriceUpdate(store: string, partner_webhook_request: PartnerWebhookRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PartnerWebhookHandlePriceUpdate200Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.partnerWebhookHandlePriceUpdate(store, partner_webhook_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PartnerWebhookApi.partnerWebhookHandlePriceUpdate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * PartnerWebhookApi - factory interface
+ */
+export const PartnerWebhookApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = PartnerWebhookApiFp(configuration)
+    return {
+        /**
+         * 
+         * @param {PartnerWebhookApiPartnerWebhookHandlePriceUpdateRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        partnerWebhookHandlePriceUpdate(requestParameters: PartnerWebhookApiPartnerWebhookHandlePriceUpdateRequest, options?: RawAxiosRequestConfig): AxiosPromise<PartnerWebhookHandlePriceUpdate200Response> {
+            return localVarFp.partnerWebhookHandlePriceUpdate(requestParameters.store, requestParameters.partner_webhook_request, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for partnerWebhookHandlePriceUpdate operation in PartnerWebhookApi.
+ */
+export interface PartnerWebhookApiPartnerWebhookHandlePriceUpdateRequest {
+    /**
+     * The store slug
+     */
+    readonly store: string
+
+    readonly partner_webhook_request: PartnerWebhookRequest
+}
+
+/**
+ * PartnerWebhookApi - object-oriented interface
+ */
+export class PartnerWebhookApi extends BaseAPI {
+    /**
+     * 
+     * @param {PartnerWebhookApiPartnerWebhookHandlePriceUpdateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public partnerWebhookHandlePriceUpdate(requestParameters: PartnerWebhookApiPartnerWebhookHandlePriceUpdateRequest, options?: RawAxiosRequestConfig) {
+        return PartnerWebhookApiFp(this.configuration).partnerWebhookHandlePriceUpdate(requestParameters.store, requestParameters.partner_webhook_request, options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
  * PriceAlertApi - axios parameter creator
  */
 export const PriceAlertApiAxiosParamCreator = function (configuration?: Configuration) {
@@ -1495,6 +1738,45 @@ export const PriceAlertApiAxiosParamCreator = function (configuration?: Configur
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @summary Update an existing price alert (target price / drop threshold, mode, condition). Reactivates the alert if it had already fired
+         * @param {number} id 
+         * @param {PriceAlertUpdateRequest} price_alert_update_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        priceAlertUpdate: async (id: number, price_alert_update_request: PriceAlertUpdateRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('priceAlertUpdate', 'id', id)
+            // verify required parameter 'price_alert_update_request' is not null or undefined
+            assertParamExists('priceAlertUpdate', 'price_alert_update_request', price_alert_update_request)
+            const localVarPath = `/price-alerts/{id}`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(price_alert_update_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -1542,6 +1824,20 @@ export const PriceAlertApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['PriceAlertApi.priceAlertStore']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @summary Update an existing price alert (target price / drop threshold, mode, condition). Reactivates the alert if it had already fired
+         * @param {number} id 
+         * @param {PriceAlertUpdateRequest} price_alert_update_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async priceAlertUpdate(id: number, price_alert_update_request: PriceAlertUpdateRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PriceAlertStore201Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.priceAlertUpdate(id, price_alert_update_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['PriceAlertApi.priceAlertUpdate']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -1580,6 +1876,16 @@ export const PriceAlertApiFactory = function (configuration?: Configuration, bas
         priceAlertStore(requestParameters: PriceAlertApiPriceAlertStoreRequest, options?: RawAxiosRequestConfig): AxiosPromise<PriceAlertStore201Response> {
             return localVarFp.priceAlertStore(requestParameters.price_alert_store_request, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @summary Update an existing price alert (target price / drop threshold, mode, condition). Reactivates the alert if it had already fired
+         * @param {PriceAlertApiPriceAlertUpdateRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        priceAlertUpdate(requestParameters: PriceAlertApiPriceAlertUpdateRequest, options?: RawAxiosRequestConfig): AxiosPromise<PriceAlertStore201Response> {
+            return localVarFp.priceAlertUpdate(requestParameters.id, requestParameters.price_alert_update_request, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -1595,6 +1901,15 @@ export interface PriceAlertApiPriceAlertDestroyRequest {
  */
 export interface PriceAlertApiPriceAlertStoreRequest {
     readonly price_alert_store_request: PriceAlertStoreRequest
+}
+
+/**
+ * Request parameters for priceAlertUpdate operation in PriceAlertApi.
+ */
+export interface PriceAlertApiPriceAlertUpdateRequest {
+    readonly id: number
+
+    readonly price_alert_update_request: PriceAlertUpdateRequest
 }
 
 /**
@@ -1631,6 +1946,17 @@ export class PriceAlertApi extends BaseAPI {
      */
     public priceAlertStore(requestParameters: PriceAlertApiPriceAlertStoreRequest, options?: RawAxiosRequestConfig) {
         return PriceAlertApiFp(this.configuration).priceAlertStore(requestParameters.price_alert_store_request, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary Update an existing price alert (target price / drop threshold, mode, condition). Reactivates the alert if it had already fired
+     * @param {PriceAlertApiPriceAlertUpdateRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public priceAlertUpdate(requestParameters: PriceAlertApiPriceAlertUpdateRequest, options?: RawAxiosRequestConfig) {
+        return PriceAlertApiFp(this.configuration).priceAlertUpdate(requestParameters.id, requestParameters.price_alert_update_request, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
@@ -2806,6 +3132,115 @@ export class StatisticsApi extends BaseAPI {
      */
     public statisticsIndex(options?: RawAxiosRequestConfig) {
         return StatisticsApiFp(this.configuration).statisticsIndex(options).then((request) => request(this.axios, this.basePath));
+    }
+}
+
+
+
+/**
+ * StoreRegistrationApi - axios parameter creator
+ */
+export const StoreRegistrationApiAxiosParamCreator = function (configuration?: Configuration) {
+    return {
+        /**
+         * 
+         * @summary Submit a store\'s application to join Peshoj as a listed seller. Public endpoint — reviewed by staff in the Filament admin
+         * @param {StoreRegistrationRequest} store_registration_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        storeRegistrationStore: async (store_registration_request: StoreRegistrationRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'store_registration_request' is not null or undefined
+            assertParamExists('storeRegistrationStore', 'store_registration_request', store_registration_request)
+            const localVarPath = `/store-registrations`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+            localVarHeaderParameter['Accept'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(store_registration_request, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+    }
+};
+
+/**
+ * StoreRegistrationApi - functional programming interface
+ */
+export const StoreRegistrationApiFp = function(configuration?: Configuration) {
+    const localVarAxiosParamCreator = StoreRegistrationApiAxiosParamCreator(configuration)
+    return {
+        /**
+         * 
+         * @summary Submit a store\'s application to join Peshoj as a listed seller. Public endpoint — reviewed by staff in the Filament admin
+         * @param {StoreRegistrationRequest} store_registration_request 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async storeRegistrationStore(store_registration_request: StoreRegistrationRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<StoreRegistrationStore201Response>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.storeRegistrationStore(store_registration_request, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['StoreRegistrationApi.storeRegistrationStore']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+    }
+};
+
+/**
+ * StoreRegistrationApi - factory interface
+ */
+export const StoreRegistrationApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+    const localVarFp = StoreRegistrationApiFp(configuration)
+    return {
+        /**
+         * 
+         * @summary Submit a store\'s application to join Peshoj as a listed seller. Public endpoint — reviewed by staff in the Filament admin
+         * @param {StoreRegistrationApiStoreRegistrationStoreRequest} requestParameters Request parameters.
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        storeRegistrationStore(requestParameters: StoreRegistrationApiStoreRegistrationStoreRequest, options?: RawAxiosRequestConfig): AxiosPromise<StoreRegistrationStore201Response> {
+            return localVarFp.storeRegistrationStore(requestParameters.store_registration_request, options).then((request) => request(axios, basePath));
+        },
+    };
+};
+
+/**
+ * Request parameters for storeRegistrationStore operation in StoreRegistrationApi.
+ */
+export interface StoreRegistrationApiStoreRegistrationStoreRequest {
+    readonly store_registration_request: StoreRegistrationRequest
+}
+
+/**
+ * StoreRegistrationApi - object-oriented interface
+ */
+export class StoreRegistrationApi extends BaseAPI {
+    /**
+     * 
+     * @summary Submit a store\'s application to join Peshoj as a listed seller. Public endpoint — reviewed by staff in the Filament admin
+     * @param {StoreRegistrationApiStoreRegistrationStoreRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public storeRegistrationStore(requestParameters: StoreRegistrationApiStoreRegistrationStoreRequest, options?: RawAxiosRequestConfig) {
+        return StoreRegistrationApiFp(this.configuration).storeRegistrationStore(requestParameters.store_registration_request, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

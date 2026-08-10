@@ -6,7 +6,10 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **product_id** | **number** |  | [default to undefined]
-**target_price** | **number** |  | [default to undefined]
+**alert_type** | **string** |  | [default to undefined]
+**condition** | **string** |  | [optional] [default to undefined]
+**target_price** | **number** |  | [optional] [default to undefined]
+**min_price_reduction** | **number** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -15,7 +18,10 @@ import { PriceAlertStoreRequest } from './api';
 
 const instance: PriceAlertStoreRequest = {
     product_id,
+    alert_type,
+    condition,
     target_price,
+    min_price_reduction,
 };
 ```
 

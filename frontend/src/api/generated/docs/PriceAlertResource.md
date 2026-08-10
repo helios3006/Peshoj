@@ -8,6 +8,10 @@ Name | Type | Description | Notes
 **id** | **number** |  | [default to undefined]
 **product** | [**ProductDetailResource**](ProductDetailResource.md) |  | [optional] [default to undefined]
 **target_price** | **string** |  | [default to undefined]
+**condition** | **string** |  | [default to undefined]
+**alert_type** | [**PriceAlertType**](PriceAlertType.md) |  | [default to undefined]
+**min_price_reduction** | **string** |  | [default to undefined]
+**starting_price** | **string** |  | [default to undefined]
 **is_active** | **boolean** |  | [default to undefined]
 **is_triggered** | **boolean** |  | [default to undefined]
 **triggered_at** | **string** |  | [default to undefined]
@@ -23,6 +27,10 @@ const instance: PriceAlertResource = {
     id,
     product,
     target_price,
+    condition,
+    alert_type,
+    min_price_reduction,
+    starting_price,
     is_active,
     is_triggered,
     triggered_at,
