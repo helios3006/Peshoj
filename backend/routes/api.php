@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\PriceAlertController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductReviewController;
 use App\Http\Controllers\Api\StatisticsController;
+use App\Http\Controllers\Api\StoreRegistrationController;
 use App\Http\Controllers\Api\WatchlistController;
 use App\Http\Controllers\Auth\AuthController;
 use Illuminate\Http\Request;
@@ -29,6 +30,8 @@ Route::get('/products/{slug}/reviews', [ProductReviewController::class, 'index']
 Route::get('/statistics', [StatisticsController::class, 'index']);
 
 Route::get('/banners/{page}', [BannerController::class, 'show']);
+
+Route::post('/store-registrations', [StoreRegistrationController::class, 'store']);
 
 // Auth Routes
 Route::post('/register', [AuthController::class, 'register']);
