@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\PartnerWebhookController;
 use App\Http\Controllers\Api\PriceAlertController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductReviewController;
@@ -71,3 +72,8 @@ Route::post('/internal/reindex', function (Request $request) {
 
     return response()->json(['status' => 'reindex started']);
 });
+
+// Price/stock push updates from partner stores on a direct API + webhook
+// integration (as opposed to being scraped). See PartnerWebhookController.
+Route::post('/webhooks/stores/{store:slug}/prices', [PartnerWebhookController::class, 'handlePriceUpdate'])
+    ->middleware('partner.webhook.signature');

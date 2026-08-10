@@ -19,6 +19,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $is_active
  * @property int $scraping_priority
  * @property string|null $last_scraped_at
+ * @property string $integration_type
+ * @property string|null $api_base_url
+ * @property string|null $api_key
+ * @property string|null $webhook_secret
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PriceHistory> $priceHistories
@@ -58,12 +62,18 @@ class Store extends Model
         'tracking_code',
         'is_active',
         'priority',
+        'integration_type',
+        'api_base_url',
+        'api_key',
+        'webhook_secret',
     ];
 
     protected $casts = [
         'commission_rate' => 'decimal:2',
         'is_active' => 'boolean',
         'priority' => 'integer',
+        'api_key' => 'encrypted',
+        'webhook_secret' => 'encrypted',
     ];
 
     /**
