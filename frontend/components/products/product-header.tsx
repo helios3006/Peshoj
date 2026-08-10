@@ -2,56 +2,40 @@
 
 import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
 import { Bell, GitCompare, Star } from 'lucide-react'
 import { useUser } from '@/lib/hooks/use-auth'
 import { useProductPriceAlert } from '@/lib/hooks/use-price-alerts'
 import { useAuthModal } from '@/components/providers/auth-modal-provider'
 import { useHasMounted } from '@/lib/hooks/use-has-mounted'
-import { cn, formatPrice, getErrorMessage } from '@/lib/utils'
+import { cn } from '@/lib/utils'
+import { PriceAlertEditModal } from '@/components/price-alerts/price-alert-edit-modal'
 
 interface ProductHeaderProps {
   id: number
   name: string
   brand?: string
   model?: string
+  imageUrl?: string
+  currentPrice?: number | null
 }
 
-export function ProductHeader({ id, name, brand, model }: ProductHeaderProps) {
+export function ProductHeader({ id, name, brand, model, imageUrl, currentPrice }: ProductHeaderProps) {
   // Generate a deterministic rating based on name hash
   const nameHash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
   const rating = (4.0 + ((nameHash * 7) % 10) / 10).toFixed(1)
 
   const { data: user } = useUser()
   const { open: openAuthModal } = useAuthModal()
-  const { hasAlert, targetPrice: currentTargetPrice, createAlert, removeAlert, isPending, createError } = useProductPriceAlert(id)
+  const { hasAlert, alert } = useProductPriceAlert(id)
   const hasMounted = useHasMounted()
-  const [alertOpen, setAlertOpen] = useState(false)
-  const [targetPrice, setTargetPrice] = useState('')
+  const [alertModalOpen, setAlertModalOpen] = useState(false)
 
-  const handleAlertTriggerClick = (e: React.MouseEvent) => {
+  const handleAlertTriggerClick = () => {
     if (!user) {
-      e.preventDefault()
       openAuthModal()
+      return
     }
-  }
-
-  const handleAlertSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const price = Number(targetPrice)
-    if (!price || price <= 0 || isPending) return
-    createAlert(price, { onSuccess: () => setAlertOpen(false) })
-    setTargetPrice('')
-  }
-
-  const handleRemoveAlert = () => {
-    if (!isPending) removeAlert()
+    setAlertModalOpen(true)
   }
 
   const scrollToSimilar = () => {
@@ -94,66 +78,21 @@ export function ProductHeader({ id, name, brand, model }: ProductHeaderProps) {
         </div>
 
         {/* Price alert */}
-        <Popover open={alertOpen} onOpenChange={setAlertOpen}>
-          <PopoverTrigger asChild>
-            <button
-              onClick={handleAlertTriggerClick}
-              className={cn(
-                'flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card transition-colors hover:border-amber-300 dark:hover:border-amber-700',
-                hasMounted && hasAlert && 'border-amber-300 dark:border-amber-700'
-              )}
-            >
-              <Bell
-                className={cn(
-                  'h-4 w-4',
-                  hasMounted && hasAlert ? 'fill-amber-400 text-amber-500' : 'text-foreground'
-                )}
-              />
-              <span className="text-sm font-semibold text-foreground">Alarm çmimi</span>
-            </button>
-          </PopoverTrigger>
-          {user && (
-            <PopoverContent className="w-64">
-              {hasAlert ? (
-                <div className="space-y-3">
-                  <p className="text-sm font-medium">
-                    Ke një alarm aktiv për {formatPrice(currentTargetPrice ?? 0)} L
-                  </p>
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    className="w-full"
-                    onClick={handleRemoveAlert}
-                    disabled={isPending}
-                  >
-                    Hiq alarmin
-                  </Button>
-                </div>
-              ) : (
-                <form onSubmit={handleAlertSubmit} className="space-y-3">
-                  <p className="text-sm font-medium">Vendos çmimin që dëshiron</p>
-                  <Input
-                    type="number"
-                    min={1}
-                    step="1"
-                    placeholder="p.sh. 5000"
-                    value={targetPrice}
-                    onChange={(e) => setTargetPrice(e.target.value)}
-                    autoFocus
-                  />
-                  {createError && (
-                    <p className="text-sm text-destructive">
-                      {getErrorMessage(createError, 'Diçka shkoi keq. Provo përsëri.')}
-                    </p>
-                  )}
-                  <Button type="submit" size="sm" className="w-full" disabled={isPending}>
-                    Vendos alarm
-                  </Button>
-                </form>
-              )}
-            </PopoverContent>
+        <button
+          onClick={handleAlertTriggerClick}
+          className={cn(
+            'flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card transition-colors hover:border-amber-300 dark:hover:border-amber-700',
+            hasMounted && hasAlert && 'border-amber-300 dark:border-amber-700'
           )}
-        </Popover>
+        >
+          <Bell
+            className={cn(
+              'h-4 w-4',
+              hasMounted && hasAlert ? 'fill-amber-400 text-amber-500' : 'text-foreground'
+            )}
+          />
+          <span className="text-sm font-semibold text-foreground">Alarm çmimi</span>
+        </button>
 
         {/* Compare */}
         <button
@@ -164,6 +103,16 @@ export function ProductHeader({ id, name, brand, model }: ProductHeaderProps) {
           <span className="text-sm font-semibold text-foreground">Krahaso</span>
         </button>
       </div>
+
+      {user && (
+        <PriceAlertEditModal
+          open={alertModalOpen}
+          onOpenChange={setAlertModalOpen}
+          product={{ id, name, imageUrl, rating }}
+          currentPrice={currentPrice ?? null}
+          alert={alert}
+        />
+      )}
     </div>
   )
 }

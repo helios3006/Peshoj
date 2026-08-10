@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\PriceAlertType;
 use App\Models\PriceAlert;
 use App\Notifications\PriceAlertTriggered;
 use Illuminate\Console\Command;
@@ -42,15 +43,20 @@ class CheckPriceAlerts extends Command
                 continue;
             }
 
-            $targetReached = $alert->condition === 'below'
+            $thresholdReached = $alert->condition === 'below'
                 ? (float) $lowestPrice < (float) $alert->target_price
                 : (float) $lowestPrice <= (float) $alert->target_price;
 
-            if (! $targetReached) {
+            if (! $thresholdReached) {
                 continue;
             }
 
-            $alert->markAsTriggered();
+            if ($alert->alert_type === PriceAlertType::PRICE_DROP) {
+                $alert->recordDropNotification((float) $lowestPrice);
+            } else {
+                $alert->markAsTriggered();
+            }
+
             $alert->user->notify(new PriceAlertTriggered($alert, (float) $lowestPrice));
             $triggeredCount++;
         }

@@ -1,17 +1,20 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Bell, Trash2 } from 'lucide-react'
+import { Bell, Pencil, Trash2 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { cn, formatPrice, resolveImageUrl } from '@/lib/utils'
 import { useDeletePriceAlert } from '@/lib/hooks/use-price-alerts'
+import { PriceAlertEditModal } from '@/components/price-alerts/price-alert-edit-modal'
 import type { PriceAlertResource } from '@/src/api/generated'
 
 export function PriceAlertCard({ alert }: { alert: PriceAlertResource }) {
   const deleteMutation = useDeletePriceAlert()
+  const [editOpen, setEditOpen] = useState(false)
   const product = alert.product
 
   if (!product) return null
@@ -78,17 +81,36 @@ export function PriceAlertCard({ alert }: { alert: PriceAlertResource }) {
           )}
         </div>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="shrink-0 text-muted-foreground hover:text-destructive"
-          onClick={() => deleteMutation.mutate(alert.id)}
-          disabled={deleteMutation.isPending}
-          aria-label="Fshi alarmin"
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground hover:text-foreground"
+            onClick={() => setEditOpen(true)}
+            aria-label="Ndrysho alarmin"
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={() => deleteMutation.mutate(alert.id)}
+            disabled={deleteMutation.isPending}
+            aria-label="Fshi alarmin"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       </CardContent>
+
+      <PriceAlertEditModal
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        product={{ id: product.id, name: product.name, imageUrl }}
+        currentPrice={currentLowest}
+        alert={alert}
+      />
     </Card>
   )
 }

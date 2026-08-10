@@ -52,6 +52,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Price Alerts
     Route::get('/price-alerts', [PriceAlertController::class, 'index']);
     Route::post('/price-alerts', [PriceAlertController::class, 'store']);
+    Route::put('/price-alerts/{id}', [PriceAlertController::class, 'update']);
     Route::delete('/price-alerts/{id}', [PriceAlertController::class, 'destroy']);
 
     // Product Reviews
