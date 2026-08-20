@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { Star } from 'lucide-react'
 import {
   Dialog,
@@ -82,6 +83,7 @@ function PriceAlertEditForm({ product, currentPrice, alert, onClose }: PriceAler
   const updateMutation = useUpdatePriceAlert()
   const deleteMutation = useDeletePriceAlert()
 
+  const t = useTranslations('priceAlerts.modal')
   const [mode, setMode] = useState<AlertMode>(() => (alert?.alert_type as AlertMode) ?? 'price_drop')
   const [minReduction, setMinReduction] = useState(() =>
     alert?.min_price_reduction ? String(Number(alert.min_price_reduction)) : '1'
@@ -127,7 +129,7 @@ function PriceAlertEditForm({ product, currentPrice, alert, onClose }: PriceAler
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{alert ? 'Ndrysho alarmin e çmimit' : 'Vendos alarm çmimi'}</DialogTitle>
+        <DialogTitle>{alert ? t('editTitle') : t('createTitle')}</DialogTitle>
       </DialogHeader>
 
       {/* Product row */}
@@ -153,15 +155,15 @@ function PriceAlertEditForm({ product, currentPrice, alert, onClose }: PriceAler
       {/* Starting price / Price now / Threshold */}
       <div className="grid grid-cols-3 gap-2 rounded-lg border border-border p-3">
         <div>
-          <p className="text-xs text-muted-foreground">Çmimi fillestar</p>
+          <p className="text-xs text-muted-foreground">{t('startingPrice')}</p>
           <p className="font-bold text-sm">{startingPrice !== null ? `${formatPrice(startingPrice)} L` : '—'}</p>
         </div>
         <div>
-          <p className="text-xs text-muted-foreground">Çmimi tani</p>
+          <p className="text-xs text-muted-foreground">{t('priceNow')}</p>
           <p className="font-bold text-sm">{currentPrice !== null ? `${formatPrice(currentPrice)} L` : '—'}</p>
         </div>
         <div>
-          <p className="text-xs text-muted-foreground">Pragu</p>
+          <p className="text-xs text-muted-foreground">{t('threshold')}</p>
           <p className="font-bold text-sm">{formatPrice(threshold)} L</p>
         </div>
       </div>
@@ -177,13 +179,13 @@ function PriceAlertEditForm({ product, currentPrice, alert, onClose }: PriceAler
           <div className="flex items-center gap-2">
             <RadioGroupItem value="price_drop" id="alert-mode-drop" />
             <Label htmlFor="alert-mode-drop" className="font-medium">
-              Njoftomë kur çmimi bie
+              {t('notifyOnDrop')}
             </Label>
           </div>
           {mode === 'price_drop' && (
             <div className="mt-3 space-y-1.5">
               <Label htmlFor="min-reduction" className="text-xs text-muted-foreground">
-                Ulja minimale e çmimit për çdo njoftim
+                {t('minReduction')}
               </Label>
               <div className="relative">
                 <Input
@@ -212,13 +214,13 @@ function PriceAlertEditForm({ product, currentPrice, alert, onClose }: PriceAler
           <div className="flex items-center gap-2">
             <RadioGroupItem value="target_price" id="alert-mode-target" />
             <Label htmlFor="alert-mode-target" className="font-medium">
-              Njoftomë kur çmimi arrin objektivin tim
+              {t('notifyOnTarget')}
             </Label>
           </div>
           {mode === 'target_price' && (
             <div className="mt-3 space-y-1.5">
               <Label htmlFor="target-price" className="text-xs text-muted-foreground">
-                Çmimi objektiv
+                {t('targetPrice')}
               </Label>
               <div className="relative">
                 <Input
@@ -241,16 +243,16 @@ function PriceAlertEditForm({ product, currentPrice, alert, onClose }: PriceAler
 
       {error && (
         <p className="text-sm text-destructive">
-          {getErrorMessage(error, 'Diçka shkoi keq. Provo përsëri.')}
+          {getErrorMessage(error, t('genericError'))}
         </p>
       )}
 
       <DialogFooter>
         <Button variant="outline" onClick={onClose} disabled={isPending}>
-          Anulo
+          {t('cancel')}
         </Button>
         <Button onClick={handleSubmit} disabled={!isValid || isPending}>
-          {alert ? 'Përditëso' : 'Vendos alarm'}
+          {alert ? t('update') : t('create')}
         </Button>
       </DialogFooter>
 
@@ -260,7 +262,7 @@ function PriceAlertEditForm({ product, currentPrice, alert, onClose }: PriceAler
           disabled={isPending}
           className="text-sm text-center text-muted-foreground hover:text-destructive transition-colors"
         >
-          Fshi alarmin
+          {t('delete')}
         </button>
       )}
     </>

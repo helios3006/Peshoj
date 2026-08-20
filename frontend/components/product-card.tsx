@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { Bell, Heart, Star, Store } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -38,6 +39,7 @@ export function ProductCard({
   const { isInWatchlist, toggle, isPending } = useToggleWatchlist(id)
   const { hasAlert, alert } = useProductPriceAlert(id)
   const hasMounted = useHasMounted()
+  const t = useTranslations('product')
   const [imgError, setImgError] = useState(false)
   const [alertModalOpen, setAlertModalOpen] = useState(false)
 
@@ -85,7 +87,7 @@ export function ProductCard({
           <button
             onClick={handleFavoriteClick}
             className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all duration-200 hover:scale-110 hover:border-rose-300 dark:hover:border-rose-700 shadow-sm"
-            aria-label="Add to favorites"
+            aria-label={t('addToFavorites')}
           >
             <Heart
               className={cn(
@@ -101,7 +103,7 @@ export function ProductCard({
           <button
             onClick={handleAlertTriggerClick}
             className="absolute top-14 right-3 z-10 w-9 h-9 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all duration-200 hover:scale-110 hover:border-amber-300 dark:hover:border-amber-700 shadow-sm"
-            aria-label="Vendos alarm çmimi"
+            aria-label={t('setPriceAlert')}
           >
             <Bell
               className={cn(
@@ -161,7 +163,7 @@ export function ProductCard({
               <div className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-border dark:border-border bg-background dark:bg-background">
                 <Store className="h-3.5 w-3.5" />
                 <span className="font-medium">{store_count}+</span>
-                <span>stores</span>
+                <span>{t('stores')}</span>
               </div>
             </div>
           </div>

@@ -7,9 +7,9 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **number** |  | [default to undefined]
 **name** | **string** |  | [default to undefined]
-**sku** | **string** |  | [default to undefined]
-**attributes** | **Array&lt;any&gt;** |  | [default to undefined]
-**prices** | [**Array&lt;ProductPriceResource&gt;**](ProductPriceResource.md) |  | [optional] [default to undefined]
+**slug** | **string** |  | [default to undefined]
+**image** | **string** |  | [default to undefined]
+**price** | [**ProductPriceResource**](ProductPriceResource.md) |  | [default to undefined]
 
 ## Example
 
@@ -19,9 +19,9 @@ import { ProductVariantResource } from './api';
 const instance: ProductVariantResource = {
     id,
     name,
-    sku,
-    attributes,
-    prices,
+    slug,
+    image,
+    price,
 };
 ```
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Laptop } from 'lucide-react'
 
@@ -8,6 +9,8 @@ interface ProductSpecificationsProps {
 }
 
 export function ProductSpecifications({ specifications }: ProductSpecificationsProps) {
+  const t = useTranslations('product.specifications')
+
   // Convert specifications object to array of key-value pairs
   const specs = Object.entries(specifications).filter(
     ([, value]) => value !== null && value !== undefined && value !== ''
@@ -16,7 +19,7 @@ export function ProductSpecifications({ specifications }: ProductSpecificationsP
   // Format the value for display
   const formatValue = (value: unknown): string => {
     if (typeof value === 'boolean') {
-      return value ? 'Yes' : 'No'
+      return value ? t('yes') : t('no')
     }
     if (Array.isArray(value)) {
       return value.join(', ')
@@ -41,13 +44,13 @@ export function ProductSpecifications({ specifications }: ProductSpecificationsP
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Laptop className="h-5 w-5" />
-            Veçoritë
+            {t('title')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {specs.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Nuk ka ende veçori të disponueshme për këtë produkt.
+              {t('empty')}
             </p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">

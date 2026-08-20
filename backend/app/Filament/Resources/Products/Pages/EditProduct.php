@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\Products\Pages;
 
+use App\Contracts\ProductCopywriter;
 use App\Filament\Resources\Products\ProductResource;
 use App\Models\Product;
-use App\Services\ProductCopywriterService;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
@@ -24,8 +24,8 @@ class EditProduct extends EditRecord
                 ->icon(Heroicon::Sparkles)
                 ->color('gray')
                 ->requiresConfirmation()
-                ->modalDescription('Ky veprim thërret Claude API dhe rishkruan përshkrimin AI të produktit.')
-                ->action(function (ProductCopywriterService $copywriter) {
+                ->modalDescription('Ky veprim thërret AI-në e konfiguruar dhe rishkruan përshkrimin AI të produktit.')
+                ->action(function (ProductCopywriter $copywriter) {
                     /** @var Product $record */
                     $record = $this->record;
 

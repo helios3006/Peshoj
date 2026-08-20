@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedFields;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -63,13 +64,16 @@ use Laravel\Scout\Searchable;
  */
 class Product extends Model
 {
+    use HasLocalizedFields;
     use Searchable;
 
     protected $fillable = [
         'category_id',
         'name',
+        'name_en',
         'slug',
         'description',
+        'description_en',
         'brand',
         'model',
         'sku',
@@ -77,7 +81,9 @@ class Product extends Model
         'is_active',
         'view_count',
         'ai_description',
+        'ai_description_en',
         'ai_description_generated_at',
+        'translated_at',
     ];
 
     protected $casts = [
@@ -85,7 +91,9 @@ class Product extends Model
         'is_active' => 'boolean',
         'view_count' => 'integer',
         'ai_description' => 'array',
+        'ai_description_en' => 'array',
         'ai_description_generated_at' => 'datetime',
+        'translated_at' => 'datetime',
     ];
 
     /**
@@ -236,20 +244,72 @@ class Product extends Model
      */
     public function getDisplayNameAttribute(): string
     {
+        // In English, prefer the translated AI title, then the translated raw
+        // name, before falling back to Albanian — a product translated by
+        // products:translate but not yet given an AI description still reads
+        // in English, and one with neither degrades to the original name
+        // rather than to nothing.
+        if ($this->isEnglish()) {
+            $englishAiTitle = trim((string) ($this->ai_description_en['title'] ?? ''));
+            if ($englishAiTitle !== '') {
+                return $englishAiTitle;
+            }
+
+            $englishName = trim((string) $this->name_en);
+            if ($englishName !== '') {
+                return $this->stripConditionMarkers($englishName);
+            }
+        }
+
         $aiTitle = trim((string) ($this->ai_description['title'] ?? ''));
         if ($aiTitle !== '') {
             return $aiTitle;
         }
 
+        return $this->stripConditionMarkers($this->name);
+    }
+
+    /**
+     * The full AI description block in the request's locale. Falls back to
+     * the Albanian block rather than to null, so an English reader still
+     * gets the rich product copy on a product whose description hasn't been
+     * through products:translate --descriptions yet.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getDisplayAiDescriptionAttribute(): ?array
+    {
+        if ($this->isEnglish() && filled($this->ai_description_en)) {
+            return $this->ai_description_en;
+        }
+
+        return $this->ai_description;
+    }
+
+    /**
+     * The raw scraped description in the request's locale, falling back to
+     * the original when untranslated.
+     */
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return $this->localized('description');
+    }
+
+    /**
+     * Strip trailing parenthetical condition markers, e.g.
+     * "SAMSUNG S25 ULTRA (USED)" -> "SAMSUNG S25 ULTRA".
+     */
+    private function stripConditionMarkers(string $name): string
+    {
         $markers = implode('|', array_map(
             fn (string $marker) => preg_quote($marker, '/'),
             self::NAME_CONDITION_MARKERS
         ));
         $pattern = '/[\(\[]\s*('.$markers.')\s*[\)\]]/i';
-        $cleaned = preg_replace($pattern, '', $this->name) ?? $this->name;
+        $cleaned = preg_replace($pattern, '', $name) ?? $name;
         $cleaned = trim(preg_replace('/\s+/', ' ', $cleaned) ?? $cleaned);
 
-        return $cleaned !== '' ? $cleaned : $this->name;
+        return $cleaned !== '' ? $cleaned : $name;
     }
 
     /**
@@ -264,9 +324,27 @@ class Product extends Model
      */
     public function getShortDescriptionAttribute(): string
     {
+        // Same "prefer translated, fall back to Albanian" chain as
+        // display_ai_description/display_description, rather than giving up
+        // on an untranslated product straight to the terse generated
+        // fallback — most of the catalog won't have English AI copy yet.
+        if ($this->isEnglish()) {
+            $englishIntro = trim((string) ($this->ai_description_en['intro'] ?? ''));
+            if ($englishIntro !== '') {
+                return $englishIntro;
+            }
+        }
+
         $aiIntro = trim((string) ($this->ai_description['intro'] ?? ''));
         if ($aiIntro !== '') {
             return $aiIntro;
+        }
+
+        if ($this->isEnglish()) {
+            $englishDescription = trim(strip_tags((string) $this->description_en));
+            if (mb_strlen($englishDescription) >= 30) {
+                return $this->truncateDescription($englishDescription, 180);
+            }
         }
 
         $description = trim(strip_tags((string) $this->description));
@@ -295,9 +373,16 @@ class Product extends Model
 
     private function buildFallbackDescription(string $existing): string
     {
+        $english = $this->isEnglish();
+        $categoryName = $english
+            ? ($this->category->display_name ?? null)
+            : ($this->category->name ?? null);
+
         $intro = array_filter([
             $this->brand && $this->model ? "{$this->brand} {$this->model}" : $this->brand ?? $this->model,
-            $this->category->name ? "nga kategoria {$this->category->name}" : null,
+            $categoryName
+                ? ($english ? "from the {$categoryName} category" : "nga kategoria {$categoryName}")
+                : null,
         ]);
 
         $summary = trim(implode(' ', $intro));
@@ -312,7 +397,15 @@ class Product extends Model
             $summary = trim($existing.($summary !== '' ? " — {$summary}" : ''));
         }
 
-        return $summary !== '' ? $summary : "Zbulo më shumë detaje për {$this->name} te specifikimet më poshtë.";
+        if ($summary !== '') {
+            return $summary;
+        }
+
+        $name = $english ? ($this->name_en ?: $this->name) : $this->name;
+
+        return $english
+            ? "Find more details about {$name} in the specifications below."
+            : "Zbulo më shumë detaje për {$name} te specifikimet më poshtë.";
     }
 
     private function formatTopSpecifications(): string
@@ -364,7 +457,13 @@ class Product extends Model
         $array = [
             'id' => (int) $this->id,
             'name' => $this->name,
+            // Both languages are indexed on every document rather than kept
+            // in two indexes: a shopper searching "toothbrush holder" and one
+            // searching "mbajtëse furçe dhëmbësh" should reach the same
+            // product, whichever language the interface is currently in.
+            'name_en' => $this->name_en,
             'description' => $this->description,
+            'description_en' => $this->description_en,
             'model' => $this->model,
             'sku' => $this->sku,
             'category_id' => (int) $this->category_id,

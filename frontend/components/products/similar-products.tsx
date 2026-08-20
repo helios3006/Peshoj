@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { ArrowRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -25,6 +26,7 @@ export function SimilarProducts({
 }: SimilarProductsProps) {
   const [products, setProducts] = useState<ProductResource[] | null>(null)
   const [loading, setLoading] = useState(true)
+  const t = useTranslations('product.similar')
 
   const typeKeyword = (() => {
     const NOISE = [
@@ -109,14 +111,12 @@ export function SimilarProducts({
   return (
     <section id="similar-products" className="scroll-mt-32">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold">
-          Krahaso cmimet me produkte të ngjashme...
-        </h2>   
+        <h2 className="text-xl font-semibold">{t('title')}</h2>
         <Link
           href={seeAllHref}
           className="flex items-center gap-1 text-sm text-primary hover:underline"
         >
-          Shiko të gjitha rezultatet
+          {t('seeAllResults')}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

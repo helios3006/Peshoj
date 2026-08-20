@@ -22,6 +22,7 @@ class StoreResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'description' => $this->display_description,
             'logo_url' => $this->logo_url,
             'website_url' => $this->website_url,
         ];

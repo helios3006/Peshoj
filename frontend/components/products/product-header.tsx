@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui/badge'
 import { Bell, GitCompare, Star } from 'lucide-react'
 import { useUser } from '@/lib/hooks/use-auth'
@@ -28,6 +29,7 @@ export function ProductHeader({ id, name, brand, model, imageUrl, currentPrice }
   const { open: openAuthModal } = useAuthModal()
   const { hasAlert, alert } = useProductPriceAlert(id)
   const hasMounted = useHasMounted()
+  const t = useTranslations('product')
   const [alertModalOpen, setAlertModalOpen] = useState(false)
 
   const handleAlertTriggerClick = () => {
@@ -54,7 +56,7 @@ export function ProductHeader({ id, name, brand, model, imageUrl, currentPrice }
         {/* Brand & Model */}
         {brand && (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Brand:</span>
+            <span className="text-sm text-muted-foreground">{t('brand')}:</span>
             <Badge variant="secondary" className="font-medium">
               {brand}
             </Badge>
@@ -63,7 +65,7 @@ export function ProductHeader({ id, name, brand, model, imageUrl, currentPrice }
 
         {model && (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">Model:</span>
+            <span className="text-sm text-muted-foreground">{t('model')}:</span>
             <Badge variant="outline" className="font-medium">
               {model}
             </Badge>
@@ -91,7 +93,7 @@ export function ProductHeader({ id, name, brand, model, imageUrl, currentPrice }
               hasMounted && hasAlert ? 'fill-amber-400 text-amber-500' : 'text-foreground'
             )}
           />
-          <span className="text-sm font-semibold text-foreground">Alarm çmimi</span>
+          <span className="text-sm font-semibold text-foreground">{t('priceAlert')}</span>
         </button>
 
         {/* Compare */}
@@ -100,7 +102,7 @@ export function ProductHeader({ id, name, brand, model, imageUrl, currentPrice }
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card transition-colors hover:border-primary"
         >
           <GitCompare className="h-4 w-4 text-foreground" />
-          <span className="text-sm font-semibold text-foreground">Krahaso</span>
+          <span className="text-sm font-semibold text-foreground">{t('compare')}</span>
         </button>
       </div>
 

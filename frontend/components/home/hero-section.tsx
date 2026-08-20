@@ -2,34 +2,20 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
+// Headlines and CTAs come from the message catalog, keyed by slide id; only
+// the presentation (colour, destination) stays here.
 const slides = [
-  {
-    id: 1,
-    bg: 'bg-[#1a2b5e]',
-    headline: 'Pesho opsionet, zgjidh me te miren sot!',
-    cta: 'Kërko',
-    href: '/categories',
-  },
-  {
-    id: 2,
-    bg: 'bg-[#1e4d2b]',
-    headline: 'Kurseni çdo ditë!',
-    cta: 'Kërko',
-    href: '/deals',
-  },
-  {
-    id: 3,
-    bg: 'bg-[#7c1d1d]',
-    headline: 'Ndiq trendin, kërko, pesho, bli!',
-    cta: 'Kërko',
-    href: '/trending',
-  },
+  { id: 1, bg: 'bg-[#1a2b5e]', href: '/categories' },
+  { id: 2, bg: 'bg-[#1e4d2b]', href: '/deals' },
+  { id: 3, bg: 'bg-[#7c1d1d]', href: '/trending' },
 ]
 
 export function HeroSection() {
   const [current, setCurrent] = useState(0)
+  const t = useTranslations('home.hero')
 
   const next = useCallback(
     () => setCurrent((c) => (c + 1) % slides.length),
@@ -55,7 +41,7 @@ export function HeroSection() {
           <button
             onClick={prev}
             className="absolute left-2 md:left-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition-colors text-white"
-            aria-label="Slide i mëparshëm"
+            aria-label={t('previousSlide')}
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
@@ -63,13 +49,13 @@ export function HeroSection() {
           {/* Content */}
           <div className="text-center text-white px-16 space-y-4 max-w-2xl">
             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
-              {slide.headline}
+              {t(`slides.${slide.id}.headline`)}
             </h1>
             <Link
               href={slide.href}
               className="inline-block mt-2 px-8 py-3 bg-white text-gray-900 font-semibold rounded-md hover:bg-white/90 transition-colors text-sm md:text-base"
             >
-              {slide.cta}
+              {t(`slides.${slide.id}.cta`)}
             </Link>
           </div>
 
@@ -77,7 +63,7 @@ export function HeroSection() {
           <button
             onClick={next}
             className="absolute right-2 md:right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition-colors text-white"
-            aria-label="Slide tjetër"
+            aria-label={t('nextSlide')}
           >
             <ChevronRight className="h-6 w-6" />
           </button>
@@ -93,7 +79,7 @@ export function HeroSection() {
             className={`h-2 rounded-full transition-all duration-300 ${
               i === current ? 'w-6 bg-white' : 'w-2 bg-white/40'
             }`}
-            aria-label={`Slide ${i + 1}`}
+            aria-label={t('goToSlide', { number: i + 1 })}
           />
         ))}
       </div>

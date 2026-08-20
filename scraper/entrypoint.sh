@@ -35,6 +35,13 @@ while true; do
 
     # Translate before reindexing so this cycle's new products are indexed
     # with their English names too (both languages live on one document).
+    echo "=== [$(date)] Triggering duplicate-product merge... ==="
+    curl -s -X POST "http://backend:8000/api/internal/merge-duplicates" \
+         -H "X-Scraper-Secret: ${SCRAPER_SECRET:-scraper-secret}" \
+         -H "Content-Type: application/json" \
+         && echo "Duplicate merge triggered." \
+         || echo "Warning: duplicate merge trigger failed (will retry next cycle)."
+
     echo "=== [$(date)] Triggering English translation of new products... ==="
     curl -s -X POST "http://backend:8000/api/internal/translate" \
          -H "X-Scraper-Secret: ${SCRAPER_SECRET:-scraper-secret}" \

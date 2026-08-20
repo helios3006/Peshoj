@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedFields;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -56,9 +57,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Store extends Model
 {
+    use HasLocalizedFields;
+
     protected $fillable = [
         'name',
         'slug',
+        'description',
+        'description_en',
         'website_url',
         'logo_url',
         'commission_rate',
@@ -81,7 +86,17 @@ class Store extends Model
     ];
 
     /**
+     * The store description in the request's locale, falling back to
+     * Albanian when untranslated (see taxonomy:translate).
+     */
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return $this->localized('description');
+    }
+
+    /**
      * Get product prices from this store
+     *
      * @return HasMany<ProductPrice, $this>
      */
     public function productPrices(): HasMany
@@ -91,6 +106,7 @@ class Store extends Model
 
     /**
      * Get price histories from this store
+     *
      * @return HasMany<PriceHistory, $this>
      */
     public function priceHistories(): HasMany
@@ -100,6 +116,7 @@ class Store extends Model
 
     /**
      * Outbound clicks to this store (see ClickLog / ClickTrackingController).
+     *
      * @return HasMany<ClickLog, $this>
      */
     public function clickLogs(): HasMany
@@ -109,6 +126,7 @@ class Store extends Model
 
     /**
      * Scope to only get active stores
+     *
      * @param  Builder<Store>  $query
      * @return Builder<Store>
      */

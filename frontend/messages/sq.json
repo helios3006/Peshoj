@@ -1,0 +1,383 @@
+{
+  "common": {
+    "loading": "Duke ngarkuar...",
+    "showMore": "Shfaq më shumë"
+  },
+  "errors": {
+    "somethingWentWrong": "Diçka shkoi keq",
+    "unexpected": "Ndodhi një gabim i papritur",
+    "tryAgain": "Provo përsëri"
+  },
+  "filters": {
+    "discountThreshold": "{threshold}% ose më shumë"
+  },
+  "categories": {
+    "elektroshtepiake": "Elektroshtepiake",
+    "elektronike": "Elektronike",
+    "kepuce-dhe-veshje": "Kepuce dhe Veshje",
+    "shendeti": "Shendeti",
+    "bukuria": "Bukuria",
+    "aspiratore": "Aspiratore",
+    "boliere": "Boliere",
+    "elektroshtepiake-te-vogla": "Elektroshtepiake te Vogla",
+    "fshesa-me-korent": "Fshesa me Korent",
+    "hekurosje": "Hekurosje",
+    "kondicioner": "Kondicioner",
+    "lavastovilje": "Lavastovilje",
+    "makine-qethje": "Makine Qethje",
+    "pajisje-ftohjeje": "Pajisje Ftohjeje",
+    "pajisje-gatimi": "Pajisje Gatimi",
+    "pajisje-larese-tharese": "Pajisje Larese & Tharese",
+    "bokse-muzike": "Bokse muzike",
+    "dron": "Dron",
+    "gaming": "Gaming",
+    "kamera": "Kamera",
+    "kompjutera": "Kompjutera",
+    "kufje": "Kufje",
+    "laptop": "Laptopa",
+    "pajisje-rrjeti": "Pajisje Rrjeti",
+    "printer-scanner": "Printer & Scanner",
+    "scooters": "Scooters",
+    "smart-watches": "Smart Watches",
+    "tableta": "Tableta",
+    "telefona": "Telefona",
+    "televizor": "Televizor",
+    "femije": "Femije",
+    "femra": "Femra",
+    "meshkuj": "Meshkuj",
+    "farmaci": "Farmaci",
+    "floket": "Floket",
+    "fytyra": "Fytyra",
+    "makeup": "Makeup",
+    "mbrojtje-nga-dielli": "Mbrojtje nga dielli",
+    "nena-dhe-femija": "Nena dhe femija",
+    "suplemente-vitamina": "Suplemente-Vitamina",
+    "trupi": "Trupi"
+  },
+  "header": {
+    "search": "Kërko",
+    "searchPlaceholder": "Kërko për produkt, kategori apo brand",
+    "categories": "Kategorite",
+    "allCategories": "Të gjitha kategoritë",
+    "loading": "Duke ngarkuar...",
+    "login": "Kyçu",
+    "logout": "Dil",
+    "profile": "Profili",
+    "adminPanel": "Paneli i Adminit",
+    "wishlist": "Wishlist",
+    "sellWithPeshoj": "Shit me Peshoj",
+    "toggleMenu": "Hap menunë"
+  },
+  "footer": {
+    "tagline": "Gjej çmimet më të mira në mijëra produkte. Krahaso, kurse dhe blej më mençur.",
+    "categories": "Kategoritë",
+    "company": "Kompania",
+    "legal": "Ligjore",
+    "rightsReserved": "Të gjitha të drejtat e rezervuara.",
+    "categoryLinks": {
+      "elektroshtepiake": "Elektroshtëpiake",
+      "elektronike": "Elektronikë",
+      "kepuce-dhe-veshje": "Këpucë dhe Veshje",
+      "shendeti": "Shëndeti",
+      "bukuria": "Bukuria"
+    },
+    "companyLinks": {
+      "about": "Rreth nesh",
+      "howItWorks": "Si funksionon",
+      "contact": "Kontakt",
+      "careers": "Karriera"
+    },
+    "legalLinks": {
+      "privacy": "Politika e Privatësisë",
+      "terms": "Kushtet e Shërbimit",
+      "cookies": "Politika e Cookies"
+    }
+  },
+  "home": {
+    "hero": {
+      "previousSlide": "Slide i mëparshëm",
+      "nextSlide": "Slide tjetër",
+      "goToSlide": "Slide {number}",
+      "slides": {
+        "1": {
+          "headline": "Pesho opsionet, zgjidh me te miren sot!",
+          "cta": "Kërko"
+        },
+        "2": {
+          "headline": "Kurseni çdo ditë!",
+          "cta": "Kërko"
+        },
+        "3": {
+          "headline": "Ndiq trendin, kërko, pesho, bli!",
+          "cta": "Kërko"
+        }
+      }
+    },
+    "howItWorks": {
+      "title": "Si Funksionon",
+      "subtitle": "Gjetja e çmimit më të mirë nuk ka qenë kurrë kaq e lehtë. Thjesht tre hapa të thjeshtë.",
+      "steps": {
+        "search": {
+          "title": "Kërko produktin",
+          "description": "Vendos produktin që kërkon në shiritin e kërkimit dhe shfleto mes mijëra opsioneve."
+        },
+        "compare": {
+          "title": "Krahaso cmimet",
+          "description": "Shiko çmimet nga dyqane të ndryshme krah për krah dhe gjej ofertën më të mirë menjëherë."
+        },
+        "alert": {
+          "title": "Njoftohu për uljet",
+          "description": "Merr njoftim kur çmimet ulen. Mos humb asnjë ofertë për produktet që dëshiron."
+        }
+      }
+    },
+    "trending": {
+      "eyebrow": "Në Modë",
+      "title": "Produktet më të kërkuara",
+      "productCount": "1000+ produkte",
+      "viewAll": "Shiko të gjitha",
+      "viewAllMobile": "Shiko të gjitha në modë"
+    },
+    "priceDrops": {
+      "eyebrow": "Uljet e cmimeve",
+      "title": "Uljet e fundit të cmimeve",
+      "productCount": "1000+ produkte",
+      "viewAll": "Shiko të gjitha uljet"
+    },
+    "popularSearches": {
+      "title": "Më Të Kërkuarat",
+      "subtitle": "Shihni çfarë të tjerët po kërkojnë tani"
+    }
+  },
+  "deals": {
+    "eyebrow": "Ofertat më të mira",
+    "title": "Uljet e mëdha",
+    "subtitle": "Produktet me uljet më të mëdha",
+    "productCount": "1000+ produkte"
+  },
+  "product": {
+    "addToFavorites": "Shto në të preferuarat",
+    "setPriceAlert": "Vendos alarm çmimi",
+    "stores": "dyqane",
+    "brand": "Brand",
+    "model": "Model",
+    "priceAlert": "Alarm çmimi",
+    "compare": "Krahaso",
+    "readMore": "Lexo më shumë",
+    "notFoundTitle": "Produkti nuk u gjet",
+    "notFoundBody": "Produkti që po kërkoni nuk ekziston ose është hequr.",
+    "tabs": {
+      "prices": "Çmimet",
+      "reviews": "Vlerësimet",
+      "priceHistory": "Historiku i çmimit",
+      "productDetails": "Detajet e produktit",
+      "features": "Veçoritë"
+    },
+    "variants": {
+      "title": "Variante të tjera"
+    },
+    "priceComparison": {
+      "title": "Krahaso çmimet",
+      "saveUpTo": "Kurse deri në {percentage}%",
+      "showLess": "Shfaq më pak",
+      "showMoreStores": "Shfaq {count} dyqane të tjera",
+      "store": "Dyqan",
+      "unknownStore": "Dyqan i panjohur",
+      "inStock": "Në Stock",
+      "outOfStock": "Jo në Stock",
+      "lowestPrice": "Cmimi më i ulët",
+      "versusLowest": "+{amount} L kundrejt më të lirit",
+      "viewAtStore": "Shih në {store}"
+    },
+    "details": {
+      "title": "Detajet e produktit",
+      "lowestPriceSummary": "Çmimi më i ulët për <name>{product}</name> është <amount>{price}</amount>. Aktualisht kjo është oferta më e lirë mes {storeCount, plural, one {# dyqani} other {# dyqaneve}}.",
+      "empty": "Nuk ka ende një përshkrim të detajuar për këtë produkt.",
+      "compareCategory": "Krahaso: {category}"
+    },
+    "specifications": {
+      "title": "Veçoritë",
+      "empty": "Nuk ka ende veçori të disponueshme për këtë produkt.",
+      "yes": "Po",
+      "no": "Jo"
+    },
+    "priceHistory": {
+      "title": "Historiku i çmimit",
+      "subtitle": "Grafiku tregon çmimin më të ulët të regjistruar me kalimin e kohës.",
+      "empty": "Nuk ka ende mjaftueshëm histori çmimesh për këtë produkt.",
+      "price": "Çmimi",
+      "lowestInRange": "Çmimi më i ulët në periudhë",
+      "lowestNow": "Çmimi më i ulët tani",
+      "ranges": {
+        "month": "1 muaj",
+        "3months": "3 muaj",
+        "all": "Të gjitha"
+      }
+    },
+    "similar": {
+      "title": "Krahaso cmimet me produkte të ngjashme...",
+      "seeAllResults": "Shiko të gjitha rezultatet"
+    },
+    "reviews": {
+      "title": "Vlerësimet",
+      "subtitle": "Shiko çfarë mendojnë të tjerët përpara se të blesh.",
+      "fromCount": "nga {count, plural, one {# vlerësim} other {# vlerësime}}",
+      "none": "Nuk ka ende vlerësime.",
+      "editYours": "Ndrysho vlerësimin tënd",
+      "addOne": "Shto një vlerësim",
+      "editReview": "Ndrysho vlerësimin",
+      "writeReview": "Shkruaj një vlerësim",
+      "beFirst": "Bëhu i pari që lë një vlerësim për këtë produkt.",
+      "deleteReview": "Fshi vlerësimin"
+    },
+    "reviewForm": {
+      "editFor": "Ndrysho vlerësimin për",
+      "beFirstToRate": "Bëhu i pari që vlerëson",
+      "yourRating": "Vlerësimi yt",
+      "yourOpinion": "Mendimi yt",
+      "commentPlaceholder": "Çfarë mendon për këtë produkt?",
+      "pros": "Pikat pozitive",
+      "cons": "Pikat negative",
+      "optional": "Opsionale",
+      "genericError": "Diçka shkoi keq. Provo përsëri.",
+      "saveChanges": "Ruaj ndryshimet",
+      "submitReview": "Dërgo vlerësimin"
+    }
+  },
+  "wishlist": {
+    "pageTitle": "Wishlist",
+    "productCount": "({count, plural, one {# produkt} other {# produkte}})",
+    "loginToView": "Kyçuni për të parë produktet tuaja të preferuara",
+    "login": "Kyçu",
+    "empty": "Wishlist-a juaj është bosh",
+    "emptyHint": "Shtoni produkte duke klikuar ikonën e zemrës",
+    "browseProducts": "Shfleto produktet",
+    "goToWishlistPage": "Shko te faqja e wishlist-it",
+    "viewAllCount": "Shiko të gjitha ({count})"
+  },
+  "priceAlerts": {
+    "pageTitle": "Alarme çmimi",
+    "loginToView": "Kyçuni për të parë alarmet tuaja të çmimit",
+    "login": "Kyçu",
+    "empty": "Nuk keni alarme çmimi ende",
+    "emptyHint": "Vendosni një alarm duke klikuar ikonën e ziles te produktet",
+    "browseProducts": "Shfleto produktet",
+    "goToAlertsPage": "Shko te faqja e alarmeve",
+    "upTo": "Deri në {price}",
+    "viewAllCount": "Shiko të gjitha ({count})",
+    "targetPrice": "Çmimi i dëshiruar",
+    "currentPrice": "Çmimi aktual",
+    "targetReached": "Çmimi u arrit",
+    "editAlert": "Ndrysho alarmin",
+    "deleteAlert": "Fshi alarmin",
+    "modal": {
+      "editTitle": "Ndrysho alarmin e çmimit",
+      "createTitle": "Vendos alarm çmimi",
+      "startingPrice": "Çmimi fillestar",
+      "priceNow": "Çmimi tani",
+      "threshold": "Pragu",
+      "notifyOnDrop": "Njoftomë kur çmimi bie",
+      "minReduction": "Ulja minimale e çmimit për çdo njoftim",
+      "notifyOnTarget": "Njoftomë kur çmimi arrin objektivin tim",
+      "targetPrice": "Çmimi objektiv",
+      "genericError": "Diçka shkoi keq. Provo përsëri.",
+      "cancel": "Anulo",
+      "update": "Përditëso",
+      "create": "Vendos alarm",
+      "delete": "Fshi alarmin"
+    }
+  },
+  "myProducts": {
+    "title": "Produktet e mia",
+    "close": "Mbyll",
+    "wishlistTab": "Wishlist",
+    "priceAlertsTab": "Alarme çmimi"
+  },
+  "profile": {
+    "myLists": "Listat e mia",
+    "emptyTitle": "Ruaj produktet në lista",
+    "emptyBody": "Mbushe këtë faqe me produktet e tua të preferuara. Është e thjeshtë: gjej një produkt që të pëlqen, kliko ikonën e zemrës dhe do të shtohet këtu.",
+    "browseProducts": "Shfleto produktet"
+  },
+  "auth": {
+    "welcome": "Mirë se vini!",
+    "welcomeSubtitle": "Kyçuni për të ndjekur alarmet dhe produktet tuaja të preferuara.",
+    "continueWithGoogle": "Vazhdo me Google",
+    "continueWithEmail": "Vazhdo me email",
+    "or": "ose",
+    "login": "Kyçu",
+    "loggingIn": "Duke u kyçur...",
+    "loginFailed": "Kyçja dështoi. Provoni përsëri.",
+    "invalidCredentials": "Kredencialet e dhëna janë të pasakta.",
+    "password": "Fjalëkalimi",
+    "confirmPassword": "Konfirmo fjalëkalimin",
+    "forgotPassword": "Keni harruar fjalëkalimin?",
+    "noAccount": "Nuk keni llogari?",
+    "haveAccount": "Keni tashmë llogari?",
+    "register": "Regjistrohu",
+    "registering": "Duke regjistruar...",
+    "registerFailed": "Regjistrimi dështoi. Provoni përsëri.",
+    "name": "Emri",
+    "fullName": "Emri i plotë",
+    "emailAddress": "Adresa e email-it",
+    "rememberMe": "Më mbaj mend (2 javë)",
+    "signInToAccount": "Kyçuni në llogarinë tuaj",
+    "createAccount": "krijoni një llogari të re",
+    "createYourAccount": "Krijoni llogarinë tuaj",
+    "createAccountButton": "Krijo llogari",
+    "signInExisting": "kyçuni në një llogari ekzistuese",
+    "resetPassword": "Rivendos fjalëkalimin",
+    "resetPasswordSubtitle": "Vendosni email-in tuaj dhe do t'ju dërgojmë një link për rivendosjen e fjalëkalimit.",
+    "resetLinkSent": "Nëse ky email ekziston, ju kemi dërguar një link për rivendosjen e fjalëkalimit.",
+    "noAccountForEmail": "Nuk u gjet asnjë llogari me këtë email.",
+    "sending": "Duke dërguar...",
+    "sendLink": "Dërgo link-un",
+    "backToLogin": "Kthehu te kyçja",
+    "reset": {
+      "title": "Rivendos fjalëkalimin",
+      "invalidLink": "Ky link për rivendosjen e fjalëkalimit është i pavlefshëm. Kërkoni një link të ri nga faqja e kyçjes.",
+      "expiredLink": "Ky link është i pavlefshëm ose ka skaduar.",
+      "success": "Fjalëkalimi u rivendos me sukses. Tani mund të kyçeni me fjalëkalimin e ri.",
+      "goHome": "Shko te faqja kryesore",
+      "newPassword": "Fjalëkalimi i ri",
+      "confirmPassword": "Konfirmo fjalëkalimin",
+      "mismatch": "Fjalëkalimet nuk përputhen",
+      "resetting": "Duke rivendosur..."
+    }
+  },
+  "sell": {
+    "title": "Shit produktet e tua në Peshoj",
+    "subtitle": "Regjistro dyqanin tënd dhe arrij mijëra blerës që krahasojnë çmime çdo ditë.",
+    "thankYou": "Faleminderit!",
+    "submittedBody": "Aplikimi yt u dërgua me sukses. Ekipi ynë do të të kontaktojë së shpejti në adresën e emailit që dhe.",
+    "benefits": {
+      "reach": {
+        "title": "Mijëra blerës çdo ditë",
+        "description": "Produktet e tua shfaqen para klientëve që po kërkojnë pikërisht ato."
+      },
+      "integration": {
+        "title": "Integrim pa mundim",
+        "description": "Ne kujdesemi për integrimin teknik — ti fokusohu te shitjet."
+      },
+      "noCost": {
+        "title": "Pa kosto fillestare",
+        "description": "Regjistrimi është falas. Diskutojmë kushtet pasi shohim produktet e tua."
+      }
+    },
+    "form": {
+      "storeName": "Emri i dyqanit",
+      "storeNamePlaceholder": "p.sh. TechShop AL",
+      "website": "Faqja e internetit",
+      "websitePlaceholder": "p.sh. techshop.al",
+      "contactName": "Emri i kontaktit",
+      "phone": "Telefoni",
+      "category": "Kategoria e produkteve",
+      "categoryPlaceholder": "p.sh. Elektronike",
+      "message": "Mesazh",
+      "messagePlaceholder": "Na trego pak më shumë për dyqanin dhe produktet e tua...",
+      "genericError": "Diçka shkoi keq. Provo përsëri.",
+      "sending": "Duke dërguar...",
+      "submit": "Dërgo aplikimin"
+    }
+  }
+}

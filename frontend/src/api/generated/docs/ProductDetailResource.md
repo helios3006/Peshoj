@@ -14,10 +14,11 @@ Name | Type | Description | Notes
 **model** | **string** |  | [default to undefined]
 **sku** | **string** |  | [default to undefined]
 **specifications** | **Array&lt;any&gt;** |  | [default to undefined]
-**ai_description** | **Array&lt;any&gt;** |  | [default to undefined]
+**ai_description** | **string** |  | [default to undefined]
 **category** | [**CategoryResource**](CategoryResource.md) |  | [optional] [default to undefined]
 **images** | [**Array&lt;ProductImageResource&gt;**](ProductImageResource.md) |  | [optional] [default to undefined]
 **prices** | [**Array&lt;ProductPriceResource&gt;**](ProductPriceResource.md) |  | [optional] [default to undefined]
+**variants** | [**Array&lt;ProductVariantResource&gt;**](ProductVariantResource.md) |  | [optional] [default to undefined]
 **view_count** | **number** |  | [default to undefined]
 
 ## Example
@@ -39,6 +40,7 @@ const instance: ProductDetailResource = {
     category,
     images,
     prices,
+    variants,
     view_count,
 };
 ```

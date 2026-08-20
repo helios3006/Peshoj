@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 import { useTopDiscountsInfinite } from '@/lib/hooks/use-products'
 import { ProductCard } from '@/components/product-card'
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { DealsFilterPanel } from '@/components/products/deals-filter-panel'
 
 export function DealsGrid() {
+  const t = useTranslations('common')
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useTopDiscountsInfinite()
   const [selectedThreshold, setSelectedThreshold] = useState<number | null>(
@@ -56,10 +58,10 @@ export function DealsGrid() {
               {isFetchingNextPage ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Duke ngarkuar...
+                  {t('loading')}
                 </>
               ) : (
-                'Shfaq më shumë'
+                t('showMore')
               )}
             </Button>
           </div>

@@ -20,9 +20,9 @@ class CategoryResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name' => $this->name ? ucwords($this->name) : $this->name,
+            'name' => $this->display_name ? ucwords($this->display_name) : $this->display_name,
             'slug' => $this->slug,
-            'description' => $this->description,
+            'description' => $this->display_description,
             'icon' => $this->icon,
             'image' => $this->image,
             'parent_id' => $this->parent_id,

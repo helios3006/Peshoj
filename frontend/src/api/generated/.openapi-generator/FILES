@@ -63,6 +63,7 @@ docs/ProductReviewStoreRequest.md
 docs/ProductSearch200Response.md
 docs/ProductSearch200ResponsePriceRanges.md
 docs/ProductShow200Response.md
+docs/ProductVariantResource.md
 docs/RegisterRequest.md
 docs/ResetPasswordRequest.md
 docs/StatisticsApi.md

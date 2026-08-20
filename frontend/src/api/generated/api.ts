@@ -107,7 +107,7 @@ export interface CategoryResource {
     'id': number;
     'name': string;
     'slug': string;
-    'description': string | null;
+    'description': string;
     'icon': string | null;
     'image': string | null;
     'parent_id': number | null;
@@ -305,16 +305,17 @@ export interface ProductDetailResource {
     'id': number;
     'name': string;
     'slug': string;
-    'description': string | null;
+    'description': string;
     'short_description': string;
     'brand': string | null;
     'model': string | null;
     'sku': string | null;
     'specifications': Array<any> | null;
-    'ai_description': Array<any> | null;
+    'ai_description': string;
     'category'?: CategoryResource;
     'images'?: Array<ProductImageResource>;
     'prices'?: Array<ProductPriceResource>;
+    'variants'?: Array<ProductVariantResource>;
     'view_count': number;
 }
 export interface ProductImageResource {
@@ -485,6 +486,13 @@ export interface ProductSearch200ResponsePriceRanges {
 export interface ProductShow200Response {
     'data': ProductDetailResource;
 }
+export interface ProductVariantResource {
+    'id': number;
+    'name': string;
+    'slug': string;
+    'image': string;
+    'price': ProductPriceResource;
+}
 export interface RegisterRequest {
     'name': string;
     'email': string;
@@ -541,6 +549,7 @@ export interface StoreResource {
     'id': number;
     'name': string;
     'slug': string;
+    'description': string;
     'logo_url': string | null;
     'website_url': string;
 }

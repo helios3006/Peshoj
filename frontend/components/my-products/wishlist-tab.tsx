@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatPrice, resolveImageUrl } from '@/lib/utils'
@@ -15,16 +16,17 @@ export function WishlistTab({ onClose }: { onClose: () => void }) {
   const { data: user } = useUser()
   const { data: watchlist, isLoading } = useWatchlist()
   const { open: openAuthModal } = useAuthModal()
+  const t = useTranslations('wishlist')
 
   if (!user) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
         <Heart className="h-10 w-10 text-muted-foreground/30" />
         <p className="text-sm text-muted-foreground">
-          Kyçuni për të parë produktet tuaja të preferuara
+          {t('loginToView')}
         </p>
         <Button size="sm" onClick={openAuthModal}>
-          Kyçu
+          {t('login')}
         </Button>
       </div>
     )
@@ -44,13 +46,13 @@ export function WishlistTab({ onClose }: { onClose: () => void }) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
         <Heart className="h-10 w-10 text-muted-foreground/30" />
-        <p className="text-sm text-muted-foreground">Wishlist-a juaj është bosh</p>
+        <p className="text-sm text-muted-foreground">{t('empty')}</p>
         <Link
           href="/wishlist"
           onClick={onClose}
           className="text-sm font-medium text-primary hover:underline"
         >
-          Shko te faqja e wishlist-it
+          {t('goToWishlistPage')}
         </Link>
       </div>
     )
@@ -96,7 +98,7 @@ export function WishlistTab({ onClose }: { onClose: () => void }) {
         onClick={onClose}
         className="mt-3 flex items-center justify-center text-sm font-medium text-primary hover:underline"
       >
-        Shiko të gjitha ({watchlist.length})
+        {t('viewAllCount', { count: watchlist.length })}
       </Link>
     </div>
   )

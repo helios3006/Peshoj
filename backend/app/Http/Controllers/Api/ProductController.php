@@ -20,6 +20,20 @@ use Meilisearch\Client as MeilisearchClient;
 class ProductController extends Controller
 {
     /**
+     * Columns needed for listing views: ProductResource::display_name reads
+     * name/name_en/ai_description/ai_description_en, so all four must be
+     * selected here even though only `name` displays without an AI title —
+     * a narrower select silently drops the AI-generated title on every list
+     * that specifies one (trending, price drops, discounts, category, search).
+     *
+     * @var list<string>
+     */
+    private const LIST_COLUMNS = [
+        'id', 'name', 'name_en', 'slug', 'brand', 'category_id',
+        'view_count', 'is_active', 'created_at', 'ai_description', 'ai_description_en',
+    ];
+
+    /**
      * Get all products with filters
      */
     public function index(Request $request): AnonymousResourceCollection
@@ -63,7 +77,7 @@ class ProductController extends Controller
             'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                 ->where('is_primary', true)->orderBy('sort_order'),
         ])
-            ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
+            ->select(self::LIST_COLUMNS)
             ->active()
             ->orderBy('view_count', 'desc')
             ->paginate($perPage, ['*'], 'page', $page);
@@ -83,7 +97,7 @@ class ProductController extends Controller
                 'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                     ->where('is_primary', true)->orderBy('sort_order'),
             ])
-                ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
+                ->select(self::LIST_COLUMNS)
                 ->active()
                 ->whereHas('prices', function ($query) {
                     $query->where('is_on_sale', true)
@@ -110,7 +124,7 @@ class ProductController extends Controller
             'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                 ->where('is_primary', true)->orderBy('sort_order'),
         ])
-            ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
+            ->select(self::LIST_COLUMNS)
             ->active()
             ->whereHas('prices', function ($q) {
                 $q->where('is_on_sale', true)->where('is_available', true);
@@ -144,7 +158,7 @@ class ProductController extends Controller
                 'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                     ->where('is_primary', true)->orderBy('sort_order'),
             ];
-            $listSelect = ['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'];
+            $listSelect = self::LIST_COLUMNS;
 
             $categoryIds = array_merge([$category->id], Category::allDescendantIdsFor($category->id));
             $found = Product::with($listWith)
@@ -180,30 +194,30 @@ class ProductController extends Controller
     }
 
     /**
-    * Search and filter products with Meilisearch.
-    *
-    * @return array{
-    * products: \Illuminate\Http\Resources\Json\AnonymousResourceCollection<\App\Http\Resources\ProductResource>,
-    * filters: array<string, array<string, int>>,
-    * price_ranges: array{min: float, max: float},
-    * total: int,
-    * current_page: int,
-    * per_page: int,
-    * last_page: int,
-    * has_more: bool
-    * }
-    */
+     * Search and filter products with Meilisearch.
+     *
+     * @return array{
+     * products: \Illuminate\Http\Resources\Json\AnonymousResourceCollection<\App\Http\Resources\ProductResource>,
+     * filters: array<string, array<string, int>>,
+     * price_ranges: array{min: float, max: float},
+     * total: int,
+     * current_page: int,
+     * per_page: int,
+     * last_page: int,
+     * has_more: bool
+     * }
+     */
     public function search(Request $request, MeilisearchClient $meilisearch)
     {
         $query = $request->get('q', '');
         $sort = $request->get('sort', 'popular'); // Default to popular
         $page = max(1, (int) $request->get('page', 1));
         $perPage = min(48, max(12, (int) $request->get('per_page', 24))); // Between 12-48, default 24
-        $indexName = (new Product())->searchableAs();
+        $indexName = (new Product)->searchableAs();
         $facetAttributes = config('scout.meilisearch.index-settings.products.filterableAttributes', ['brand', 'ram', 'storage', 'color']);
 
         // Convert sort parameter to Meilisearch sort syntax
-        $sortAttribute = match($sort) {
+        $sortAttribute = match ($sort) {
             'price_asc' => ['lowest_price:asc'],
             'price_desc' => ['lowest_price:desc'],
             'newest' => ['created_at:desc'],
@@ -216,9 +230,14 @@ class ProductController extends Controller
         // 1. Create a simple Proxy Class to bypass SDK fluent method limitations
         // This allows us to use 'facetStats' even if setFacetStats() doesn't exist.
         $makeQuery = function (array $params) {
-            return new class($params) {
+            return new class($params)
+            {
                 public function __construct(public array $params) {}
-                public function toArray(): array { return $this->params; }
+
+                public function toArray(): array
+                {
+                    return $this->params;
+                }
             };
         };
 
@@ -246,10 +265,10 @@ class ProductController extends Controller
 
         // 2b. Get price range for the active category products (excluding inactive products)
         $categoryOnlyFilter = 'is_active = true';
-        if (!empty($expandedCategoryIds)) {
+        if (! empty($expandedCategoryIds)) {
             $categoryPart = count($expandedCategoryIds) === 1
                 ? "category_id = {$expandedCategoryIds[0]}"
-                : '(' . implode(' OR ', array_map(fn($id) => "category_id = $id", $expandedCategoryIds)) . ')';
+                : '('.implode(' OR ', array_map(fn ($id) => "category_id = $id", $expandedCategoryIds)).')';
             $categoryOnlyFilter = "is_active = true AND {$categoryPart}";
         }
         $multiSearchQueries[] = $makeQuery([
@@ -356,10 +375,10 @@ class ProductController extends Controller
             'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
                 ->where('is_primary', true)->orderBy('sort_order'),
         ])
-            ->select(['id', 'name', 'slug', 'brand', 'category_id', 'view_count', 'is_active', 'created_at'])
+            ->select(self::LIST_COLUMNS)
             ->whereIn('id', $displayIds)
             ->active()
-            ->orderByRaw("FIELD(id, " . implode(',', $displayIds) . ")")
+            ->orderByRaw('FIELD(id, '.implode(',', $displayIds).')')
             ->get();
 
         $lastPage = (int) ceil($total / $perPage);
@@ -380,7 +399,8 @@ class ProductController extends Controller
      * Expand category IDs to include all descendants AND all ancestors.
      * This ensures browsing any level of the hierarchy shows relevant products
      * even when leaves have no products directly assigned.
-     * @param array<int> $ids
+     *
+     * @param  array<int>  $ids
      * @return array<int>
      */
     private function expandCategoryIds(array $ids): array
@@ -389,23 +409,25 @@ class ProductController extends Controller
         foreach ($ids as $id) {
             $expanded = array_merge($expanded, Category::allDescendantIdsFor($id));
         }
+
         return array_values(array_unique($expanded));
     }
 
     /**
      * Helper to build the Meilisearch filter string.
      * Supports multi-select (OR) within a facet and (AND) between facets.
-     * @param array<int> $expandedCategoryIds Pre-computed descendant IDs (avoids recomputing per call)
+     *
+     * @param  array<int>  $expandedCategoryIds  Pre-computed descendant IDs (avoids recomputing per call)
      */
     private function buildFilterString(Request $request, array $facetAttributes, mixed $excludeFacet = null, array $expandedCategoryIds = []): string
     {
         $statements = ['is_active = true'];
 
         // Category filter — use pre-computed expanded IDs
-        if (!empty($expandedCategoryIds)) {
+        if (! empty($expandedCategoryIds)) {
             $statements[] = count($expandedCategoryIds) === 1
                 ? "category_id = {$expandedCategoryIds[0]}"
-                : '(' . implode(' OR ', array_map(fn($id) => "category_id = $id", $expandedCategoryIds)) . ')';
+                : '('.implode(' OR ', array_map(fn ($id) => "category_id = $id", $expandedCategoryIds)).')';
         }
 
         foreach ($facetAttributes as $facet) {
@@ -417,17 +439,17 @@ class ProductController extends Controller
             if ($request->has($facet)) {
                 $values = (array) $request->input($facet);
                 // Result: (brand = "Apple" OR brand = "Samsung")
-                $formatted = array_map(fn($v) => "$facet = \"$v\"", $values);
-                $statements[] = '(' . implode(' OR ', $formatted) . ')';
+                $formatted = array_map(fn ($v) => "$facet = \"$v\"", $values);
+                $statements[] = '('.implode(' OR ', $formatted).')';
             }
         }
 
         // Range filters for price
         if ($request->filled('price_min')) {
-            $statements[] = "lowest_price >= " . (float) $request->price_min;
+            $statements[] = 'lowest_price >= '.(float) $request->price_min;
         }
         if ($request->filled('price_max')) {
-            $statements[] = "lowest_price <= " . (float) $request->price_max;
+            $statements[] = 'lowest_price <= '.(float) $request->price_max;
         }
 
         return implode(' AND ', $statements);
@@ -468,8 +490,56 @@ class ProductController extends Controller
         });
 
         $product->increment('view_count');
+        $product->setRelation('variants', $this->loadVariants($product));
 
         return new ProductDetailResource($product);
+    }
+
+    /**
+     * Sibling products that are the same base model as $product but a
+     * different SKU (storage/color/size) — e.g. the other capacities/colors
+     * of "iPhone 17 Pro" once "iPhone 17 Pro 256GB Silver" is on screen.
+     * Deliberately keyed off the AI-generated clean title (see
+     * Product::getDisplayNameAttribute / ProductCopywriterService), which
+     * already strips exactly the storage/color/RAM clutter that would
+     * otherwise make an exact-title match miss every variant — the merge
+     * command's fuzzy matcher is a much heavier, deliberately-conservative
+     * tool built to decide "same listing, merge the rows," not "same model
+     * line, worth cross-linking," so it isn't reused here. A product with no
+     * AI title yet simply shows no variants rather than guessing from the
+     * raw scraped name.
+     *
+     * @return \Illuminate\Support\Collection<int, Product>
+     */
+    private function loadVariants(Product $product): \Illuminate\Support\Collection
+    {
+        $isEnglish = app()->getLocale() === 'en';
+        $titleField = $isEnglish ? 'ai_description_en' : 'ai_description';
+        $cleanTitle = trim((string) ($product->{$titleField}['title'] ?? ''));
+
+        if ($cleanTitle === '' || $product->brand === null) {
+            return collect();
+        }
+
+        return Product::with([
+            'category:id,name,slug',
+            // Full price rows (not a narrow select) plus store — each
+            // variant renders as its own store-price row via
+            // ProductVariantResource, same shape as the main price list.
+            'prices' => fn ($q) => $q->with('store:id,name,logo_url')->orderBy('price', 'asc'),
+            'images' => fn ($q) => $q->select(['id', 'product_id', 'url', 'is_primary', 'sort_order'])
+                ->where('is_primary', true)->orderBy('sort_order'),
+        ])
+            ->select(self::LIST_COLUMNS)
+            ->active()
+            ->where('category_id', $product->category_id)
+            ->where('brand', $product->brand)
+            ->where("{$titleField}->title", $cleanTitle)
+            ->where('id', '!=', $product->id)
+            ->whereHas('prices')
+            ->orderBy('id')
+            ->limit(12)
+            ->get();
     }
 
     /**

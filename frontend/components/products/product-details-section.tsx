@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { CheckCircle2, FileText } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
@@ -31,6 +32,7 @@ export function ProductDetailsSection({
   categoryName,
   categorySlug,
 }: ProductDetailsSectionProps) {
+  const t = useTranslations('product.details')
   const fallbackBody = description?.trim() || shortDescription?.trim()
 
   return (
@@ -38,15 +40,23 @@ export function ProductDetailsSection({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FileText className="h-5 w-5" />
-          Detajet e produktit
+          {t('title')}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {lowestPrice !== undefined && !!storeCount && (
           <p className="text-sm text-muted-foreground">
-            Çmimi më i ulët për <span className="font-medium text-foreground">{productName}</span> është{' '}
-            <span className="font-semibold text-foreground">{formatPrice(lowestPrice)} L</span>. Aktualisht
-            kjo është oferta më e lirë mes {storeCount} {storeCount === 1 ? 'dyqani' : 'dyqaneve'}.
+            {t.rich('lowestPriceSummary', {
+              product: productName,
+              price: `${formatPrice(lowestPrice)} L`,
+              storeCount,
+              name: (chunks) => (
+                <span className="font-medium text-foreground">{chunks}</span>
+              ),
+              amount: (chunks) => (
+                <span className="font-semibold text-foreground">{chunks}</span>
+              ),
+            })}
           </p>
         )}
 
@@ -78,7 +88,7 @@ export function ProductDetailsSection({
           <p className="whitespace-pre-line leading-relaxed text-foreground">{fallbackBody}</p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Nuk ka ende një përshkrim të detajuar për këtë produkt.
+            {t('empty')}
           </p>
         )}
 
@@ -88,7 +98,7 @@ export function ProductDetailsSection({
               href={`/categories/${categorySlug}`}
               className="text-sm font-medium text-primary hover:underline"
             >
-              Krahaso: {categoryName}
+              {t('compareCategory', { category: categoryName })}
             </Link>
           </div>
         )}

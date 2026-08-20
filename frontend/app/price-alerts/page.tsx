@@ -3,12 +3,14 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { Bell } from 'lucide-react'
 import { PriceAlertCard } from '@/components/price-alerts/price-alert-card'
 import { usePriceAlerts } from '@/lib/hooks/use-price-alerts'
 import { useUser } from '@/lib/hooks/use-auth'
 
 export default function PriceAlertsPage() {
+  const t = useTranslations('priceAlerts')
   const router = useRouter()
   const { data: user, isLoading: userLoading } = useUser()
   const { data: alerts, isLoading: alertsLoading } = usePriceAlerts()
@@ -37,7 +39,7 @@ export default function PriceAlertsPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-2xl font-bold mb-6">
-        Alarme çmimi
+        {t('pageTitle')}
         {!!alerts?.length && (
           <span className="ml-2 text-base font-normal text-muted-foreground">
             ({alerts.length})
@@ -49,13 +51,11 @@ export default function PriceAlertsPage() {
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <Bell className="h-16 w-16 text-muted-foreground/20 mb-4" />
           <p className="text-lg font-medium text-muted-foreground mb-2">
-            Nuk keni alarme çmimi ende
+            {t('empty')}
           </p>
-          <p className="text-sm text-muted-foreground mb-6">
-            Vendosni një alarm duke klikuar ikonën e ziles te produktet
-          </p>
+          <p className="text-sm text-muted-foreground mb-6">{t('emptyHint')}</p>
           <Link href="/" className="text-sm text-primary font-medium hover:underline">
-            Shfleto produktet
+            {t('browseProducts')}
           </Link>
         </div>
       ) : (

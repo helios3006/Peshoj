@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { Badge } from '@/components/ui/badge'
 
 const popularSearches = [
@@ -20,6 +21,7 @@ const popularSearches = [
 
 export function PopularSearchesSection() {
   const router = useRouter()
+  const t = useTranslations('home.popularSearches')
 
   const handleSearch = (query: string) => {
     router.push(`/search?q=${encodeURIComponent(query)}`)
@@ -29,11 +31,9 @@ export function PopularSearchesSection() {
     <section className="py-8 md:py-10">
       <div className="container mx-auto px-4">
         <div className="text-center mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Më Të Kërkuarat
-          </h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">{t('title')}</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Shihni çfarë të tjerët po kërkojnë tani
+            {t('subtitle')}
           </p>
         </div>
 

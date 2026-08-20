@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
@@ -51,6 +52,7 @@ export function LoginModal({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const t = useTranslations('auth')
   const [view, setView] = useState<View>('choice')
   const pathname = usePathname()
   const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8004'
@@ -100,9 +102,9 @@ export function LoginModal({
         {view === 'choice' && (
           <>
             <DialogHeader>
-              <DialogTitle className="text-center">Mirë se vini!</DialogTitle>
+              <DialogTitle className="text-center">{t('welcome')}</DialogTitle>
               <DialogDescription className="text-center">
-                Kyçuni për të ndjekur alarmet dhe produktet tuaja të preferuara.
+                {t('welcomeSubtitle')}
               </DialogDescription>
             </DialogHeader>
 
@@ -112,13 +114,13 @@ export function LoginModal({
                 className="flex w-full items-center justify-center gap-2 rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent transition-colors"
               >
                 <GoogleIcon />
-                Vazhdo me Google
+                {t('continueWithGoogle')}
               </a>
 
               <div className="relative py-1">
                 <Separator />
                 <span className="absolute inset-0 -top-2.5 flex items-center justify-center">
-                  <span className="bg-background px-2 text-xs text-muted-foreground">ose</span>
+                  <span className="bg-background px-2 text-xs text-muted-foreground">{t('or')}</span>
                 </span>
               </div>
 
@@ -127,7 +129,7 @@ export function LoginModal({
                 className="w-full"
                 onClick={() => setView('email-login')}
               >
-                Vazhdo me email
+                {t('continueWithEmail')}
               </Button>
             </div>
           </>
@@ -136,13 +138,11 @@ export function LoginModal({
         {view === 'email-login' && (
           <>
             <DialogHeader>
-              <DialogTitle>Kyçu</DialogTitle>
+              <DialogTitle>{t('login')}</DialogTitle>
             </DialogHeader>
 
             {loginMutation.error && (
-              <p className="text-sm text-destructive">
-                Kredencialet e dhëna janë të pasakta.
-              </p>
+              <p className="text-sm text-destructive">{t('invalidCredentials')}</p>
             )}
 
             <form onSubmit={onLogin} className="space-y-4">
@@ -158,13 +158,13 @@ export function LoginModal({
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="modal-password">Fjalëkalimi</Label>
+                  <Label htmlFor="modal-password">{t('password')}</Label>
                   <button
                     type="button"
                     className="text-xs font-medium text-primary hover:underline"
                     onClick={() => setView('forgot-password')}
                   >
-                    Keni harruar fjalëkalimin?
+                    {t('forgotPassword')}
                   </button>
                 </div>
                 <Input
@@ -180,18 +180,18 @@ export function LoginModal({
               </div>
 
               <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
-                {loginMutation.isPending ? 'Duke u kyçur...' : 'Kyçu'}
+                {loginMutation.isPending ? t('loggingIn') : t('login')}
               </Button>
             </form>
 
             <p className="text-center text-sm text-muted-foreground">
-              Nuk keni llogari?{' '}
+              {t('noAccount')}{' '}
               <button
                 type="button"
                 className="font-medium text-primary hover:underline"
                 onClick={() => setView('email-register')}
               >
-                Regjistrohu
+                {t('register')}
               </button>
             </p>
           </>
@@ -200,18 +200,12 @@ export function LoginModal({
         {view === 'forgot-password' && (
           <>
             <DialogHeader>
-              <DialogTitle>Rivendos fjalëkalimin</DialogTitle>
-              <DialogDescription>
-                Vendosni email-in tuaj dhe do t&apos;ju dërgojmë një link për rivendosjen e
-                fjalëkalimit.
-              </DialogDescription>
+              <DialogTitle>{t('resetPassword')}</DialogTitle>
+              <DialogDescription>{t('resetPasswordSubtitle')}</DialogDescription>
             </DialogHeader>
 
             {forgotPasswordMutation.isSuccess ? (
-              <p className="text-sm text-muted-foreground">
-                Nëse ky email ekziston, ju kemi dërguar një link për rivendosjen e
-                fjalëkalimit.
-              </p>
+              <p className="text-sm text-muted-foreground">{t('resetLinkSent')}</p>
             ) : (
               <form onSubmit={onForgotPassword} className="space-y-4">
                 <div className="space-y-1.5">
@@ -225,7 +219,7 @@ export function LoginModal({
                   />
                   {forgotPasswordMutation.isError && (
                     <p className="text-xs text-destructive">
-                      Nuk u gjet asnjë llogari me këtë email.
+                      {t('noAccountForEmail')}
                     </p>
                   )}
                 </div>
@@ -235,7 +229,7 @@ export function LoginModal({
                   className="w-full"
                   disabled={forgotPasswordMutation.isPending}
                 >
-                  {forgotPasswordMutation.isPending ? 'Duke dërguar...' : 'Dërgo link-un'}
+                  {forgotPasswordMutation.isPending ? t('sending') : t('sendLink')}
                 </Button>
               </form>
             )}
@@ -246,7 +240,7 @@ export function LoginModal({
                 className="font-medium text-primary hover:underline"
                 onClick={() => setView('email-login')}
               >
-                Kthehu te kyçja
+                {t('backToLogin')}
               </button>
             </p>
           </>
@@ -255,18 +249,16 @@ export function LoginModal({
         {view === 'email-register' && (
           <>
             <DialogHeader>
-              <DialogTitle>Regjistrohu</DialogTitle>
+              <DialogTitle>{t('register')}</DialogTitle>
             </DialogHeader>
 
             {registerMutation.error && (
-              <p className="text-sm text-destructive">
-                Regjistrimi dështoi. Provoni përsëri.
-              </p>
+              <p className="text-sm text-destructive">{t('registerFailed')}</p>
             )}
 
             <form onSubmit={onRegister} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="modal-name">Emri</Label>
+                <Label htmlFor="modal-name">{t('name')}</Label>
                 <Input id="modal-name" type="text" {...registerForm.register('name')} />
                 {registerForm.formState.errors.name && (
                   <p className="text-xs text-destructive">
@@ -290,7 +282,7 @@ export function LoginModal({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="modal-register-password">Fjalëkalimi</Label>
+                <Label htmlFor="modal-register-password">{t('password')}</Label>
                 <Input
                   id="modal-register-password"
                   type="password"
@@ -304,7 +296,7 @@ export function LoginModal({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="modal-password-confirmation">Konfirmo fjalëkalimin</Label>
+                <Label htmlFor="modal-password-confirmation">{t('confirmPassword')}</Label>
                 <Input
                   id="modal-password-confirmation"
                   type="password"
@@ -318,18 +310,18 @@ export function LoginModal({
               </div>
 
               <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
-                {registerMutation.isPending ? 'Duke regjistruar...' : 'Regjistrohu'}
+                {registerMutation.isPending ? t('registering') : t('register')}
               </Button>
             </form>
 
             <p className="text-center text-sm text-muted-foreground">
-              Keni tashmë llogari?{' '}
+              {t('haveAccount')}{' '}
               <button
                 type="button"
                 className="font-medium text-primary hover:underline"
                 onClick={() => setView('email-login')}
               >
-                Kyçu
+                {t('login')}
               </button>
             </p>
           </>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import {
   CartesianGrid,
   Line,
@@ -22,14 +23,17 @@ interface ProductPriceHistoryProps {
 }
 
 const RANGES = [
-  { id: 'month', label: '1 muaj', days: 30 },
-  { id: '3months', label: '3 muaj', days: 90 },
-  { id: 'all', label: 'Të gjitha', days: null },
+  { id: 'month', days: 30 },
+  { id: '3months', days: 90 },
+  { id: 'all', days: null },
 ] as const
 
 type RangeId = (typeof RANGES)[number]['id']
 
 export function ProductPriceHistory({ slug, currentLowestPrice }: ProductPriceHistoryProps) {
+  const t = useTranslations('product.priceHistory')
+  // Chart dates follow the interface language, not the site's origin.
+  const dateLocale = useLocale() === 'en' ? 'en-GB' : 'sq-AL'
   const { data, isLoading } = usePriceHistory(slug)
   const [range, setRange] = useState<RangeId>('3months')
   const [now] = useState(() => Date.now())
@@ -49,10 +53,10 @@ export function ProductPriceHistory({ slug, currentLowestPrice }: ProductPriceHi
         date: p.date ?? '',
         price: Number(p.price),
         label: p.date
-          ? new Date(p.date).toLocaleDateString('sq-AL', { day: 'numeric', month: 'short' })
+          ? new Date(p.date).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' })
           : '',
       })),
-    [filtered]
+    [filtered, dateLocale]
   )
 
   const lowestInRange = chartData.length > 0
@@ -77,17 +81,15 @@ export function ProductPriceHistory({ slug, currentLowestPrice }: ProductPriceHi
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <LineChartIcon className="h-5 w-5" />
-          Historiku i çmimit
+          {t('title')}
         </CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Grafiku tregon çmimin më të ulët të regjistruar me kalimin e kohës.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </CardHeader>
 
       <CardContent>
         {chartData.length < 2 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
-            Nuk ka ende mjaftueshëm histori çmimesh për këtë produkt.
+            {t('empty')}
           </p>
         ) : (
           <>
@@ -104,7 +106,7 @@ export function ProductPriceHistory({ slug, currentLowestPrice }: ProductPriceHi
                       : 'border-border text-muted-foreground hover:border-foreground/40'
                   )}
                 >
-                  {r.label}
+                  {t(`ranges.${r.id}`)}
                 </button>
               ))}
             </div>
@@ -130,7 +132,7 @@ export function ProductPriceHistory({ slug, currentLowestPrice }: ProductPriceHi
                   <Tooltip
                     formatter={(value) => {
                       const numeric = Array.isArray(value) ? value[0] : value
-                      return [`${formatPrice(numeric as number)} L`, 'Çmimi']
+                      return [`${formatPrice(numeric as number)} L`, t('price')]
                     }}
                     contentStyle={{ fontSize: 12 }}
                   />
@@ -149,13 +151,13 @@ export function ProductPriceHistory({ slug, currentLowestPrice }: ProductPriceHi
             <div className="mt-6 grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2">
               {lowestInRange !== undefined && (
                 <div>
-                  <p className="text-xs text-muted-foreground">Çmimi më i ulët në periudhë</p>
+                  <p className="text-xs text-muted-foreground">{t('lowestInRange')}</p>
                   <p className="text-xl font-bold">{formatPrice(lowestInRange)} L</p>
                 </div>
               )}
               {currentLowestPrice !== undefined && (
                 <div>
-                  <p className="text-xs text-muted-foreground">Çmimi më i ulët tani</p>
+                  <p className="text-xs text-muted-foreground">{t('lowestNow')}</p>
                   <p className="text-xl font-bold text-green-600 dark:text-green-500">
                     {formatPrice(currentLowestPrice)} L
                   </p>
