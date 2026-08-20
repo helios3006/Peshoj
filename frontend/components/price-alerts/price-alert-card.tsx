@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { Bell, Pencil, Trash2 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
@@ -13,6 +14,7 @@ import { PriceAlertEditModal } from '@/components/price-alerts/price-alert-edit-
 import type { PriceAlertResource } from '@/src/api/generated'
 
 export function PriceAlertCard({ alert }: { alert: PriceAlertResource }) {
+  const t = useTranslations('priceAlerts')
   const deleteMutation = useDeletePriceAlert()
   const [editOpen, setEditOpen] = useState(false)
   const product = alert.product
@@ -60,13 +62,13 @@ export function PriceAlertCard({ alert }: { alert: PriceAlertResource }) {
           </Link>
 
           <div className="mt-1 flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Çmimi i dëshiruar:</span>
+            <span className="text-muted-foreground">{t('targetPrice')}:</span>
             <span className="font-medium">{formatPrice(targetPrice)} L</span>
           </div>
 
           {currentLowest !== null && (
             <div className="mt-0.5 flex items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Çmimi aktual:</span>
+              <span className="text-muted-foreground">{t('currentPrice')}:</span>
               <span className={cn('font-medium', targetReached && 'text-emerald-600')}>
                 {formatPrice(currentLowest)} L
               </span>
@@ -76,7 +78,7 @@ export function PriceAlertCard({ alert }: { alert: PriceAlertResource }) {
           {targetReached && (
             <Badge className="mt-2 bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 border-0 rounded-full px-2.5 py-1 text-xs font-semibold">
               <Bell className="mr-1 h-3 w-3" />
-              Çmimi u arrit
+              {t('targetReached')}
             </Badge>
           )}
         </div>
@@ -87,7 +89,7 @@ export function PriceAlertCard({ alert }: { alert: PriceAlertResource }) {
             size="icon"
             className="text-muted-foreground hover:text-foreground"
             onClick={() => setEditOpen(true)}
-            aria-label="Ndrysho alarmin"
+            aria-label={t('editAlert')}
           >
             <Pencil className="h-4 w-4" />
           </Button>
@@ -97,7 +99,7 @@ export function PriceAlertCard({ alert }: { alert: PriceAlertResource }) {
             className="text-muted-foreground hover:text-destructive"
             onClick={() => deleteMutation.mutate(alert.id)}
             disabled={deleteMutation.isPending}
-            aria-label="Fshi alarmin"
+            aria-label={t('deleteAlert')}
           >
             <Trash2 className="h-4 w-4" />
           </Button>

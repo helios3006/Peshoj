@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { User, ChevronDown, LogOut, Settings, Heart, Sparkles } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,7 @@ function NavIconButton({
 
 function WishlistButton() {
   const { data: watchlist } = useWatchlist()
+  const t = useTranslations('header')
 
   return (
     <Link
@@ -47,7 +49,7 @@ function WishlistButton() {
       className="hidden sm:flex flex-col items-center gap-0.5 h-auto py-1 px-2 min-w-[52px] relative rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
     >
       <Heart className={`h-5 w-5 ${watchlist?.length ? 'fill-rose-500 text-rose-500' : ''}`} />
-      <span className="text-[10px] leading-none">Wishlist</span>
+      <span className="text-[10px] leading-none">{t('wishlist')}</span>
       {!!watchlist?.length && (
         <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
           {watchlist.length > 9 ? '9+' : watchlist.length}
@@ -58,13 +60,15 @@ function WishlistButton() {
 }
 
 function ShitButton() {
+  const t = useTranslations('header')
+
   return (
     <Link
       href="/shit"
       className="hidden sm:flex flex-col items-center gap-0.5 h-auto py-1 px-2 min-w-[52px] rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
     >
       <Sparkles className="h-5 w-5" />
-      <span className="text-[10px] leading-none">Shit</span>
+      <span className="text-[10px] leading-none">{t('sellWithPeshoj')}</span>
     </Link>
   )
 }
@@ -74,6 +78,7 @@ export function AuthButtons() {
   const logoutMutation = useLogout()
   const router = useRouter()
   const { open: openAuthModal } = useAuthModal()
+  const t = useTranslations('header')
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, { onSuccess: () => router.push('/') })
@@ -105,7 +110,7 @@ export function AuthButtons() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem asChild>
-              <Link href="/profile">Profile</Link>
+              <Link href="/profile">{t('profile')}</Link>
             </DropdownMenuItem>
             {isAdmin && (
               <>
@@ -113,7 +118,7 @@ export function AuthButtons() {
                 <DropdownMenuItem asChild>
                   <a href={`${backendUrl}/admin`} target="_blank" rel="noopener noreferrer">
                     <Settings className="mr-2 h-4 w-4" />
-                    Admin Panel
+                    {t('adminPanel')}
                   </a>
                 </DropdownMenuItem>
               </>
@@ -121,12 +126,12 @@ export function AuthButtons() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} className="text-destructive">
               <LogOut className="mr-2 h-4 w-4" />
-              Logout
+              {t('logout')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
-        <NavIconButton icon={User} label="Kycu" onClick={openAuthModal} />
+        <NavIconButton icon={User} label={t('login')} onClick={openAuthModal} />
       )}
 
       <WishlistButton />

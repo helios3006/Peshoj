@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLocalizedFields;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Cache;
  * @property-read Category|null $parent
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $products
  * @property-read int|null $products_count
+ *
  * @method static Builder<static>|Category active()
  * @method static Builder<static>|Category newModelQuery()
  * @method static Builder<static>|Category newQuery()
@@ -40,14 +42,19 @@ use Illuminate\Support\Facades\Cache;
  * @method static Builder<static>|Category whereParentId($value)
  * @method static Builder<static>|Category whereSlug($value)
  * @method static Builder<static>|Category whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class Category extends Model
 {
+    use HasLocalizedFields;
+
     protected $fillable = [
         'name',
+        'name_en',
         'slug',
         'description',
+        'description_en',
         'parent_id',
         'icon',
         'image',
@@ -57,6 +64,24 @@ class Category extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    /**
+     * The category name in the request's locale, falling back to Albanian
+     * when no English translation exists yet (see taxonomy:translate).
+     */
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->localized('name') ?? $this->name;
+    }
+
+    /**
+     * The category description in the request's locale, falling back to
+     * Albanian when untranslated.
+     */
+    public function getDisplayDescriptionAttribute(): ?string
+    {
+        return $this->localized('description');
+    }
 
     /**
      * Boot the model and register event listeners
@@ -78,6 +103,7 @@ class Category extends Model
 
     /**
      * Get the parent category
+     *
      * @return BelongsTo<Category, $this>
      */
     public function parent(): BelongsTo
@@ -87,6 +113,7 @@ class Category extends Model
 
     /**
      * Get child categories
+     *
      * @return HasMany<Category, $this>
      */
     public function children(): HasMany
@@ -96,6 +123,7 @@ class Category extends Model
 
     /**
      * Get products in this category
+     *
      * @return HasMany<Product, $this>
      */
     public function products(): HasMany
@@ -105,6 +133,7 @@ class Category extends Model
 
     /**
      * Scope to only get active categories
+     *
      * @param  Builder<Category>  $query
      * @return Builder<Category>
      */
@@ -115,7 +144,8 @@ class Category extends Model
 
     /**
      * Scope to get parent categories
-     * @param Builder<Category> $query
+     *
+     * @param  Builder<Category>  $query
      * @return Builder<Category>
      */
     public function scopeParents(Builder $query): Builder
@@ -160,6 +190,7 @@ class Category extends Model
     /**
      * Recursively collect all descendant category IDs for a given parent ID.
      * Result is cached for 1 hour — cleared automatically when any category changes.
+     *
      * @return array<int>
      */
     public static function allDescendantIdsFor(int $id): array
@@ -173,6 +204,7 @@ class Category extends Model
                 $ids[] = $childId;
                 $ids = array_merge($ids, static::allDescendantIdsFor($childId));
             }
+
             return $ids;
         });
     }

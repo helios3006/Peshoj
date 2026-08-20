@@ -162,7 +162,9 @@ return [
                 ],
                 'searchableAttributes' => [
                     'name',
+                    'name_en',
                     'description',
+                    'description_en',
                     'brand',
                     'model',
                     'sku',

@@ -14,8 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->api(append: [
+            \App\Http\Middleware\SetLocale::class,
+        ]);
         $middleware->alias([
             'partner.webhook.signature' => \App\Http\Middleware\VerifyPartnerWebhookSignature::class,
+            'scraper.secret' => \App\Http\Middleware\VerifyScraperSecret::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

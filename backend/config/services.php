@@ -45,4 +45,21 @@ return [
         'api_key' => env('ANTHROPIC_API_KEY'),
     ],
 
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
+    ],
+
+    'copywriter' => [
+        // Which ProductCopywriter implementation GenerateProductDescriptions
+        // (and the Filament "Gjenero përshkrim me AI" action) resolve to.
+        'driver' => env('COPYWRITER_DRIVER', 'anthropic'),
+    ],
+
+    'scraper' => [
+        // Shared secret the scraper container sends as X-Scraper-Secret when
+        // calling the /api/internal/* endpoints.
+        'secret' => env('SCRAPER_SECRET', 'scraper-secret'),
+    ],
+
 ];

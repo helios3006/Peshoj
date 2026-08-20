@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { ProductImageResource } from '@/src/api/generated'
 import { cn, resolveImageUrl } from '@/lib/utils'
 import { ChevronLeft, ChevronRight, Eye, Heart } from 'lucide-react'
@@ -18,6 +19,7 @@ interface ProductImageGalleryProps {
 }
 
 export function ProductImageGallery({ images, name, productId, viewCount = 0 }: ProductImageGalleryProps) {
+  const t = useTranslations('product')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [failedUrls, setFailedUrls] = useState<Set<string>>(new Set())
 
@@ -79,7 +81,7 @@ export function ProductImageGallery({ images, name, productId, viewCount = 0 }: 
         <button
           onClick={handleFavoriteClick}
           className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center transition-all duration-200 hover:scale-110 hover:border-rose-300 dark:hover:border-rose-700 shadow-sm"
-          aria-label="Shto në të preferuarat"
+          aria-label={t('addToFavorites')}
         >
           <Heart
             className={cn(

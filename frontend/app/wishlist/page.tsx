@@ -3,12 +3,14 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { Heart } from 'lucide-react'
 import { ProductCard } from '@/components/product-card'
 import { useWatchlist } from '@/lib/hooks/use-watchlist'
 import { useUser } from '@/lib/hooks/use-auth'
 
 export default function WishlistPage() {
+  const t = useTranslations('wishlist')
   const router = useRouter()
   const { data: user, isLoading: userLoading } = useUser()
   const { data: watchlist, isLoading: watchlistLoading } = useWatchlist()
@@ -37,10 +39,10 @@ export default function WishlistPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <h1 className="text-2xl font-bold mb-6">
-        Wishlist
+        {t('pageTitle')}
         {!!watchlist?.length && (
           <span className="ml-2 text-base font-normal text-muted-foreground">
-            ({watchlist.length} produkte)
+            {t('productCount', { count: watchlist.length })}
           </span>
         )}
       </h1>
@@ -49,13 +51,11 @@ export default function WishlistPage() {
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <Heart className="h-16 w-16 text-muted-foreground/20 mb-4" />
           <p className="text-lg font-medium text-muted-foreground mb-2">
-            Wishlist-a juaj është bosh
+            {t('empty')}
           </p>
-          <p className="text-sm text-muted-foreground mb-6">
-            Shtoni produkte duke klikuar ikonën e zemrës
-          </p>
+          <p className="text-sm text-muted-foreground mb-6">{t('emptyHint')}</p>
           <Link href="/" className="text-sm text-primary font-medium hover:underline">
-            Shfleto produktet
+            {t('browseProducts')}
           </Link>
         </div>
       ) : (

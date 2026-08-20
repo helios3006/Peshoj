@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { loginSchema } from '@/lib/schemas/auth-schemas'
@@ -9,6 +10,7 @@ import { useLogin } from '@/lib/hooks/use-auth'
 import { LoginRequest } from '@/src/api/generated'
 
 export default function LoginPage() {
+  const t = useTranslations('auth')
   const router = useRouter()
   const { mutate: login, isPending, error } = useLogin()
 
@@ -36,15 +38,15 @@ export default function LoginPage() {
       <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Sign in to your account
+            {t('signInToAccount')}
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Or{' '}
+            {t('or')}{' '}
             <Link
               href="/register"
               className="font-medium text-blue-600 hover:text-blue-500"
             >
-              create a new account
+              {t('createAccount')}
             </Link>
           </p>
         </div>
@@ -54,7 +56,7 @@ export default function LoginPage() {
             <div className="rounded-md bg-red-50 p-4">
               <div className="text-sm text-red-800">
                 {(error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-                  'Login failed. Please try again.'}
+                  t('loginFailed')}
               </div>
             </div>
           )}
@@ -65,7 +67,7 @@ export default function LoginPage() {
                 htmlFor="email"
                 className="block text-sm font-medium text-gray-700 mb-1"
               >
-                Email address
+                {t('emailAddress')}
               </label>
               <input
                 {...register('email')}
@@ -87,7 +89,7 @@ export default function LoginPage() {
                 htmlFor="password"
                 className="block text-sm font-medium text-gray-700 mb-1"
               >
-                Password
+                {t('password')}
               </label>
               <input
                 {...register('password')}
@@ -117,7 +119,7 @@ export default function LoginPage() {
                 htmlFor="remember"
                 className="ml-2 block text-sm text-gray-900"
               >
-                Remember me (2 weeks)
+                {t('rememberMe')}
               </label>
             </div>
           </div>
@@ -128,7 +130,7 @@ export default function LoginPage() {
               disabled={isPending}
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isPending ? 'Signing in...' : 'Sign in'}
+              {isPending ? t('loggingIn') : t('login')}
             </button>
           </div>
         </form>

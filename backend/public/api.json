@@ -2276,10 +2276,7 @@
                         "type": "string"
                     },
                     "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": "string"
                     },
                     "icon": {
                         "type": [
@@ -2676,10 +2673,7 @@
                         "type": "string"
                     },
                     "description": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                        "type": "string"
                     },
                     "short_description": {
                         "type": "string"
@@ -2710,11 +2704,7 @@
                         "items": {}
                     },
                     "ai_description": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {}
+                        "type": "string"
                     },
                     "category": {
                         "$ref": "#/components/schemas/CategoryResource"
@@ -2729,6 +2719,12 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/ProductPriceResource"
+                        }
+                    },
+                    "variants": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProductVariantResource"
                         }
                     },
                     "view_count": {
@@ -2994,6 +2990,34 @@
                 ],
                 "title": "ProductReviewResource"
             },
+            "ProductVariantResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "$ref": "#/components/schemas/ProductPriceResource"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "image",
+                    "price"
+                ],
+                "title": "ProductVariantResource"
+            },
             "RegisterRequest": {
                 "type": "object",
                 "properties": {
@@ -3164,6 +3188,9 @@
                     "slug": {
                         "type": "string"
                     },
+                    "description": {
+                        "type": "string"
+                    },
                     "logo_url": {
                         "type": [
                             "string",
@@ -3178,6 +3205,7 @@
                     "id",
                     "name",
                     "slug",
+                    "description",
                     "logo_url",
                     "website_url"
                 ],

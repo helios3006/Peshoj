@@ -1,18 +1,22 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 
+// The ids double as the anchor targets scrolled to on the product page, so
+// they stay language-independent; only the labels are translated.
 const TABS = [
-  { id: 'prices', label: 'Çmimet' },
-  { id: 'reviews', label: 'Vlerësimet' },
-  { id: 'price-history', label: 'Historiku i çmimit' },
-  { id: 'product-details', label: 'Detajet e produktit' },
-  { id: 'features', label: 'Veçoritë' },
+  { id: 'prices', labelKey: 'prices' },
+  { id: 'reviews', labelKey: 'reviews' },
+  { id: 'price-history', labelKey: 'priceHistory' },
+  { id: 'product-details', labelKey: 'productDetails' },
+  { id: 'features', labelKey: 'features' },
 ] as const
 
 export function ProductTabsNav() {
   const [activeId, setActiveId] = useState<string>(TABS[0].id)
+  const t = useTranslations('product.tabs')
   const isClickScrolling = useRef(false)
   const clickTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
@@ -73,7 +77,7 @@ export function ProductTabsNav() {
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            {tab.label}
+            {t(tab.labelKey)}
             {activeId === tab.id && (
               <span className="absolute inset-x-0 -bottom-px h-0.5 bg-foreground" />
             )}

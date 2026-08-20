@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -51,6 +52,7 @@ interface ReviewFormProps {
 }
 
 export function ReviewForm({ slug, productName, existingReview, onSuccess }: ReviewFormProps) {
+  const t = useTranslations('product.reviewForm')
   const [rating, setRating] = useState(existingReview?.rating ?? 0)
   const [comment, setComment] = useState(existingReview?.comment ?? '')
   const [pros, setPros] = useState(existingReview?.pros ?? '')
@@ -76,41 +78,41 @@ export function ReviewForm({ slug, productName, existingReview, onSuccess }: Rev
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        {existingReview ? 'Ndrysho vlerësimin për' : 'Bëhu i pari që vlerëson'}{' '}
+        {existingReview ? t('editFor') : t('beFirstToRate')}{' '}
         <span className="font-medium text-foreground">&quot;{productName}&quot;</span>
       </p>
 
       <div className="space-y-1.5">
         <label className="text-sm font-medium">
-          Vlerësimi yt <span className="text-destructive">*</span>
+          {t('yourRating')} <span className="text-destructive">*</span>
         </label>
         <StarRatingInput value={rating} onChange={setRating} />
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium">Mendimi yt</label>
+        <label className="text-sm font-medium">{t('yourOpinion')}</label>
         <textarea
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           rows={4}
           className="border-input flex w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] md:text-sm resize-none"
-          placeholder="Çfarë mendon për këtë produkt?"
+          placeholder={t('commentPlaceholder')}
         />
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium">Pikat pozitive</label>
-        <Input value={pros} onChange={(e) => setPros(e.target.value)} placeholder="Opsionale" />
+        <label className="text-sm font-medium">{t('pros')}</label>
+        <Input value={pros} onChange={(e) => setPros(e.target.value)} placeholder={t('optional')} />
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium">Pikat negative</label>
-        <Input value={cons} onChange={(e) => setCons(e.target.value)} placeholder="Opsionale" />
+        <label className="text-sm font-medium">{t('cons')}</label>
+        <Input value={cons} onChange={(e) => setCons(e.target.value)} placeholder={t('optional')} />
       </div>
 
       {createMutation.error && (
         <p className="text-sm text-destructive">
-          {getErrorMessage(createMutation.error, 'Diçka shkoi keq. Provo përsëri.')}
+          {getErrorMessage(createMutation.error, t('genericError'))}
         </p>
       )}
 
@@ -119,7 +121,7 @@ export function ReviewForm({ slug, productName, existingReview, onSuccess }: Rev
         className="w-full"
         disabled={rating < 1 || createMutation.isPending}
       >
-        {existingReview ? 'Ruaj ndryshimet' : 'Dërgo vlerësimin'}
+        {existingReview ? t('saveChanges') : t('submitReview')}
       </Button>
     </form>
   )

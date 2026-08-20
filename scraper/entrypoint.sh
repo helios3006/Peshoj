@@ -33,6 +33,34 @@ while true; do
     echo "=== [$(date)] All categories done. Running detail-page stock check... ==="
     python3 stock_checker.py 2>&1 | grep -E "Stock check|updated|ERROR|Error" || true
 
+    # Translate before reindexing so this cycle's new products are indexed
+    # with their English names too (both languages live on one document).
+    echo "=== [$(date)] Triggering duplicate-product merge... ==="
+    curl -s -X POST "http://backend:8000/api/internal/merge-duplicates" \
+         -H "X-Scraper-Secret: ${SCRAPER_SECRET:-scraper-secret}" \
+         -H "Content-Type: application/json" \
+         && echo "Duplicate merge triggered." \
+         || echo "Warning: duplicate merge trigger failed (will retry next cycle)."
+
+    echo "=== [$(date)] Triggering English translation of new products... ==="
+    curl -s -X POST "http://backend:8000/api/internal/translate" \
+         -H "X-Scraper-Secret: ${SCRAPER_SECRET:-scraper-secret}" \
+         -H "Content-Type: application/json" \
+         -d "{\"limit\": ${TRANSLATE_LIMIT:-500}}" \
+         && echo "Translation triggered." \
+         || echo "Warning: translation trigger failed (will retry next cycle)."
+
+    # Backgrounded on the backend side (real API cost/time per product), so
+    # this cycle's own reindex won't pick up what it generates — descriptions
+    # generated here land in Meilisearch on the following cycle instead.
+    echo "=== [$(date)] Triggering AI description generation for new products... ==="
+    curl -s -X POST "http://backend:8000/api/internal/generate-descriptions" \
+         -H "X-Scraper-Secret: ${SCRAPER_SECRET:-scraper-secret}" \
+         -H "Content-Type: application/json" \
+         -d "{\"limit\": ${DESCRIBE_LIMIT:-100}}" \
+         && echo "Description generation triggered." \
+         || echo "Warning: description generation trigger failed (will retry next cycle)."
+
     echo "=== [$(date)] Triggering Meilisearch re-import... ==="
     curl -s -X POST "http://backend:8000/api/internal/reindex" \
          -H "X-Scraper-Secret: ${SCRAPER_SECRET:-scraper-secret}" \

@@ -12,87 +12,82 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
+// Slugs and icons only — the labels come from the `categories` message
+// namespace, keyed by the same slug, so the mega-menu reads in the active
+// language without having to fetch the (translated) category list.
 const CATEGORY_TREE: {
-  name: string
   slug: string
   icon: LucideIcon
-  children: { name: string; slug: string }[]
+  children: string[]
 }[] = [
   {
-    name: 'Elektroshtepiake',
     slug: 'elektroshtepiake',
     icon: Refrigerator,
     children: [
-      { name: 'Aspiratore', slug: 'aspiratore' },
-      { name: 'Boliere', slug: 'boliere' },
-      { name: 'Elektroshtepiake te Vogla', slug: 'elektroshtepiake-te-vogla' },
-      { name: 'Fshesa me Korent', slug: 'fshesa-me-korent' },
-      { name: 'Hekurosje', slug: 'hekurosje' },
-      { name: 'Kondicioner', slug: 'kondicioner' },
-      { name: 'Lavastovilje', slug: 'lavastovilje' },
-      { name: 'Makine Qethje', slug: 'makine-qethje' },
-      { name: 'Pajisje Ftohjeje', slug: 'pajisje-ftohjeje' },
-      { name: 'Pajisje Gatimi', slug: 'pajisje-gatimi' },
-      { name: 'Pajisje Larese & Tharese', slug: 'pajisje-larese-tharese' },
+      'aspiratore',
+      'boliere',
+      'elektroshtepiake-te-vogla',
+      'fshesa-me-korent',
+      'hekurosje',
+      'kondicioner',
+      'lavastovilje',
+      'makine-qethje',
+      'pajisje-ftohjeje',
+      'pajisje-gatimi',
+      'pajisje-larese-tharese',
     ],
   },
   {
-    name: 'Elektronike',
     slug: 'elektronike',
     icon: Laptop,
     children: [
-      { name: 'Bokse muzike', slug: 'bokse-muzike' },
-      { name: 'Dron', slug: 'dron' },
-      { name: 'Gaming', slug: 'gaming' },
-      { name: 'Kamera', slug: 'kamera' },
-      { name: 'Kompjutera', slug: 'kompjutera' },
-      { name: 'Kufje', slug: 'kufje' },
-      { name: 'Laptopa', slug: 'laptop' },
-      { name: 'Pajisje Rrjeti', slug: 'pajisje-rrjeti' },
-      { name: 'Printer & Scanner', slug: 'printer-scanner' },
-      { name: 'Scooters', slug: 'scooters' },
-      { name: 'Smart Watches', slug: 'smart-watches' },
-      { name: 'Tableta', slug: 'tableta' },
-      { name: 'Telefona', slug: 'telefona' },
-      { name: 'Televizor', slug: 'televizor' },
+      'bokse-muzike',
+      'dron',
+      'gaming',
+      'kamera',
+      'kompjutera',
+      'kufje',
+      'laptop',
+      'pajisje-rrjeti',
+      'printer-scanner',
+      'scooters',
+      'smart-watches',
+      'tableta',
+      'telefona',
+      'televizor',
     ],
   },
   {
-    name: 'Kepuce dhe Veshje',
     slug: 'kepuce-dhe-veshje',
     icon: Shirt,
-    children: [
-      { name: 'Femije', slug: 'femije' },
-      { name: 'Femra', slug: 'femra' },
-      { name: 'Meshkuj', slug: 'meshkuj' },
-    ],
+    children: ['femije', 'femra', 'meshkuj'],
   },
   {
-    name: 'Shendeti',
     slug: 'shendeti',
     icon: HeartPulse,
     children: [],
   },
   {
-    name: 'Bukuria',
     slug: 'bukuria',
     icon: Sparkles,
     children: [
-      { name: 'Farmaci', slug: 'farmaci' },
-      { name: 'Floket', slug: 'floket' },
-      { name: 'Fytyra', slug: 'fytyra' },
-      { name: 'Makeup', slug: 'makeup' },
-      { name: 'Mbrojtje nga dielli', slug: 'mbrojtje-nga-dielli' },
-      { name: 'Nena dhe femija', slug: 'nena-dhe-femija' },
-      { name: 'Suplemente-Vitamina', slug: 'suplemente-vitamina' },
-      { name: 'Trupi', slug: 'trupi' },
+      'farmaci',
+      'floket',
+      'fytyra',
+      'makeup',
+      'mbrojtje-nga-dielli',
+      'nena-dhe-femija',
+      'suplemente-vitamina',
+      'trupi',
     ],
   },
 ]
 
 export function KategoriteMenu() {
   const [open, setOpen] = useState(false)
+  const t = useTranslations()
 
   return (
     <div
@@ -101,7 +96,7 @@ export function KategoriteMenu() {
       onMouseLeave={() => setOpen(false)}
     >
       <button className="flex items-center gap-1.5 px-3 py-3 text-sm font-medium hover:text-primary transition-colors whitespace-nowrap shrink-0">
-        Kategorite
+        {t('header.categories')}
         <ChevronDown className="h-3 w-3 ml-0.5" />
       </button>
 
@@ -113,16 +108,16 @@ export function KategoriteMenu() {
                 href={`/categories/${parent.slug}`}
                 className="block text-sm font-bold text-foreground hover:text-primary mb-2"
               >
-                {parent.name}
+                {t(`categories.${parent.slug}`)}
               </Link>
               <div className="space-y-1">
                 {parent.children.map((child) => (
                   <Link
-                    key={child.slug}
-                    href={`/categories/${child.slug}`}
+                    key={child}
+                    href={`/categories/${child}`}
                     className="block text-xs text-muted-foreground hover:text-primary transition-colors py-0.5"
                   >
-                    {child.name}
+                    {t(`categories.${child}`)}
                   </Link>
                 ))}
               </div>
@@ -136,6 +131,7 @@ export function KategoriteMenu() {
 
 export function CategoriesNav() {
   const pathname = usePathname()
+  const t = useTranslations('categories')
 
   return (
     <nav className="hidden md:block w-full border-b border-border/40 bg-background/95 backdrop-blur relative z-50">
@@ -155,7 +151,7 @@ export function CategoriesNav() {
             }`}
           >
             <Icon className="h-6 w-6" />
-            {category.name}
+            {t(category.slug)}
           </Link>
         )
       })}

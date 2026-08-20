@@ -157,6 +157,53 @@ Categories are seeded via migrations (not seeders). Parent categories (e.g. `ele
 
 Always use `php -d memory_limit=1G` and `--chunk=100` when running `scout:import`. The default memory limit causes OOM with the current product volume (60k+).
 
+Whenever `config/scout.php`'s `searchableAttributes`/`filterableAttributes`/`sortableAttributes` change, run `php artisan scout:sync-index-settings` — Scout only applies `index-settings` from config when it *creates* a new index, not on an existing one. Without this step, a config change (e.g. adding a new searchable field) silently has no effect on the live index until someone happens to delete and recreate it.
+
+### AI Copywriting & Clean Titles
+
+Product descriptions and canonical clean titles (containing only product type/brand/model) are generated behind the `ProductCopywriter` contract (`app/Contracts/ProductCopywriter.php`), with the prompt/schema shared via the `BuildsCopywriterPrompt` trait so both providers ask for identical output. `COPYWRITER_DRIVER` (`anthropic` or `gemini`, default `anthropic`) picks which implementation `AppServiceProvider` binds — `ProductCopywriterService` (Claude Haiku) or `GeminiCopywriterService` (`GEMINI_MODEL`, default `gemini-flash-latest`):
+
+```bash
+# Generate AI descriptions & clean titles for a batch
+docker exec price-comparison-backend php artisan products:generate-descriptions --limit=100
+
+# Run for a specific category
+docker exec price-comparison-backend php artisan products:generate-descriptions --category=telefona --limit=50
+
+# Run for all products without an AI description
+docker exec price-comparison-backend php artisan products:generate-descriptions --all
+
+# Force re-generation
+docker exec price-comparison-backend php artisan products:generate-descriptions --force --limit=100
+
+# Split work across N concurrent instances (e.g. one per provider/key)
+docker exec price-comparison-backend php artisan products:generate-descriptions --all --shard=0/4
+```
+
+`entrypoint.sh` also calls `POST /api/internal/generate-descriptions` each scrape cycle (after translation, before the reindex trigger) to generate copy for that cycle's new products; `DESCRIBE_LIMIT` caps how many per cycle (default 100). The call is backgrounded on the backend side since generation is real API cost/time per product, so a cycle's own reindex won't include what it just triggered — those products get indexed on the following cycle instead.
+
+### Internationalization (Albanian / English)
+
+Albanian is the canonical language; English is a translation layer on top of it. Both halves fall back to Albanian, so an untranslated row or a missing cookie degrades gracefully rather than breaking.
+
+**Interface copy** uses `next-intl` with the locale in a cookie (`NEXT_LOCALE`) rather than a URL segment — there is no `[locale]` route segment. Strings live in `frontend/messages/{sq,en}.json`; `frontend/src/i18n/config.ts` holds the locale list and cookie name. The toggle is `components/ui/language-toggle.tsx`; it clears the React Query cache on switch, since query keys don't include the locale.
+
+**Catalog content** (product names, category names, descriptions) lives in `_en` sibling columns on `products`, `categories` and `stores`. The frontend's API client forwards the cookie as an `X-Locale` header; `SetLocale` middleware sets the app locale, and the model accessors (`display_name`, `short_description`, `Category::display_name`) return the English column when present.
+
+Translation is generated via the Anthropic API (`TranslationService`, Haiku, batched 40 names/call — needs credit on the account):
+
+```bash
+# Small and cheap: categories + store descriptions. Run after adding a category.
+docker exec price-comparison-backend php artisan taxonomy:translate
+
+# Products: bounded batch, or --all for the full ~76k catalog (real API spend)
+docker exec price-comparison-backend php artisan products:translate --limit=500
+docker exec price-comparison-backend php artisan products:translate --all
+docker exec price-comparison-backend php artisan products:translate --all --descriptions
+```
+
+`entrypoint.sh` calls `POST /api/internal/translate` each scrape cycle (before the reindex, so new English names land in the same Meilisearch document) to translate that cycle's new products; `TRANSLATE_LIMIT` caps how many per cycle. Both `name` and `name_en` are indexed as searchable attributes, so a query in either language finds the same product.
+
 ## Key Conventions
 
 - **Backend**: Use `Model::query()` not `DB::`. Avoid `env()` outside config files.

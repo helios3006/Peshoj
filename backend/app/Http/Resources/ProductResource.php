@@ -35,7 +35,7 @@ class ProductResource extends JsonResource
             'slug' => $this->slug,
             'brand' => $this->brand,
             'category' => [
-                'name' => $this->category->name,
+                'name' => $this->category->display_name,
                 'slug' => $this->category->slug,
             ],
             'image' => $this->thumbnail_url,

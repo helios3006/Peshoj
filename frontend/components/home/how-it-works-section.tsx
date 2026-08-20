@@ -1,37 +1,22 @@
+import { getTranslations } from 'next-intl/server'
 import { Search, ArrowRightLeft, Bell } from 'lucide-react'
 
 const steps = [
-  {
-    icon: Search,
-    title: 'Kërko produktin',
-    description:
-      'Vendos produktin që kërkon në shiritin e kërkimit dhe shfleto mes mijëra opsioneve.',
-    step: '01',
-  },
-  {
-    icon: ArrowRightLeft,
-    title: 'Krahaso cmimet',
-    description:
-      'Shiko çmimet nga dyqane të ndryshme krah për krah dhe gjej ofertën më të mirë menjëherë.',
-    step: '02',
-  },
-  {
-    icon: Bell,
-    title: 'Njoftohu për uljet',
-    description:
-      'Merr njoftim kur çmimet ulen. Mos humb asnjë ofertë për produktet që dëshiron.',
-    step: '03',
-  },
-]
+  { key: 'search', icon: Search, step: '01' },
+  { key: 'compare', icon: ArrowRightLeft, step: '02' },
+  { key: 'alert', icon: Bell, step: '03' },
+] as const
 
-export function HowItWorksSection() {
+export async function HowItWorksSection() {
+  const t = await getTranslations('home.howItWorks')
+
   return (
     <section className="py-10 md:py-14 bg-muted/30">
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Si Funksionon</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">{t('title')}</h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Gjetja e çmimit më të mirë nuk ka qenë kurrë kaq e lehtë. Thjesht tre hapa të thjeshtë.
+            {t('subtitle')}
           </p>
         </div>
 
@@ -39,7 +24,7 @@ export function HowItWorksSection() {
           {steps.map((step, index) => {
             const Icon = step.icon
             return (
-              <div key={step.title} className="relative">
+              <div key={step.key} className="relative">
                 {/* Connector line */}
                 {index < steps.length - 1 && (
                   <div className="hidden md:block absolute top-12 left-1/2 w-full h-0.5 bg-gradient-to-r from-primary/50 to-primary/20" />
@@ -55,8 +40,12 @@ export function HowItWorksSection() {
                     <Icon className="h-8 w-8 text-primary" />
                   </div>
 
-                  <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
-                  <p className="text-muted-foreground">{step.description}</p>
+                  <h3 className="text-xl font-semibold mb-3">
+                    {t(`steps.${step.key}.title`)}
+                  </h3>
+                  <p className="text-muted-foreground">
+                    {t(`steps.${step.key}.description`)}
+                  </p>
                 </div>
               </div>
             )

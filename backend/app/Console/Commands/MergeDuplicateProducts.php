@@ -74,9 +74,6 @@ class MergeDuplicateProducts extends Command
         'se', 'go', 'air', 'note', 'fold', 'flip',
     ];
 
-    /** Memory/storage unit suffixes to exclude from model-token consideration. */
-    private const array MEMORY_UNIT_SUFFIXES = ['gb', 'tb', 'mb'];
-
     /**
      * A handful of Apple model codes are letters only, with no digit at all
      * — the digit-requiring model-token pattern never catches these, so
@@ -335,10 +332,28 @@ class MergeDuplicateProducts extends Command
             return true;
         }
 
+        // Neither side's model tokens may name something the other side
+        // doesn't — i.e. one set must be a subset of the other. A plain
+        // non-empty-intersection check (the previous rule here) is too
+        // permissive: two Dell Latitude listings that both happen to say
+        // "i5" and "DDR4" register as "overlapping" even when their actual
+        // model numbers and generations ("5420"/"Gen11" vs "5530"/"Gen12")
+        // both differ — the shared generic spec tokens mask the genuine
+        // disagreement. Subset comparison still allows a terse title
+        // ("SAMSUNG S25 ULTRA") to match a spec-dump title that names
+        // everything the terse one does plus more ("...S25 Ultra, 2X,
+        // 120Hz..."), since {s25} ⊆ {s25, 2x, 120hz} — but rejects two
+        // titles that each name something specific the other doesn't
+        // (neither is a subset of the other), which is what a genuine
+        // model/generation/screen-size disagreement looks like.
         $modelTokensA = $this->extractModelTokens($a->name);
         $modelTokensB = $this->extractModelTokens($b->name);
-        if ($modelTokensA !== [] && $modelTokensB !== [] && array_intersect($modelTokensA, $modelTokensB) === []) {
-            return true;
+        if ($modelTokensA !== [] && $modelTokensB !== []) {
+            $aIsSubsetOfB = array_diff($modelTokensA, $modelTokensB) === [];
+            $bIsSubsetOfA = array_diff($modelTokensB, $modelTokensA) === [];
+            if (! $aIsSubsetOfB && ! $bIsSubsetOfA) {
+                return true;
+            }
         }
 
         // Exact set equality, not just overlap — "Pro" must not match "Pro Max".
@@ -505,23 +520,42 @@ class MergeDuplicateProducts extends Command
     /**
      * Alphanumeric tokens containing a digit (e.g. "s25", "17", "a54") that
      * likely identify a specific model/generation — excludes storage/RAM
-     * figures (e.g. "512gb", or the "8"/"128" in "8/128") and listing-noise
-     * words that happen to contain a digit (e.g. "5g"), neither of which
-     * identify a specific product. Two titles naming different such tokens
-     * must never merge, even if otherwise near-identical — e.g. "Galaxy S24
-     * Ultra" vs "Galaxy S25 Ultra" differ by one character.
+     * figures (e.g. "512gb", the "8"/"128" in "8/128", or a spaced-out
+     * "8 GB") and listing-noise words that happen to contain a digit (e.g.
+     * "5g"), neither of which identify a specific product. Two titles
+     * naming different such tokens must never merge, even if otherwise
+     * near-identical — e.g. "Galaxy S24 Ultra" vs "Galaxy S25 Ultra" differ
+     * by one character.
+     *
+     * Includes bare single-digit tokens ("Buds 6" vs "Buds 5", "AirPods
+     * Pro 3" vs "...Pro 2") — a generation number is exactly as
+     * identifying as a longer alphanumeric code, and excluding it just
+     * because it's one character let a large class of different-generation
+     * products (earbuds, watches, consoles) merge as if they were the same.
      *
      * @return array<int, string>
      */
     private function extractModelTokens(string $title): array
     {
-        // No trailing \b — a unit glued directly onto the second number
-        // ("12/512GB") has no word-boundary between the digit and letter,
-        // so a trailing \b fails to match and silently leaves false
-        // model-identifying numbers untouched.
-        $withoutShorthand = preg_replace('/\b\d+\s*\/\s*\d+/', ' ', $title) ?? $title;
+        // Consume a trailing unit as part of the shorthand match itself
+        // ("4/128GB" -> stripped whole) rather than leaving a dangling
+        // "GB" behind — an orphaned unit fragment is exactly what the
+        // capacity strip below would otherwise wrongly re-attach to
+        // whatever unrelated digit happens to precede it across the gap
+        // (e.g. the "12" in "Note 12  4/128GB" reading as if it were
+        // "12 GB"). No trailing \b after the optional unit — a unit glued
+        // directly onto the second number ("12/512GB") has no
+        // word-boundary between the digit and letter, so a trailing \b
+        // fails to match and silently leaves false model-identifying
+        // numbers untouched.
+        $withoutShorthand = preg_replace('/\b\d+\s*\/\s*\d+\s*(?:GB|TB|MB)?/i', ' ', $title) ?? $title;
         $withoutDecimals = preg_replace('/\b\d+\.\d+\b/', ' ', $withoutShorthand) ?? $withoutShorthand;
-        $normalized = $this->normalizeTitle($withoutDecimals);
+        // Strip remaining capacity figures before tokenizing (not just a
+        // token-by-token suffix check) so a spaced-out "8 GB" doesn't
+        // leave a bare "8" behind that would otherwise sneak through as a
+        // fake model token now that bare single digits are captured below.
+        $withoutCapacity = preg_replace('/\b\d+\s*(?:GB|TB|MB)\b/i', ' ', $withoutDecimals) ?? $withoutDecimals;
+        $normalized = $this->normalizeTitle($withoutCapacity);
 
         $tokens = [];
         foreach (explode(' ', $normalized) as $token) {
@@ -529,19 +563,8 @@ class MergeDuplicateProducts extends Command
                 continue;
             }
 
-            $endsWithMemoryUnit = false;
-            foreach (self::MEMORY_UNIT_SUFFIXES as $suffix) {
-                if (str_ends_with($token, $suffix)) {
-                    $endsWithMemoryUnit = true;
-                    break;
-                }
-            }
-            if ($endsWithMemoryUnit) {
-                continue;
-            }
-
             $isLetterOnlyCode = in_array($token, self::LETTER_ONLY_MODEL_CODES, true);
-            if ($isLetterOnlyCode || (mb_strlen($token) >= 2 && preg_match('/^[a-z]*\d+[a-z]*$/', $token) === 1)) {
+            if ($isLetterOnlyCode || preg_match('/^[a-z]*\d+[a-z]*$/', $token) === 1) {
                 $tokens[] = $token;
             }
         }

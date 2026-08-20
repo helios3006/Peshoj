@@ -2,19 +2,23 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { ProductPriceResource } from '@/src/api/generated'
+import { useTranslations } from 'next-intl'
+import { ProductPriceResource, ProductVariantResource } from '@/src/api/generated'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ExternalLink, Store, TrendingDown, Package } from 'lucide-react'
 import { cn, formatPrice } from '@/lib/utils'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { ProductVariants } from './product-variants'
 
 interface ProductPriceComparisonProps {
   prices: ProductPriceResource[]
+  variants?: ProductVariantResource[]
 }
 
-export function ProductPriceComparison({ prices }: ProductPriceComparisonProps) {
+export function ProductPriceComparison({ prices, variants = [] }: ProductPriceComparisonProps) {
   const [showAll, setShowAll] = useState(false)
+  const t = useTranslations('product.priceComparison')
 
   // Sort prices by price ascending
   const sortedPrices = [...prices].sort((a, b) => Number(a.price) - Number(b.price))
@@ -34,14 +38,14 @@ export function ProductPriceComparison({ prices }: ProductPriceComparisonProps) 
       <CardHeader>
         <div className="flex items-start justify-between">
           <div>
-            <CardTitle className="text-2xl font-bold">Peshoj</CardTitle>
+            <CardTitle className="text-2xl font-bold">{t('title')}</CardTitle>
             
           </div>
           
           {savingsPercentage > 0 && (
             <Badge className="bg-green-100 dark:bg-green-950/80 hover:bg-green-100 dark:hover:bg-green-950/80 text-green-600 dark:text-green-400 border-0 px-3 py-1.5">
               <TrendingDown className="h-3.5 w-3.5 mr-1" />
-              Kurse deri në {savingsPercentage}%
+              {t('saveUpTo', { percentage: savingsPercentage })}
             </Badge>
           )}
         </div>
@@ -65,9 +69,15 @@ export function ProductPriceComparison({ prices }: ProductPriceComparisonProps) 
             onClick={() => setShowAll(!showAll)}
           >
             {showAll
-              ? 'Show less'
-              : `Show ${sortedPrices.length - 5} more store${sortedPrices.length - 5 !== 1 ? 's' : ''}`}
+              ? t('showLess')
+              : t('showMoreStores', { count: sortedPrices.length - 5 })}
           </Button>
+        )}
+
+        {variants.length > 0 && (
+          <div className="pt-3 border-t border-border">
+            <ProductVariants variants={variants} />
+          </div>
         )}
       </CardContent>
     </Card>
@@ -81,6 +91,7 @@ interface PriceRowProps {
 }
 
 function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
+  const t = useTranslations('product.priceComparison')
   const hasDiscount = Boolean(price.is_on_sale) && price.original_price && Number(price.original_price) > Number(price.price)
   const isAvailable = price.is_available && price.stock_status !== 'out_of_stock'
 
@@ -100,7 +111,7 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
           <div className="relative h-12 w-12 rounded-lg border border-border bg-background shrink-0 overflow-hidden">
             <Image
               src={price.store.logo_url}
-              alt={price.store.name || 'Store'}
+              alt={price.store.name || t('store')}
               fill
               className="object-contain p-1"
               sizes="48px"
@@ -114,18 +125,18 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
 
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-foreground truncate">
-            {price.store?.name || 'Unknown Store'}
+            {price.store?.name || t('unknownStore')}
           </p>
           <div className="flex items-center gap-2 mt-1">
             {/* Stock Status */}
             {isAvailable ? (
               <Badge variant="outline" className="text-xs bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800">
                 <Package className="h-3 w-3 mr-1" />
-                Në Stock
+                {t('inStock')}
               </Badge>
             ) : (
               <Badge variant="outline" className="text-xs bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800">
-                Jo në Stock
+                {t('outOfStock')}
               </Badge>
             )}
 
@@ -163,11 +174,11 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
         {/* Savings or Discount Badge */}
         {isLowest ? (
           <Badge className="mt-1 bg-green-600 hover:bg-green-600 text-white">
-            Cmimi më i ulët
+            {t('lowestPrice')}
           </Badge>
         ) : savingsFromLowest > 0 ? (
           <p className="text-xs text-muted-foreground mt-1">
-            +{formatPrice(savingsFromLowest)} L vs lowest
+            {t('versusLowest', { amount: formatPrice(savingsFromLowest) })}
           </p>
         ) : null}
       </div>
@@ -181,7 +192,7 @@ function PriceRow({ price, isLowest, savingsFromLowest }: PriceRowProps) {
         rel="noopener noreferrer"
         className={cn(buttonVariants(), 'shrink-0')}
       >
-        Shih në {price.store?.name || 'Unknown Store'}
+        {t('viewAtStore', { store: price.store?.name || t('unknownStore') })}
         <ExternalLink className="ml-2 h-4 w-4" />
       </a>
     </div>

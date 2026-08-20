@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useProduct } from '@/lib/hooks/use-products'
 import { resolveImageUrl } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -21,6 +22,7 @@ interface ProductDetailViewProps {
 }
 
 export function ProductDetailView({ slug }: ProductDetailViewProps) {
+  const t = useTranslations('product')
   const { data: product, isLoading, error } = useProduct(slug)
 
   if (isLoading) {
@@ -35,11 +37,10 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
             <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
             <div>
               <h3 className="font-semibold text-red-800 dark:text-red-300 mb-1">
-                Product Not Found
+                {t('notFoundTitle')}
               </h3>
               <p className="text-sm text-red-700 dark:text-red-400">
-                The product you&apos;re looking for doesn&apos;t exist or has
-                been removed.
+                {t('notFoundBody')}
               </p>
             </div>
           </CardContent>
@@ -93,7 +94,7 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
                 href="#product-details"
                 className="text-base font-medium text-primary hover:underline"
               >
-                Lexo më shumë
+                {t('readMore')}
               </a>
             </div>
           )}
@@ -106,7 +107,10 @@ export function ProductDetailView({ slug }: ProductDetailViewProps) {
         {/* Prices — the store-by-store price list for this exact product */}
         <section id="prices" className="scroll-mt-32 space-y-12">
           {product.prices && product.prices.length > 0 && (
-            <ProductPriceComparison prices={product.prices} />
+            <ProductPriceComparison
+              prices={product.prices}
+              variants={product.variants}
+            />
           )}
 
           <SimilarProducts

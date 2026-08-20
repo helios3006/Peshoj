@@ -11,6 +11,8 @@ import {
   HydrationBoundary,
   QueryClient,
 } from '@tanstack/react-query'
+import { NextIntlClientProvider } from 'next-intl'
+import { getLocale } from 'next-intl/server'
 import { categoriesQueryOptions } from '@/lib/hooks/use-categories'
 
 const geistSans = Geist({
@@ -35,6 +37,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const locale = await getLocale()
+
   // Prefetch categories once for the entire app (used by header + pages)
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -49,27 +53,29 @@ export default async function RootLayout({
   await queryClient.prefetchQuery(categoriesQueryOptions())
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <QueryProvider>
-            <AuthModalProvider>
-              <HydrationBoundary state={dehydrate(queryClient)}>
-                <Header />
-              </HydrationBoundary>
-              <main className="flex-1">{children}</main>
-              <Footer />
-              <FloatingWidget />
-            </AuthModalProvider>
-          </QueryProvider>
-        </ThemeProvider>
+        <NextIntlClientProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <QueryProvider>
+              <AuthModalProvider>
+                <HydrationBoundary state={dehydrate(queryClient)}>
+                  <Header />
+                </HydrationBoundary>
+                <main className="flex-1">{children}</main>
+                <Footer />
+                <FloatingWidget />
+              </AuthModalProvider>
+            </QueryProvider>
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   )

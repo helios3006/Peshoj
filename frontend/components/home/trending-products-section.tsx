@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { ArrowRight, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTrendingProducts } from '@/lib/hooks/use-products'
@@ -8,6 +9,7 @@ import { HorizontalProductScroll } from '@/components/products/horizontal-produc
 
 export function TrendingProductsSection() {
   const { data: products } = useTrendingProducts()
+  const t = useTranslations('home.trending')
 
   return (
     <section className="py-10 md:py-14">
@@ -16,18 +18,16 @@ export function TrendingProductsSection() {
           <div>
             <div className="flex items-center gap-2 text-primary mb-2">
               <TrendingUp className="h-5 w-5" />
-              <span className="text-sm font-medium">Në Modë</span>
+              <span className="text-sm font-medium">{t('eyebrow')}</span>
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold">
-              Produktet më të kërkuara
-            </h2>
+            <h2 className="text-3xl md:text-4xl font-bold">{t('title')}</h2>
             <p className="text-sm font-medium text-muted-foreground mt-2">
-              1000+ produkte
+              {t('productCount')}
             </p>
           </div>
           <Button variant="ghost" className="hidden sm:flex gap-2" asChild>
             <Link href="/trending">
-              Shiko të gjitha
+              {t('viewAll')}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
@@ -38,7 +38,7 @@ export function TrendingProductsSection() {
         <div className="mt-6 sm:hidden">
           <Button variant="outline" className="w-full gap-2" asChild>
             <Link href="/trending">
-              Shiko të gjitha në modë
+              {t('viewAllMobile')}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>

@@ -1,0 +1,383 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "showMore": "Show more"
+  },
+  "errors": {
+    "somethingWentWrong": "Something went wrong",
+    "unexpected": "An unexpected error occurred",
+    "tryAgain": "Try again"
+  },
+  "filters": {
+    "discountThreshold": "{threshold}% or more"
+  },
+  "categories": {
+    "elektroshtepiake": "Home Appliances",
+    "elektronike": "Electronics",
+    "kepuce-dhe-veshje": "Shoes and Clothing",
+    "shendeti": "Health",
+    "bukuria": "Beauty",
+    "aspiratore": "Extractor Hoods",
+    "boliere": "Water Heaters",
+    "elektroshtepiake-te-vogla": "Small Appliances",
+    "fshesa-me-korent": "Vacuum Cleaners",
+    "hekurosje": "Ironing",
+    "kondicioner": "Air Conditioners",
+    "lavastovilje": "Dishwashers",
+    "makine-qethje": "Hair Clippers",
+    "pajisje-ftohjeje": "Refrigeration",
+    "pajisje-gatimi": "Cooking Appliances",
+    "pajisje-larese-tharese": "Washers & Dryers",
+    "bokse-muzike": "Speakers",
+    "dron": "Drones",
+    "gaming": "Gaming",
+    "kamera": "Cameras",
+    "kompjutera": "Computers",
+    "kufje": "Headphones",
+    "laptop": "Laptops",
+    "pajisje-rrjeti": "Networking",
+    "printer-scanner": "Printers & Scanners",
+    "scooters": "Scooters",
+    "smart-watches": "Smart Watches",
+    "tableta": "Tablets",
+    "telefona": "Phones",
+    "televizor": "Televisions",
+    "femije": "Kids",
+    "femra": "Women",
+    "meshkuj": "Men",
+    "farmaci": "Pharmacy",
+    "floket": "Hair",
+    "fytyra": "Face",
+    "makeup": "Makeup",
+    "mbrojtje-nga-dielli": "Sun Protection",
+    "nena-dhe-femija": "Mother and Baby",
+    "suplemente-vitamina": "Supplements & Vitamins",
+    "trupi": "Body"
+  },
+  "header": {
+    "search": "Search",
+    "searchPlaceholder": "Search for a product, category or brand",
+    "categories": "Categories",
+    "allCategories": "All Categories",
+    "loading": "Loading...",
+    "login": "Log in",
+    "logout": "Log out",
+    "profile": "Profile",
+    "adminPanel": "Admin Panel",
+    "wishlist": "Wishlist",
+    "sellWithPeshoj": "Sell with Peshoj",
+    "toggleMenu": "Toggle menu"
+  },
+  "footer": {
+    "tagline": "Find the best prices on thousands of products. Compare, save and shop smarter.",
+    "categories": "Categories",
+    "company": "Company",
+    "legal": "Legal",
+    "rightsReserved": "All rights reserved.",
+    "categoryLinks": {
+      "elektroshtepiake": "Home Appliances",
+      "elektronike": "Electronics",
+      "kepuce-dhe-veshje": "Shoes and Clothing",
+      "shendeti": "Health",
+      "bukuria": "Beauty"
+    },
+    "companyLinks": {
+      "about": "About",
+      "howItWorks": "How it works",
+      "contact": "Contact",
+      "careers": "Careers"
+    },
+    "legalLinks": {
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "cookies": "Cookie Policy"
+    }
+  },
+  "home": {
+    "hero": {
+      "previousSlide": "Previous slide",
+      "nextSlide": "Next slide",
+      "goToSlide": "Slide {number}",
+      "slides": {
+        "1": {
+          "headline": "Weigh your options, choose the best one today!",
+          "cta": "Search"
+        },
+        "2": {
+          "headline": "Save every day!",
+          "cta": "Search"
+        },
+        "3": {
+          "headline": "Follow the trend — search, weigh, buy!",
+          "cta": "Search"
+        }
+      }
+    },
+    "howItWorks": {
+      "title": "How It Works",
+      "subtitle": "Finding the best price has never been easier. Just three simple steps.",
+      "steps": {
+        "search": {
+          "title": "Search for a product",
+          "description": "Type the product you're looking for into the search bar and browse thousands of options."
+        },
+        "compare": {
+          "title": "Compare prices",
+          "description": "See prices from different stores side by side and find the best deal instantly."
+        },
+        "alert": {
+          "title": "Get drop alerts",
+          "description": "Get notified when prices drop. Never miss a deal on the products you want."
+        }
+      }
+    },
+    "trending": {
+      "eyebrow": "Trending",
+      "title": "Most searched products",
+      "productCount": "1000+ products",
+      "viewAll": "View all",
+      "viewAllMobile": "View all trending"
+    },
+    "priceDrops": {
+      "eyebrow": "Price drops",
+      "title": "Latest price drops",
+      "productCount": "1000+ products",
+      "viewAll": "View all drops"
+    },
+    "popularSearches": {
+      "title": "Most Searched",
+      "subtitle": "See what others are searching for right now"
+    }
+  },
+  "deals": {
+    "eyebrow": "Best offers",
+    "title": "Big discounts",
+    "subtitle": "The products with the biggest price cuts",
+    "productCount": "1000+ products"
+  },
+  "product": {
+    "addToFavorites": "Add to favourites",
+    "setPriceAlert": "Set a price alert",
+    "stores": "stores",
+    "brand": "Brand",
+    "model": "Model",
+    "priceAlert": "Price alert",
+    "compare": "Compare",
+    "readMore": "Read more",
+    "notFoundTitle": "Product Not Found",
+    "notFoundBody": "The product you're looking for doesn't exist or has been removed.",
+    "tabs": {
+      "prices": "Prices",
+      "reviews": "Reviews",
+      "priceHistory": "Price history",
+      "productDetails": "Product details",
+      "features": "Features"
+    },
+    "variants": {
+      "title": "Other options"
+    },
+    "priceComparison": {
+      "title": "Compare prices",
+      "saveUpTo": "Save up to {percentage}%",
+      "showLess": "Show less",
+      "showMoreStores": "Show {count, plural, one {# more store} other {# more stores}}",
+      "store": "Store",
+      "unknownStore": "Unknown Store",
+      "inStock": "In Stock",
+      "outOfStock": "Out of Stock",
+      "lowestPrice": "Lowest price",
+      "versusLowest": "+{amount} L vs lowest",
+      "viewAtStore": "View at {store}"
+    },
+    "details": {
+      "title": "Product details",
+      "lowestPriceSummary": "The lowest price for <name>{product}</name> is <amount>{price}</amount>. That is currently the cheapest offer across {storeCount, plural, one {# store} other {# stores}}.",
+      "empty": "There is no detailed description for this product yet.",
+      "compareCategory": "Compare: {category}"
+    },
+    "specifications": {
+      "title": "Features",
+      "empty": "No features are available for this product yet.",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "priceHistory": {
+      "title": "Price history",
+      "subtitle": "The chart shows the lowest price recorded over time.",
+      "empty": "There isn't enough price history for this product yet.",
+      "price": "Price",
+      "lowestInRange": "Lowest price in period",
+      "lowestNow": "Lowest price now",
+      "ranges": {
+        "month": "1 month",
+        "3months": "3 months",
+        "all": "All"
+      }
+    },
+    "similar": {
+      "title": "Compare prices with similar products...",
+      "seeAllResults": "See all results"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "See what others think before you buy.",
+      "fromCount": "from {count, plural, one {# review} other {# reviews}}",
+      "none": "No reviews yet.",
+      "editYours": "Edit your review",
+      "addOne": "Add a review",
+      "editReview": "Edit review",
+      "writeReview": "Write a review",
+      "beFirst": "Be the first to leave a review for this product.",
+      "deleteReview": "Delete review"
+    },
+    "reviewForm": {
+      "editFor": "Edit your review for",
+      "beFirstToRate": "Be the first to rate",
+      "yourRating": "Your rating",
+      "yourOpinion": "Your opinion",
+      "commentPlaceholder": "What do you think of this product?",
+      "pros": "Pros",
+      "cons": "Cons",
+      "optional": "Optional",
+      "genericError": "Something went wrong. Please try again.",
+      "saveChanges": "Save changes",
+      "submitReview": "Submit review"
+    }
+  },
+  "wishlist": {
+    "pageTitle": "Wishlist",
+    "productCount": "({count, plural, one {# product} other {# products}})",
+    "loginToView": "Log in to see your favourite products",
+    "login": "Log in",
+    "empty": "Your wishlist is empty",
+    "emptyHint": "Add products by clicking the heart icon",
+    "browseProducts": "Browse products",
+    "goToWishlistPage": "Go to the wishlist page",
+    "viewAllCount": "View all ({count})"
+  },
+  "priceAlerts": {
+    "pageTitle": "Price alerts",
+    "loginToView": "Log in to see your price alerts",
+    "login": "Log in",
+    "empty": "You have no price alerts yet",
+    "emptyHint": "Set an alert by clicking the bell icon on a product",
+    "browseProducts": "Browse products",
+    "goToAlertsPage": "Go to the alerts page",
+    "upTo": "Up to {price}",
+    "viewAllCount": "View all ({count})",
+    "targetPrice": "Target price",
+    "currentPrice": "Current price",
+    "targetReached": "Target reached",
+    "editAlert": "Edit alert",
+    "deleteAlert": "Delete alert",
+    "modal": {
+      "editTitle": "Edit price alert",
+      "createTitle": "Set a price alert",
+      "startingPrice": "Starting price",
+      "priceNow": "Price now",
+      "threshold": "Threshold",
+      "notifyOnDrop": "Notify me when the price drops",
+      "minReduction": "Minimum price drop for each notification",
+      "notifyOnTarget": "Notify me when the price reaches my target",
+      "targetPrice": "Target price",
+      "genericError": "Something went wrong. Please try again.",
+      "cancel": "Cancel",
+      "update": "Update",
+      "create": "Set alert",
+      "delete": "Delete alert"
+    }
+  },
+  "myProducts": {
+    "title": "My products",
+    "close": "Close",
+    "wishlistTab": "Wishlist",
+    "priceAlertsTab": "Price alerts"
+  },
+  "profile": {
+    "myLists": "My lists",
+    "emptyTitle": "Save products to lists",
+    "emptyBody": "Fill this page with your favourite products. It's easy: find a product you like, click the heart icon and it'll be added here.",
+    "browseProducts": "Browse products"
+  },
+  "auth": {
+    "welcome": "Welcome!",
+    "welcomeSubtitle": "Log in to follow your alerts and favourite products.",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithEmail": "Continue with email",
+    "or": "or",
+    "login": "Log in",
+    "loggingIn": "Logging in...",
+    "loginFailed": "Login failed. Please try again.",
+    "invalidCredentials": "The credentials you entered are incorrect.",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "register": "Sign up",
+    "registering": "Creating account...",
+    "registerFailed": "Registration failed. Please try again.",
+    "name": "Name",
+    "fullName": "Full Name",
+    "emailAddress": "Email address",
+    "rememberMe": "Remember me (2 weeks)",
+    "signInToAccount": "Sign in to your account",
+    "createAccount": "create a new account",
+    "createYourAccount": "Create your account",
+    "createAccountButton": "Create account",
+    "signInExisting": "sign in to existing account",
+    "resetPassword": "Reset password",
+    "resetPasswordSubtitle": "Enter your email and we'll send you a link to reset your password.",
+    "resetLinkSent": "If this email exists, we've sent you a link to reset your password.",
+    "noAccountForEmail": "No account was found with this email.",
+    "sending": "Sending...",
+    "sendLink": "Send link",
+    "backToLogin": "Back to login",
+    "reset": {
+      "title": "Reset password",
+      "invalidLink": "This password reset link is invalid. Request a new one from the login page.",
+      "expiredLink": "This link is invalid or has expired.",
+      "success": "Your password was reset successfully. You can now log in with your new password.",
+      "goHome": "Go to the homepage",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "mismatch": "Passwords do not match",
+      "resetting": "Resetting..."
+    }
+  },
+  "sell": {
+    "title": "Sell your products on Peshoj",
+    "subtitle": "Register your store and reach thousands of shoppers comparing prices every day.",
+    "thankYou": "Thank you!",
+    "submittedBody": "Your application was submitted successfully. Our team will contact you shortly at the email address you provided.",
+    "benefits": {
+      "reach": {
+        "title": "Thousands of shoppers daily",
+        "description": "Your products appear in front of customers searching for exactly those items."
+      },
+      "integration": {
+        "title": "Effortless integration",
+        "description": "We handle the technical integration — you focus on selling."
+      },
+      "noCost": {
+        "title": "No upfront cost",
+        "description": "Registration is free. We discuss terms once we've seen your products."
+      }
+    },
+    "form": {
+      "storeName": "Store name",
+      "storeNamePlaceholder": "e.g. TechShop AL",
+      "website": "Website",
+      "websitePlaceholder": "e.g. techshop.al",
+      "contactName": "Contact name",
+      "phone": "Phone",
+      "category": "Product category",
+      "categoryPlaceholder": "e.g. Electronics",
+      "message": "Message",
+      "messagePlaceholder": "Tell us a bit more about your store and products...",
+      "genericError": "Something went wrong. Please try again.",
+      "sending": "Sending...",
+      "submit": "Submit application"
+    }
+  }
+}

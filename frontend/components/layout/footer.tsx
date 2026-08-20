@@ -1,29 +1,38 @@
 import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 import { Separator } from '@/components/ui/separator'
 import { Logo } from '@/components/layout/header/logo'
 
+// Only the slugs and keys live here — the labels come from the message
+// catalogs, keyed by slug, so both languages stay in one place.
 const categories = [
-  { name: 'Elektroshtepiake', href: '/categories/elektroshtepiake' },
-  { name: 'Elektronike', href: '/categories/elektronike' },
-  { name: 'Këpucë dhe Veshje', href: '/categories/kepuce-dhe-veshje' },
-  { name: 'Shëndeti', href: '/categories/shendeti' },
-  { name: 'Bukuria', href: '/categories/bukuria' },
-]
+  'elektroshtepiake',
+  'elektronike',
+  'kepuce-dhe-veshje',
+  'shendeti',
+  'bukuria',
+] as const
 
-const company = [
-  { name: 'About', href: '/about' },
-  { name: 'How it works', href: '/how-it-works' },
-  { name: 'Contact', href: '/contact' },
-  { name: 'Careers', href: '/careers' },
-]
+const company = ['about', 'howItWorks', 'contact', 'careers'] as const
 
-const legal = [
-  { name: 'Privacy Policy', href: '/privacy' },
-  { name: 'Terms of Service', href: '/terms' },
-  { name: 'Cookie Policy', href: '/cookies' },
-]
+const companyHrefs: Record<(typeof company)[number], string> = {
+  about: '/about',
+  howItWorks: '/how-it-works',
+  contact: '/contact',
+  careers: '/careers',
+}
 
-export function Footer() {
+const legal = ['privacy', 'terms', 'cookies'] as const
+
+const legalHrefs: Record<(typeof legal)[number], string> = {
+  privacy: '/privacy',
+  terms: '/terms',
+  cookies: '/cookies',
+}
+
+export async function Footer() {
+  const t = await getTranslations('footer')
+
   return (
     <footer className="bg-muted/50 border-t">
       <div className="container mx-auto px-4 py-12">
@@ -33,22 +42,20 @@ export function Footer() {
             <div className="mb-4">
               <Logo textClassName="text-xl font-bold" />
             </div>
-            <p className="text-sm text-muted-foreground">
-              Gjej çmimet më të mira në mijëra produkte. Krahaso, kurse dhe blej më mençur.
-            </p>
+            <p className="text-sm text-muted-foreground">{t('tagline')}</p>
           </div>
 
           {/* Categories */}
           <div>
-            <h3 className="font-semibold mb-4">Categories</h3>
+            <h3 className="font-semibold mb-4">{t('categories')}</h3>
             <ul className="space-y-2">
-              {categories.map((item) => (
-                <li key={item.href}>
+              {categories.map((slug) => (
+                <li key={slug}>
                   <Link
-                    href={item.href}
+                    href={`/categories/${slug}`}
                     className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    {item.name}
+                    {t(`categoryLinks.${slug}`)}
                   </Link>
                 </li>
               ))}
@@ -57,15 +64,15 @@ export function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="font-semibold mb-4">Company</h3>
+            <h3 className="font-semibold mb-4">{t('company')}</h3>
             <ul className="space-y-2">
-              {company.map((item) => (
-                <li key={item.href}>
+              {company.map((key) => (
+                <li key={key}>
                   <Link
-                    href={item.href}
+                    href={companyHrefs[key]}
                     className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    {item.name}
+                    {t(`companyLinks.${key}`)}
                   </Link>
                 </li>
               ))}
@@ -74,15 +81,15 @@ export function Footer() {
 
           {/* Legal */}
           <div>
-            <h3 className="font-semibold mb-4">Legal</h3>
+            <h3 className="font-semibold mb-4">{t('legal')}</h3>
             <ul className="space-y-2">
-              {legal.map((item) => (
-                <li key={item.href}>
+              {legal.map((key) => (
+                <li key={key}>
                   <Link
-                    href={item.href}
+                    href={legalHrefs[key]}
                     className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    {item.name}
+                    {t(`legalLinks.${key}`)}
                   </Link>
                 </li>
               ))}
@@ -94,7 +101,7 @@ export function Footer() {
 
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Peshoj. All rights reserved.
+            © {new Date().getFullYear()} Peshoj. {t('rightsReserved')}
           </p>
           <div className="flex items-center gap-4">
             <Link

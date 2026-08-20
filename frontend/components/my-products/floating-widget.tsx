@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { ChevronDown, ChevronUp, Heart, Bell } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { WishlistTab } from './wishlist-tab'
@@ -11,6 +12,7 @@ type Tab = 'wishlist' | 'price-alerts'
 export function FloatingWidget() {
   const [expanded, setExpanded] = useState(false)
   const [activeTab, setActiveTab] = useState<Tab>('wishlist')
+  const t = useTranslations('myProducts')
 
   const close = () => setExpanded(false)
 
@@ -19,11 +21,11 @@ export function FloatingWidget() {
       {expanded && (
         <div className="absolute bottom-full right-0 mb-2 w-80 sm:w-96 rounded-2xl border border-border bg-background shadow-xl overflow-hidden">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <span className="font-semibold">Produktet e mia</span>
+            <span className="font-semibold">{t('title')}</span>
             <button
               onClick={close}
               className="text-muted-foreground hover:text-foreground"
-              aria-label="Mbyll"
+              aria-label={t('close')}
             >
               <ChevronDown className="h-5 w-5" />
             </button>
@@ -40,7 +42,7 @@ export function FloatingWidget() {
               )}
             >
               <Heart className="h-4 w-4" />
-              Wishlist
+              {t('wishlistTab')}
             </button>
             <button
               onClick={() => setActiveTab('price-alerts')}
@@ -52,7 +54,7 @@ export function FloatingWidget() {
               )}
             >
               <Bell className="h-4 w-4" />
-              Alarme çmimi
+              {t('priceAlertsTab')}
             </button>
           </div>
 

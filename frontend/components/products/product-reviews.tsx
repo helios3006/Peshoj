@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import { MessageSquare, Star, Trash2 } from 'lucide-react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,9 @@ interface ProductReviewsProps {
 }
 
 export function ProductReviews({ slug, productName }: ProductReviewsProps) {
+  const t = useTranslations('product.reviews')
+  // Review dates follow the interface language, not the site's origin.
+  const dateLocale = useLocale() === 'en' ? 'en-GB' : 'sq-AL'
   const { data, isLoading } = useProductReviews(slug)
   const { data: user } = useUser()
   const { open: openAuthModal } = useAuthModal()
@@ -72,10 +76,8 @@ export function ProductReviews({ slug, productName }: ProductReviewsProps) {
 
   return (
     <div id="reviews" className="scroll-mt-32">
-      <h2 className="text-2xl font-bold mb-1">Vlerësimet</h2>
-      <p className="text-muted-foreground mb-6">
-        Shiko çfarë mendojnë të tjerët përpara se të blesh.
-      </p>
+      <h2 className="text-2xl font-bold mb-1">{t('title')}</h2>
+      <p className="text-muted-foreground mb-6">{t('subtitle')}</p>
 
       <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-8">
         {/* Summary */}
@@ -89,7 +91,7 @@ export function ProductReviews({ slug, productName }: ProductReviewsProps) {
                 <span className="text-3xl font-bold">{summary.average}</span>
               </div>
               <p className="text-sm text-muted-foreground mb-4">
-                nga {summary.count} {summary.count === 1 ? 'vlerësim' : 'vlerësime'}
+                {t('fromCount', { count: summary.count })}
               </p>
 
               <div className="space-y-1.5">
@@ -111,7 +113,7 @@ export function ProductReviews({ slug, productName }: ProductReviewsProps) {
               </div>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground mb-4">Nuk ka ende vlerësime.</p>
+            <p className="text-sm text-muted-foreground mb-4">{t('none')}</p>
           )}
 
           <Button
@@ -119,14 +121,14 @@ export function ProductReviews({ slug, productName }: ProductReviewsProps) {
             variant={myReview ? 'outline' : 'default'}
             className="w-full mt-6"
           >
-            {myReview ? 'Ndrysho vlerësimin tënd' : 'Shto një vlerësim'}
+            {myReview ? t('editYours') : t('addOne')}
           </Button>
 
           <Dialog open={formOpen} onOpenChange={setFormOpen}>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>
-                  {myReview ? 'Ndrysho vlerësimin' : 'Shkruaj një vlerësim'}
+                  {myReview ? t('editReview') : t('writeReview')}
                 </DialogTitle>
               </DialogHeader>
               <ReviewForm
@@ -144,7 +146,7 @@ export function ProductReviews({ slug, productName }: ProductReviewsProps) {
           {reviews.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
               <MessageSquare className="h-10 w-10 mb-3 opacity-30" />
-              <p>Bëhu i pari që lë një vlerësim për këtë produkt.</p>
+              <p>{t('beFirst')}</p>
             </div>
           ) : (
             reviews.map((review) => (
@@ -160,7 +162,7 @@ export function ProductReviews({ slug, productName }: ProductReviewsProps) {
                       <p className="font-semibold text-sm">{review.user_name}</p>
                       <p className="text-xs text-muted-foreground">
                         {review.created_at &&
-                          new Date(review.created_at).toLocaleDateString('sq-AL', {
+                          new Date(review.created_at).toLocaleDateString(dateLocale, {
                             year: 'numeric',
                             month: 'long',
                             day: 'numeric',
@@ -174,7 +176,7 @@ export function ProductReviews({ slug, productName }: ProductReviewsProps) {
                       <button
                         onClick={() => deleteMutation.mutate(review.id)}
                         disabled={deleteMutation.isPending}
-                        aria-label="Fshi vlerësimin"
+                        aria-label={t('deleteReview')}
                         className="text-muted-foreground hover:text-destructive transition-colors"
                       >
                         <Trash2 className="h-4 w-4" />

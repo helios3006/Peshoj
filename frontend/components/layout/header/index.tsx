@@ -3,6 +3,7 @@ import { KategoriteMenu } from './categories-nav'
 import { AuthButtons } from './auth-buttons'
 import { MobileMenu } from './mobile-menu'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
+import { LanguageToggle } from '@/components/ui/language-toggle'
 import { HeaderSearch } from './header-search'
 
 export function Header() {
@@ -16,6 +17,7 @@ export function Header() {
           <KategoriteMenu />
           <HeaderSearch />
           <div className="flex items-center gap-1 shrink-0 ml-auto">
+            <LanguageToggle />
             <AuthButtons />
             <MobileMenu />
           </div>

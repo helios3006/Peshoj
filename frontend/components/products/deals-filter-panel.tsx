@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -23,6 +24,7 @@ export function DealsFilterPanel({
   selectedBrands,
   onBrandToggle,
 }: DealsFilterPanelProps) {
+  const t = useTranslations('filters')
   const [isOpen, setIsOpen] = useState(true)
 
   return (
@@ -66,7 +68,7 @@ export function DealsFilterPanel({
                   htmlFor={`discount-${threshold}`}
                   className="cursor-pointer text-sm font-normal text-foreground"
                 >
-                  {threshold}% ose më shumë
+                  {t('discountThreshold', { threshold })}
                 </Label>
               </div>
             ))}

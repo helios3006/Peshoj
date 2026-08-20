@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { Bell } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatPrice, resolveImageUrl } from '@/lib/utils'
@@ -15,16 +16,17 @@ export function PriceAlertsTab({ onClose }: { onClose: () => void }) {
   const { data: user } = useUser()
   const { data: alerts, isLoading } = usePriceAlerts()
   const { open: openAuthModal } = useAuthModal()
+  const t = useTranslations('priceAlerts')
 
   if (!user) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
         <Bell className="h-10 w-10 text-muted-foreground/30" />
         <p className="text-sm text-muted-foreground">
-          Kyçuni për të parë alarmet tuaja të çmimit
+          {t('loginToView')}
         </p>
         <Button size="sm" onClick={openAuthModal}>
-          Kyçu
+          {t('login')}
         </Button>
       </div>
     )
@@ -44,13 +46,13 @@ export function PriceAlertsTab({ onClose }: { onClose: () => void }) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
         <Bell className="h-10 w-10 text-muted-foreground/30" />
-        <p className="text-sm text-muted-foreground">Nuk keni alarme çmimi ende</p>
+        <p className="text-sm text-muted-foreground">{t('empty')}</p>
         <Link
           href="/price-alerts"
           onClick={onClose}
           className="text-sm font-medium text-primary hover:underline"
         >
-          Shko te faqja e alarmeve
+          {t('goToAlertsPage')}
         </Link>
       </div>
     )
@@ -89,7 +91,7 @@ export function PriceAlertsTab({ onClose }: { onClose: () => void }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{product.name}</p>
                 <p className="text-sm text-muted-foreground">
-                  Deri në {formatPrice(alert.target_price)} L
+                  {t('upTo', { price: `${formatPrice(alert.target_price)} L` })}
                 </p>
               </div>
             </Link>
@@ -102,7 +104,7 @@ export function PriceAlertsTab({ onClose }: { onClose: () => void }) {
         onClick={onClose}
         className="mt-3 flex items-center justify-center text-sm font-medium text-primary hover:underline"
       >
-        Shiko të gjitha ({alerts.length})
+        {t('viewAllCount', { count: alerts.length })}
       </Link>
     </div>
   )

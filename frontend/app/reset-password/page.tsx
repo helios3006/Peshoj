@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { useResetPassword } from '@/lib/hooks/use-auth'
 
 export default function ResetPasswordPage() {
+  const t = useTranslations('auth.reset')
   const searchParams = useSearchParams()
   const token = searchParams.get('token') || ''
   const email = searchParams.get('email') || ''
@@ -35,22 +37,17 @@ export default function ResetPasswordPage() {
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold">Rivendos fjalëkalimin</h1>
+          <h1 className="text-2xl font-bold">{t('title')}</h1>
         </div>
 
         {missingLink ? (
-          <p className="text-center text-sm text-muted-foreground">
-            Ky link për rivendosjen e fjalëkalimit është i pavlefshëm. Kërkoni një link të ri
-            nga faqja e kyçjes.
-          </p>
+          <p className="text-center text-sm text-muted-foreground">{t('invalidLink')}</p>
         ) : resetMutation.isSuccess ? (
           <div className="flex flex-col items-center gap-3 text-center">
             <CheckCircle2 className="h-10 w-10 text-emerald-500" />
-            <p className="text-sm text-muted-foreground">
-              Fjalëkalimi u rivendos me sukses. Tani mund të kyçeni me fjalëkalimin e ri.
-            </p>
+            <p className="text-sm text-muted-foreground">{t('success')}</p>
             <Link href="/" className="text-sm font-medium text-primary hover:underline">
-              Shko te faqja kryesore
+              {t('goHome')}
             </Link>
           </div>
         ) : (
@@ -59,12 +56,12 @@ export default function ResetPasswordPage() {
               <p className="text-sm text-destructive">
                 {(resetMutation.error as { response?: { data?: { message?: string } } })
                   ?.response?.data?.message ||
-                  'Ky link është i pavlefshëm ose ka skaduar.'}
+                  t('expiredLink')}
               </p>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="reset-password">Fjalëkalimi i ri</Label>
+              <Label htmlFor="reset-password">{t('newPassword')}</Label>
               <Input
                 id="reset-password"
                 type="password"
@@ -76,7 +73,7 @@ export default function ResetPasswordPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="reset-password-confirmation">Konfirmo fjalëkalimin</Label>
+              <Label htmlFor="reset-password-confirmation">{t('confirmPassword')}</Label>
               <Input
                 id="reset-password-confirmation"
                 type="password"
@@ -86,12 +83,12 @@ export default function ResetPasswordPage() {
                 minLength={8}
               />
               {passwordConfirmation && password !== passwordConfirmation && (
-                <p className="text-xs text-destructive">Fjalëkalimet nuk përputhen</p>
+                <p className="text-xs text-destructive">{t('mismatch')}</p>
               )}
             </div>
 
             <Button type="submit" className="w-full" disabled={resetMutation.isPending}>
-              {resetMutation.isPending ? 'Duke rivendosur...' : 'Rivendos fjalëkalimin'}
+              {resetMutation.isPending ? t('resetting') : t('title')}
             </Button>
           </form>
         )}

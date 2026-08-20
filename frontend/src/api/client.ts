@@ -11,6 +11,7 @@ import {
   WatchlistApi,
 } from './generated'
 import axios from 'axios'
+import { LOCALE_COOKIE, defaultLocale, isLocale } from '../i18n/config'
 
 // Determine the correct base URL
 // Server-side: use internal Docker network
@@ -34,9 +35,40 @@ const axiosInstance = axios.create({
   },
 })
 
+/**
+ * The active locale, read from the same cookie next-intl uses.
+ *
+ * Server-side the cookie is not attached to outgoing requests automatically
+ * (the SSR call is a fresh request to the Docker-internal API), so it has to
+ * be read from the incoming request and forwarded explicitly.
+ */
+const getLocale = async (): Promise<string> => {
+  if (typeof window !== 'undefined') {
+    const match = document.cookie.match(
+      new RegExp(`(?:^|; )${LOCALE_COOKIE}=([^;]*)`),
+    )
+    const value = match ? decodeURIComponent(match[1]) : undefined
+    return isLocale(value) ? value : defaultLocale
+  }
+
+  try {
+    const { cookies } = await import('next/headers')
+    const value = (await cookies()).get(LOCALE_COOKIE)?.value
+    return isLocale(value) ? value : defaultLocale
+  } catch {
+    // Outside a request scope (build-time prerender, background job) there is
+    // no cookie to read — the canonical language is the right answer there.
+    return defaultLocale
+  }
+}
+
 // Request interceptor to handle CSRF token
 axiosInstance.interceptors.request.use(
   async (config) => {
+    // Tell the API which language to render catalog content in; the backend's
+    // SetLocale middleware reads this header.
+    config.headers.set('X-Locale', await getLocale())
+
     // Only do CSRF handling on client-side
     if (typeof window !== 'undefined') {
       // For state-changing requests, ensure CSRF cookie is set
